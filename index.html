@@ -105,6 +105,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-bg="reef"] :is(.card,.strip,.pick,.fz-panel,.page-head,.panel-head){-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 :root[data-bg="reef"] :is(.panel-head,.page-head){background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 :root[data-bg="reef"] .page-head h2{font-size:17px}
+/* 스펙 현황(신): 배경 위에 바로 놓인 내용 뒤에 카드와 같은 유리 상자 */
+:root[data-bg="reef"] :is(.s2-top,.s2-col,.sec){background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+:root[data-bg="reef"] .s2-top{padding:10px 18px}
+:root[data-bg="reef"] .s2-col{padding:16px 14px 18px}
+:root[data-bg="reef"] .sec{padding:14px 16px 16px}
 :root[data-bg="reef"] .page-head .tool{height:32px}
 :root[data-bg="reef"] .page-head.sticky{margin:-8px 0 0;padding:6px 12px;border:1px solid var(--line)}
 /* 메뉴 탭: 아주 뿌연 유리 + 아래 모서리는 배경 쪽으로 휘어 들어가는 유리 테 */
