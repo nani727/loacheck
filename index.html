@@ -90,6 +90,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}
 .panel-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
 .panel-head span{color:var(--muted);font-size:13px}
+.ph-l{display:flex;align-items:center;gap:6px}
+.gear-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);padding:0}
+.gear-btn svg{width:17px;height:17px}
+.gear-btn:hover{color:var(--fg);background:var(--line)}
+.gear-btn.on{color:var(--accent-fg);background:var(--accent-soft);border-color:var(--accent)}
+.dh-hint{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px dashed var(--accent);border-radius:10px;background:var(--accent-soft);font-size:12.5px;color:var(--fg)}
+.dh-hint span{flex:1}
+.eye-btn{width:30px;height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent-fg);padding:0}
+.eye-btn svg{width:18px;height:18px}
+.eye-btn.off{color:var(--muted)}
+.eye-btn:hover{border-color:var(--accent)}
+/* 숨긴 일일 숙제 (톱니바퀴 설정 중에만 보임): 그 줄만 어둡게 */
+.row.hw-off{background:rgba(0,0,0,.10);border-radius:8px;margin-inline:-6px;padding-inline:6px}
+.row.hw-off > :not(.eye-btn){opacity:.42}
+:root[data-theme="dark"] .row.hw-off{background:rgba(0,0,0,.35)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .row.hw-off{background:rgba(0,0,0,.35)}}
 @media (min-width:1040px){
   .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .board[data-view] .panel{display:flex}
@@ -796,6 +812,7 @@ function P(id){
   p.daily ||= {};
   // 빈 값만 채움 (객체를 새로 만들면, 애니메이션 중에 기다리던 체크가 옛 객체에 들어가 사라지는 문제가 있었음)
   for (const k of ["guardian","kurzan"]){ const h = (p.daily[k] ||= {}); h.done ??= false; h.gauge ??= 0; h.used ??= 0; }
+  if(!p.dhide || typeof p.dhide!=="object") p.dhide = {};   // 캐릭터별로 숨긴 일일 숙제 {guardian:true, ...}
   const g = (p.daily.guild ||= {}); g.done ??= false; delete g.gauge; delete g.used;   // 예전 버그로 길드에 붙은 빈 게이지 값 정리
   p.raids ||= {};
   if(!Number.isFinite(p.paradise)) p.paradise = PARADISE_MAX;
@@ -955,13 +972,15 @@ function raidsOf(c){
   });
 }
 // 설정의 '표시할 숙제'에서 켠 것만 (앱 AppSettings.showsDaily / visibleGaugeHomeworks와 같음)
-const shownGauge = () => ["guardian","kurzan"].filter(k=>S.settings[k]!==false);
-const shownDaily = () => [...shownGauge(), ...(S.settings.guild ? ["guild"] : [])];
-const dailyDone = c => { const d=P(c.id).daily; return shownDaily().every(k=>d[k].done); };
+// c를 주면 그 캐릭터에서 숨긴 일일 숙제(톱니바퀴 → 눈 아이콘, progress[id].dhide)도 뺌
+const dHidden = (c, k) => !!(c && P(c.id).dhide[k]);
+const shownGauge = c => ["guardian","kurzan"].filter(k=>S.settings[k]!==false && !dHidden(c,k));
+const shownDaily = c => [...shownGauge(c), ...(S.settings.guild && !dHidden(c,"guild") ? ["guild"] : [])];
+const dailyDone = c => { const d=P(c.id).daily; return shownDaily(c).every(k=>d[k].done); };
 const hasHourglass = c => (Number(c.level)||0) >= HOURGLASS_LV;
 const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || raidsOf(c).every(r=>r.full)) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal) && (!S.settings.sign||p.sign>=SIGN_MAX)
   && (S.settings.honor===false||p.honor===0) && (S.settings.hourglass===false||!hasHourglass(c)||p.hourglass) && (S.settings.blood===false||p.blood); };
-const gaugeSum = c => { const d=P(c.id).daily; return shownGauge().reduce((a,k)=>a + d[k].gauge + (S.settings.sortOnlyAll ? d[k].used : 0), 0); };
+const gaugeSum = c => { const d=P(c.id).daily; return shownGauge(c).reduce((a,k)=>a + d[k].gauge + (S.settings.sortOnlyAll ? d[k].used : 0), 0); };
 // 아이템 레벨 표시: 1712.50 (앱 formatItemLevel과 같음)
 const fmtLv = v => (Number(v)||0).toFixed(2);
 // '카던' 이름은 레벨에 따라 다름 (저장 키는 그대로 kurzan, 앱 chaosContentName과 같음)
@@ -1161,6 +1180,8 @@ const ICON = {
   chev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
   calc:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h0M16 11h0M8 15h2M12 15h0M16 15v3M8 18h2M12 18h0"/></svg>`,
   box:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>`,
+  eye:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  eyeOff:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c2.5 3.6 6 5.5 10 5.5s7.5-1.9 10-5.5"/><path d="M5.2 13.4 3.4 16"/><path d="M9 15.1 8.2 18"/><path d="M15 15.1l.8 2.9"/><path d="M18.8 13.4l1.8 2.6"/></svg>`,
   gear:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>`
 };
 const chk = (on, act, attrs, label) => `<button class="chk" aria-pressed="${on}" aria-label="${esc(label)}" data-act="${act}" ${attrs}>${CHECK}</button>`;
@@ -1214,12 +1235,13 @@ function dailyPanel(){
   const eta = life.mins<=0 ? "가득 참" : life.mins>=60 ? `${Math.floor(life.mins/60)}시간 ${life.mins%60}분 뒤 가득` : `${life.mins}분 뒤 가득`;
   // 생기 숫자를 눌러 바로 고침 → 오른쪽에 저장 버튼이 나타남 (엔터로도 저장)
 
-  const order = settle(dOrd, [...S.roster].sort(dailyCmp).map(c=>c.id), ui.edit);
+  const order = settle(dOrd, [...S.roster].sort(dailyCmp).map(c=>c.id), ui.edit || ui.dhEdit);
   const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
   const cards = order.map(id=>byId[id]).filter(Boolean).map(dailyCard).join("");
 
   return `<section class="panel panel-daily">
-    <div class="panel-head"><h2>일일 숙제</h2><span class="num">${dayLabel(today)}</span></div>
+    <div class="panel-head"><div class="ph-l"><h2>일일 숙제</h2><button class="gear-btn ${ui.dhEdit?"on":""}" data-act="dh-edit" aria-pressed="${!!ui.dhEdit}" aria-label="캐릭터별 일일 숙제 숨기기 설정" title="캐릭터별 일일 숙제 숨기기">${ICON.gear}</button></div><span class="num">${dayLabel(today)}</span></div>
+    ${ui.dhEdit ? `<div class="dh-hint"><span>눈 아이콘을 눌러 캐릭터마다 일일 숙제를 숨기거나 보이게 해요. 숨긴 숙제는 어둡게 보여요.</span><button class="pbtn sm" data-act="dh-edit">완료</button></div>` : ""}
     <div class="strip">
       <div class="life-top ${ui.lifeEditing?"editing":""}"><b>생활의 기운</b><i class="life-br"></i>
         <span class="num life-nums"><input id="life-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="현재 생활의 기운 (눌러서 고치기)" value="${ui.lifeEditing ? esc(ui.lifeInput) : fmt(life.cur)}" size="6"><span class="note">/ ${fmt(MAX_LIFE)}</span></span>
@@ -1311,23 +1333,27 @@ function voyageRow(){
 
 function dailyCard(c){
   const d = P(c.id).daily, done = dailyDone(c);
-  const warn = shownGauge().some(k=>d[k].gauge>=MAX_GAUGE && !d[k].done);
+  const warn = shownGauge(c).some(k=>d[k].gauge>=MAX_GAUGE && !d[k].done);
+  const hid = k => dHidden(c, k);
+  // 톱니바퀴(숨기기 설정) 중: 줄마다 눈 아이콘 — 뜬 눈 = 보임(누르면 숨김), 감은 눈 = 숨김(누르면 보임)
+  const eye = (k, label) => ui.dhEdit ? `<button class="eye-btn ${hid(k)?"off":""}" data-act="dh-eye" data-id="${c.id}" data-k="${k}" aria-pressed="${!hid(k)}" aria-label="${esc(c.name)} ${label} ${hid(k)?"숨김 — 누르면 보이기":"보임 — 누르면 숨기기"}" title="${hid(k)?"숨김 (누르면 보이기)":"보임 (누르면 숨기기)"}">${hid(k)?ICON.eyeOff:ICON.eye}</button>` : "";
   const row = (k, label, color) => {
     const h = d[k];
-    return `<div class="row"><span class="lbl">${label}</span>
+    return `<div class="row ${hid(k)?"hw-off":""}">${eye(k,label)}<span class="lbl">${label}</span>
       ${slideGauge("rest", c.id, k, h.gauge, MAX_GAUGE, 0.5, color, `${c.name} ${label} 휴식 게이지`)}
       <span class="spacer"></span>${chk(h.done,"hw",`data-id="${c.id}" data-k="${k}"`,`${c.name} ${label} 완료`)}</div>`;
   };
   // 끝낸 일일 숙제는 숨김. '완료한 숙제 N개 보기' 또는 수정 모드에서 다시 보임 (앱 DailyCharacterCard와 같은 동작)
-  const showCleared = ui.edit || ui.showClearedDaily.has(c.id);
-  const show = k => showCleared || !d[k].done;
-  const clearedCount = shownDaily().filter(k=>d[k].done).length;
+  const showCleared = ui.edit || ui.dhEdit || ui.showClearedDaily.has(c.id);
+  const show = k => ui.dhEdit || (!hid(k) && (showCleared || !d[k].done));
+  const clearedCount = shownDaily(c).filter(k=>d[k].done).length;
+  const allHidden = !shownDaily(c).length;
   return `<article class="card ${done?"done":""} ${warn?"warn":""} ${ui.pin===c.id?"pinned":""}" data-card="d-${c.id}">
-    <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${warn?`<span class="ctag">휴게 가득</span>`:done?`<span class="ctag">완료</span>`:""}</div>
+    <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${warn?`<span class="ctag">휴게 가득</span>`:allHidden?`<span class="ctag">모두 숨김</span>`:done?`<span class="ctag">완료</span>`:""}</div>
     ${S.settings.guardian!==false && show("guardian") ? row("guardian","가디언 토벌","--guardian") : ""}
     ${S.settings.kurzan!==false && show("kurzan") ? row("kurzan",chaosName(c.level),"--kurzan") : ""}
-    ${S.settings.guild && show("guild") ? `<div class="row"><span class="lbl">길드 출석</span><span class="spacer"></span>${chk(d.guild.done,"hw",`data-id="${c.id}" data-k="guild"`,`${c.name} 길드 출석 완료`)}</div>` : ""}
-    ${clearedCount && !ui.edit ? `<button class="cleared-toggle" data-act="show-cleared-daily" data-id="${c.id}" aria-expanded="${showCleared}">${showCleared ? "완료한 숙제 숨기기" : `완료한 숙제 ${clearedCount}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
+    ${S.settings.guild && show("guild") ? `<div class="row ${hid("guild")?"hw-off":""}">${eye("guild","길드 출석")}<span class="lbl">길드 출석</span><span class="spacer"></span>${chk(d.guild.done,"hw",`data-id="${c.id}" data-k="guild"`,`${c.name} 길드 출석 완료`)}</div>` : ""}
+    ${clearedCount && !ui.edit && !ui.dhEdit ? `<button class="cleared-toggle" data-act="show-cleared-daily" data-id="${c.id}" aria-expanded="${showCleared}">${showCleared ? "완료한 숙제 숨기기" : `완료한 숙제 ${clearedCount}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
   </article>`;
 }
 
@@ -2786,9 +2812,11 @@ document.addEventListener("click", e=>{
     case "close": case "close-bg": closeSettings(); break;
     case "hw": { const h=P(id).daily[b.dataset.k];
       // 체크해서 숨겨지는 줄은 스르륵 접힌 뒤 사라짐
-      const hides = !h.done && !ui.edit && !ui.showClearedDaily.has(id);
+      const hides = !h.done && !ui.edit && !ui.dhEdit && !ui.showClearedDaily.has(id);
       const after = !h.done ? h.gauge - (h.gauge>=1 ? 1 : 0) : h.gauge;
       finishRow(b.closest(".row"), hides, ()=>toggleHw(P(id).daily[b.dataset.k]), {ratio:after/MAX_GAUGE, text:SLIDE_TEXT.rest(after)}); break; }
+    case "dh-edit": ui.dhEdit = !ui.dhEdit; render(); break;
+    case "dh-eye": { const m = P(id).dhide, k = b.dataset.k; if(m[k]) delete m[k]; else m[k] = true; commit(); break; }
     case "gauge": { const h=P(id).daily[b.dataset.k]; h.gauge=Math.max(0,Math.min(MAX_GAUGE,h.gauge+Number(b.dataset.d))); commit(); break; }
     case "exp": { const k = b.dataset.k;
       if(k==="chaos" || k==="field"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
@@ -3215,7 +3243,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter" && e.target.dataset?.field){ e.target.blur(); }
   if(e.key==="Enter" && (e.target.dataset?.invCnt != null || e.target.dataset?.invName != null)){ e.target.blur(); }
   if(e.key==="Escape" && ui.s2Grade){ ui.s2Grade = null; render(); return; }
-  if(e.key==="Escape"){ if(ui.settings){ closeSettings(); } else if(ui.edit){ ui.edit=false; render(); } }
+  if(e.key==="Escape"){ if(ui.settings){ closeSettings(); } else if(ui.edit){ ui.edit=false; render(); } else if(ui.dhEdit){ ui.dhEdit=false; render(); } }
 });
 document.addEventListener("change", e=>{
   if(e.target.id==="alarm-vol"){ chime(1); return; }
