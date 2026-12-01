@@ -441,24 +441,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* ── 색상표 (설정 → 화면 테마 → 색상표, 이 기기 localStorage loacheck-look.pal = 0 기본 / 1~5) ──
    --p-accent 강조(스펙 현황 글씨) · --p-g1~4 게이지(가디언·낙원 / 카던·이정표·생기 / 특수 파견 / 명예) · --p-gold 골드 막대(금속 그라데이션)
    --p-chk 체크박스·선택 강조 · --p-card/--p-line/--p-seg 산호초+다크 카드 바탕·테두리·게이지 칸 틈 */
-[data-pv="0"]{--p-accent:#5AD10F;--p-g1:#33ABDE;--p-g2:#1DAB51;--p-g3:#C52982;--p-g4:#AF29C5;--p-gold:#CC7A00;--p-gold-fg:#FFAA2B;--p-chk:#5466CC;--p-card:rgba(18,30,48,.58);--p-line:rgba(160,205,255,.20);--p-seg:#1B2C3E}
-:root[data-pal="1"],[data-pv="1"]{--p-accent:#8FE3D6;--p-g1:#5EC8D8;--p-g2:#86B4E8;--p-g3:#B49FE0;--p-g4:#E39AB4;--p-gold-solid:#D9B062;--p-gold:linear-gradient(90deg,#B8893A,#E8C877 55%,#C99A45);--p-gold-fg:#E8C877;--p-chk:#3E9E9A;--p-card:rgba(12,44,54,.62);--p-line:rgba(150,220,220,.16);--p-seg:#193F48}
-:root[data-pal="2"],[data-pv="2"]{--p-accent:#FFAE98;--p-g1:#4FC1C9;--p-g2:#8FD3A6;--p-g3:#F5A383;--p-g4:#EE7F95;--p-gold-solid:#EDB650;--p-gold:linear-gradient(90deg,#D9952E,#F6CF6A 55%,#E0A23C);--p-gold-fg:#F6CF6A;--p-chk:#E0806F;--p-card:rgba(14,46,52,.60);--p-line:rgba(255,170,150,.16);--p-seg:#1A4048}
-:root[data-pal="3"],[data-pv="3"]{--p-accent:#D2E6F4;--p-g1:#8EC5E8;--p-g2:#7FD1C3;--p-g3:#A9B6EE;--p-g4:#D2A8E2;--p-gold-solid:#D9A893;--p-gold:linear-gradient(90deg,#B07A68,#EEC3AE 55%,#C48C76);--p-gold-fg:#EEC3AE;--p-chk:#6D9CC4;--p-card:rgba(16,40,56,.58);--p-line:rgba(210,228,242,.18);--p-seg:#1C3D4C}
-:root[data-pal="4"],[data-pv="4"]{--p-accent:#B5DDA4;--p-g1:#6CC3A4;--p-g2:#A3C978;--p-g3:#6FB3D2;--p-g4:#C99BC0;--p-gold-solid:#C4A452;--p-gold:linear-gradient(90deg,#9C7A32,#D8BC6A 55%,#A88438);--p-gold-fg:#D8BC6A;--p-chk:#4E9C80;--p-card:rgba(14,42,44,.62);--p-line:rgba(170,214,170,.16);--p-seg:#193E44}
-:root[data-pal="5"],[data-pv="5"]{--p-accent:#FFC896;--p-g1:#5BBBD6;--p-g2:#9B8CE0;--p-g3:#F2A65A;--p-g4:#E8788A;--p-gold-solid:#F0C45A;--p-gold:linear-gradient(90deg,#E0A93A,#FFE08A 55%,#E8B444);--p-gold-fg:#FFE08A;--p-chk:#D98A66;--p-card:rgba(18,40,54,.60);--p-line:rgba(255,200,150,.16);--p-seg:#1D3E4C}
+[data-pv="0"]{--p-pin:#FFEA8A;--p-warn:#00D9E6;--p-accent:#5AD10F;--p-g1:#33ABDE;--p-g2:#1DAB51;--p-g3:#C52982;--p-g4:#AF29C5;--p-gold:#CC7A00;--p-gold-fg:#FFAA2B;--p-chk:#5466CC;--p-card:rgba(18,30,48,.58);--p-line:rgba(160,205,255,.20);--p-seg:#1B2C3E}
+:root[data-pal="1"],[data-pv="1"]{--p-pin:#F2DFA6;--p-warn:#6FD6C9;--p-accent:#8FE3D6;--p-g1:#5EC8D8;--p-g2:#86B4E8;--p-g3:#B49FE0;--p-g4:#E39AB4;--p-gold-solid:#D9B062;--p-gold:linear-gradient(90deg,#B8893A,#E8C877 55%,#C99A45);--p-gold-fg:#E8C877;--p-chk:#3E9E9A;--p-card:rgba(12,44,54,.62);--p-line:rgba(150,220,220,.16);--p-seg:#193F48}
+:root[data-pal="2"],[data-pv="2"]{--p-pin:#FFD9A0;--p-warn:#FF9C85;--p-accent:#FFAE98;--p-g1:#4FC1C9;--p-g2:#8FD3A6;--p-g3:#F5A383;--p-g4:#EE7F95;--p-gold-solid:#EDB650;--p-gold:linear-gradient(90deg,#D9952E,#F6CF6A 55%,#E0A23C);--p-gold-fg:#F6CF6A;--p-chk:#E0806F;--p-card:rgba(14,46,52,.60);--p-line:rgba(255,170,150,.16);--p-seg:#1A4048}
+:root[data-pal="3"],[data-pv="3"]{--p-pin:#F0E6D2;--p-warn:#9CCBEB;--p-accent:#D2E6F4;--p-g1:#8EC5E8;--p-g2:#7FD1C3;--p-g3:#A9B6EE;--p-g4:#D2A8E2;--p-gold-solid:#D9A893;--p-gold:linear-gradient(90deg,#B07A68,#EEC3AE 55%,#C48C76);--p-gold-fg:#EEC3AE;--p-chk:#6D9CC4;--p-card:rgba(16,40,56,.58);--p-line:rgba(210,228,242,.18);--p-seg:#1C3D4C}
+:root[data-pal="4"],[data-pv="4"]{--p-pin:#E6D98A;--p-warn:#8FD0A8;--p-accent:#B5DDA4;--p-g1:#6CC3A4;--p-g2:#A3C978;--p-g3:#6FB3D2;--p-g4:#C99BC0;--p-gold-solid:#C4A452;--p-gold:linear-gradient(90deg,#9C7A32,#D8BC6A 55%,#A88438);--p-gold-fg:#D8BC6A;--p-chk:#4E9C80;--p-card:rgba(14,42,44,.62);--p-line:rgba(170,214,170,.16);--p-seg:#193E44}
+:root[data-pal="5"],[data-pv="5"]{--p-pin:#FFE4A8;--p-warn:#FFAA7A;--p-accent:#FFC896;--p-g1:#5BBBD6;--p-g2:#9B8CE0;--p-g3:#F2A65A;--p-g4:#E8788A;--p-gold-solid:#F0C45A;--p-gold:linear-gradient(90deg,#E0A93A,#FFE08A 55%,#E8B444);--p-gold-fg:#FFE08A;--p-chk:#D98A66;--p-card:rgba(18,40,54,.60);--p-line:rgba(255,200,150,.16);--p-seg:#1D3E4C}
 :root[data-pal]{--guardian:var(--p-g1);--kurzan:var(--p-g2);--dispatch:var(--p-g3);--honor:var(--p-g4);--gold:var(--p-gold-solid);
   --accent:var(--p-chk);--accent-soft:color-mix(in srgb,var(--p-chk) 20%,transparent);
-  --accent-fg:color-mix(in srgb,var(--p-chk) 70%,#0A2228);--sec-spec:color-mix(in srgb,var(--p-accent) 50%,#10303A)}
-:root[data-pal][data-theme="dark"]{--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}
-@media (prefers-color-scheme: dark){:root[data-pal]:not([data-theme="light"]){--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}}
+  --accent-fg:color-mix(in srgb,var(--p-chk) 70%,#0A2228);
+  --pin-line:color-mix(in srgb,var(--p-pin) 75%,#5A4A10);--line-warn:color-mix(in srgb,var(--p-warn) 75%,#0A2228);--sec-spec:color-mix(in srgb,var(--p-accent) 50%,#10303A)}
+:root[data-pal][data-theme="dark"]{--pin-line:var(--p-pin);--line-warn:var(--p-warn);--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}
+@media (prefers-color-scheme: dark){:root[data-pal]:not([data-theme="light"]){--pin-line:var(--p-pin);--line-warn:var(--p-warn);--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}}
 :root[data-pal][data-bg="reef"][data-theme="dark"]{--surface:var(--p-card);--surface-done:color-mix(in srgb,var(--p-card) 80%,transparent);--line:var(--p-line);--seg-gap:var(--p-seg)}
 @media (prefers-color-scheme: dark){:root[data-pal][data-bg="reef"]:not([data-theme="light"]){--surface:var(--p-card);--surface-done:color-mix(in srgb,var(--p-card) 80%,transparent);--line:var(--p-line);--seg-gap:var(--p-seg)}}
 :root[data-pal] .pick-spec{background:color-mix(in srgb,var(--sec-spec) 10%,transparent);border-color:color-mix(in srgb,var(--sec-spec) 45%,transparent)}
 :root[data-pal] .goldrow .bar>i{background:var(--p-gold)}
+:root[data-pal] .card.warn .ctag{color:var(--sec-spec)}
 /* 색상표 미리보기 (설정 안, 버튼에 마우스를 올리면 그 색으로 바뀜) */
 .pal-pv{margin:0 0 12px;border-radius:12px;padding:12px;background:#2E5F66 url(reef.webp) center 35%/cover}
-.pal-pv .pv-card{background:var(--p-card);border:1px solid var(--p-line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;color:#EAF4F3;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pal-pv .pv-card{background:var(--p-card);border:1px solid var(--p-warn);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;color:#EAF4F3;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .pal-pv .pv-name{font-size:12px;color:#CFE3E2;margin:0 0 8px;font-weight:600}
 .pal-pv .pv-head b{display:block;font-size:14px}
 .pal-pv .pv-head small{font-size:11.5px;color:#A9C7C6}
@@ -469,6 +471,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pal-pv .pv-bar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.10);overflow:hidden}
 .pal-pv .pv-bar i{display:block;height:100%;border-radius:4px}
 .pal-pv .pv-chk{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--p-chk);color:#fff;font-size:14px;font-weight:700}
+.pal-pv .pv-tag{font-size:11px;font-weight:600;color:var(--p-accent);border:1px solid var(--p-warn);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.pal-pv .pv-pin{margin-top:8px;background:var(--p-card);border:1px solid var(--p-pin);box-shadow:0 0 0 .5px var(--p-pin);border-radius:10px;padding:8px 12px;font-size:12px;color:#CFE3E2;display:flex;justify-content:space-between;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pal-pv .pv-pin b{color:#EAF4F3;font-size:13px}
 .pal-pv .pv-chk.off{background:transparent;border:1.5px solid rgba(255,255,255,.3)}
 .strip .row.dispatch{min-height:34px}
 .row.dispatch.done .lbl{color:var(--muted);text-decoration:line-through}
@@ -2788,9 +2793,10 @@ function palPreview(n){
   return `<div class="pal-pv" id="pal-pv" data-pv="${n}" aria-hidden="true">
     <p class="pv-name" id="pal-pv-name">미리보기 · ${n?n+" ":""}${PAL_NAMES[n]}</p>
     <div class="pv-card">
-      <div class="pv-head"><b>라바샤</b><small>소울이터 · 1741.66 · <i>전투력 2,924.75</i></small></div><span class="pv-spec">스펙 현황</span>
+      <div class="pv-head"><b>라바샤<span class="pv-tag">휴게 가득</span></b><small>소울이터 · 1741.66 · <i>전투력 2,924.75</i></small></div><span class="pv-spec">스펙 현황</span>
       ${row("가디언", 90, "--p-g1", true)}${row("카던", 40, "--p-g2", false)}${row("파견", 66, "--p-g3")}${row("명예", 66, "--p-g4")}${row("골드", 80, "--p-gold")}
-    </div></div>`;
+    </div>
+    <div class="pv-pin"><span><b>베샤멜</b> 데모닉 · Lv.1726.67</span><span>바로가기로 고른 캐릭터</span></div></div>`;
 }
 /* 색상표 버튼에 마우스를 올리면 미리보기만 그 색으로 (누르면 적용) */
 function palHover(v){
