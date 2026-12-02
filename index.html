@@ -410,7 +410,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .ark-name,.ark-val{width:100%;max-width:130px;box-sizing:border-box;border:2px solid #4a55c8;border-radius:8px;text-align:center}
 .ark-name{background:var(--pick);color:var(--pick-fg);font-size:14px;font-weight:600;padding:6px 4px}
 .ark-val{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--slot);color:var(--sec);font-size:17px;padding:5px 4px;font-variant-numeric:tabular-nums}
-.ark-val input{width:2.2ch;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0}
+.ark-val input{width:2.1ch;border:0;background:transparent;color:inherit;font:inherit;text-align:center;padding:0;font-variant-numeric:tabular-nums}
 .ark-val input:focus{outline:none}
 .ark-item:focus-within .ark-val{border-color:var(--sec)}
 .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -947,7 +947,7 @@ const PARTS = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["pa
 const GEAR = {tremor:{name:"운명의 전율", base:1675}, fury:{name:"운명의 업화", base:1590}};
 const ADV_MAX = 4000, REFINE_MAX = 25;
 // 아크그리드 레벨 3가지 (specs[id].arkLv)
-const ARK_LV = [["atk","공격력"],["add","추가 피해"],["boss","보스 피해"]], ARK_LV_MAX = 99;
+const ARK_LV = [["atk","공격력"],["boss","보스 피해"],["add","추가 피해"]], ARK_LV_MAX = 99;
 const fin = v => typeof v==="number" && Number.isFinite(v);
 function blankSpec(){
   return { gear:null, grid:Object.fromEntries(GRID.map(g=>[g[0],null])),
@@ -1996,7 +1996,7 @@ function specDetailPage(){
       <div class="sec-title"><h3>아크그리드</h3></div>
       <div class="grid-wrap"><div class="grid-col">질서</div><div></div><div class="grid-col">혼돈</div>${gridRows}</div>
       <div class="ark-lv">${ARK_LV.map(([k,name])=>{ const fid = `sp-ark-${id}-${k}`; return `<label class="ark-item" for="${fid}"><span class="ark-name">${name}</span>
-        <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>
+        <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" style="width:${arkW(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>
       <p class="hint">누르면 선택, 선택된 걸 다시 누르면 해제돼요. 아래 레벨은 숫자를 입력하고 2초 뒤 저장돼요.</p>
     </section>
     <section class="sec" style="--sec:var(--sec-adv)">
@@ -3343,6 +3343,11 @@ document.addEventListener("focusout", e=>{
 });
 // 저장 버튼을 눌러도 입력칸 포커스가 먼저 빠지지 않게
 document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save")) e.preventDefault(); });
+// 아크그리드 레벨 칸: 자리수만큼만 넓혀서 'Lv.숫자' 전체가 항상 가운데 (빈칸은 '-' 한 칸)
+const arkW = v => `${Math.max(1, String(v??"").length) + 0.1}ch`;
+function arkFit(el){ el.style.width = arkW(el.value); }
+document.addEventListener("focusin", e=>{ if(e.target.dataset?.spec==="ark") setTimeout(()=>arkFit(e.target), 0); });
+document.addEventListener("focusout", e=>{ if(e.target.dataset?.spec==="ark") setTimeout(()=>arkFit(e.target), 0); });
 // 큐브&지옥 입력: 글자를 칠 때마다 다시 그리지 않고 저장만 (다른 캐릭터의 같은 행 이름은 바로 바꿔 보여줌)
 function quietSave(){ S.updatedAt=Date.now(); saveLocal(); dirty=true; clearTimeout(saveTimer); saveTimer=setTimeout(flush, 800); }
 function invNameInput(el){
@@ -3378,6 +3383,7 @@ document.addEventListener("input", e=>{
   if(e.target.dataset?.fz){ fzInput(e.target); return; }
   if(e.target.dataset?.invName != null){ invNameInput(e.target); return; }
   if(e.target.dataset?.invCnt != null){ invCntInput(e.target); return; }
+  if(e.target.dataset?.spec==="ark") arkFit(e.target);
   if(e.target.id==="alarm-vol"){ ui.volume = Number(e.target.value); saveUi(); const t=document.getElementById("vol-text"); if(t) t.textContent = ui.volume>0 ? `음량 ${ui.volume}%` : "소리 끔"; return; }
   if(e.target.id==="api-key"){ ui.apiKeyInput=e.target.value.trim(); const b=document.querySelector('[data-act="api-save"]'); if(b) b.disabled=!ui.apiKeyInput; return; }
   if(e.target.id==="api-name"){ ui.apiName=e.target.value; return; }
