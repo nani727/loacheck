@@ -106,7 +106,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-bg="reef"]{--surface:rgba(255,255,255,.58);--surface-done:rgba(236,240,246,.46);--surface-warn:rgba(255,247,224,.62);--line:rgba(255,255,255,.62);--glass-tint:rgba(255,255,255,.20);--glass-rim:rgba(255,255,255,.75)}
 :root[data-bg="reef"][data-theme="dark"]{--surface:rgba(18,30,48,.58);--surface-done:rgba(12,20,34,.5);--surface-warn:rgba(16,44,50,.6);--line:rgba(160,205,255,.20);--glass-tint:rgba(8,18,32,.58);--glass-rim:rgba(170,215,255,.45)}
 @media (prefers-color-scheme: dark){:root[data-bg="reef"]:not([data-theme="light"]){--surface:rgba(18,30,48,.58);--surface-done:rgba(12,20,34,.5);--surface-warn:rgba(16,44,50,.6);--line:rgba(160,205,255,.20);--glass-tint:rgba(8,18,32,.58);--glass-rim:rgba(170,215,255,.45)}}
-:root[data-bg="reef"] :is(.card,.strip,.pick,.fz-panel,.page-head,.panel-head){-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+:root[data-bg="reef"] :is(.card,.strip,.pick,.fz-panel,.page-head,.panel-head,.hist-week){-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 :root[data-bg="reef"] :is(.panel-head,.page-head){background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 :root[data-bg="reef"] .page-head h2{font-size:17px}
 /* 스펙 현황(신): 배경 위에 바로 놓인 내용 뒤에 카드와 같은 유리 상자 */
@@ -479,12 +479,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .stat-row input{width:7.5em;border:0;border-bottom:2px solid var(--sec);background:transparent;color:var(--sec);font:inherit;font-weight:700;font-variant-numeric:tabular-nums;padding:0 2px}
 .stat-row input:focus{outline:none}
 .hint{font-size:12px;color:var(--muted);margin:0}
-.hist-week{display:flex;flex-direction:column;gap:12px}
-.hist-week+.hist-week{border-top:2px dashed var(--line-strong);padding-top:16px}
-.hist-week h3{margin:0;font-size:13px;color:var(--muted);font-weight:600}
-.hist-char{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
-.hist-char b{display:block;margin-bottom:6px}
-.hist-char ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px;font-variant-numeric:tabular-nums}
+.page.hist{max-width:none}
+.hist-track{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 12px;align-items:stretch}
+.hist-track:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.hist-week{flex:0 0 300px;scroll-snap-align:end;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-width:0}
+.hist-week.cur{border-color:var(--sec-spec);box-shadow:0 0 0 1px var(--sec-spec)}
+.hist-week header{display:flex;flex-direction:column;gap:2px;padding:0 2px 8px;border-bottom:1px solid var(--line)}
+.hist-week h3{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.hist-week header small{font-size:12.5px;color:var(--muted)}
+.hw-now{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--sec-spec);color:#fff}
+.hw-list{display:flex;flex-direction:column;gap:8px}
+.hist-char{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg)}
+.hist-char.idle{opacity:.45;background:transparent}
+.hc-head{display:flex;align-items:baseline;gap:8px}
+.hc-head>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.hp{display:flex;align-items:baseline;gap:6px;flex:none}
+.hp b{font-size:16px;font-weight:800;color:var(--sec-spec)}
+.hd{font-style:normal;font-size:12.5px;font-weight:700;color:var(--sec-spec);background:color-mix(in srgb,var(--sec-spec) 14%,transparent);padding:1px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
+.hd.neg{color:#d9534f;background:color-mix(in srgb,#d9534f 14%,transparent)}
+.hc-none{font-size:12px;color:var(--muted)}
+.hist-char ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--fg)}
+@media (max-width:560px){.hist-week{flex-basis:84vw}}
 :root{--honor:#AF29C5;--dispatch:#C52982}
 /* ── 색상표 (설정 → 화면 테마 → 색상표, 이 기기 localStorage loacheck-look.pal = 0 기본 / 1~5) ──
    --p-accent 강조(스펙 현황 글씨) · --p-g1~4 게이지(가디언·낙원 / 카던·이정표·생기 / 특수 파견 / 명예) · --p-gold 골드 막대(금속 그라데이션)
@@ -2070,18 +2085,59 @@ function specDetailPage(){
   </main>`;
 }
 
+// 스펙업 히스토리: 주마다 세로 칸 하나, 왼쪽 = 옛날 → 오른쪽 = 이번 주 (좌우로 넘김).
+// 칸마다 원정대 캐릭터 전부, 성장 없는 캐릭터는 흐리게. 전투력은 이름 오른쪽에 크게 + 성장폭(+23.11)
+const POWER_RE = /^전투력 ([\d.]+) -> ([\d.]+)$/;
 function historyPage(){
-  const h = S.specHistory;
+  const h = S.specHistory, roster = [...S.roster].sort(bySlot);
   const weekLabel = ws => dayLabel(ws).replace(/ \(.\)/,"") + " 수요일 주";
-  const block = chars => chars.map(ch=>`<div class="hist-char"><b>${esc(ch.name)}</b><ul>${ch.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("");
-  const current = [...S.roster].sort(bySlot).map(c=>({name:c.name, lines:specDiffLines(normSpec(h.base[c.id]), SPEC(c.id))})).filter(x=>x.lines.length);
-  const weeks = [`<div class="hist-week"><h3>이번 주 · ${weekLabel(h.weekStart)}</h3>${current.length ? block(current) : `<p class="hint">이번 주 스펙업 기록이 아직 없어요.</p>`}</div>`]
-    .concat(h.archive.map(w=>`<div class="hist-week"><h3>${weekLabel(w.weekStart)}</h3>${block(w.chars||[])}</div>`));
-  return `<main class="page">
-    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙업 히스토리</h2></div>
-    ${weeks.join("")}
+  const sign = d => (d>0?"+":d<0?"−":"±") + f2(Math.abs(d));
+  // 한 주의 캐릭터 한 줄: {name, lines, from, to, now}
+  const row = r => {
+    const grew = r.lines.length || (r.from!=null && r.to!=null && f2(r.from)!==f2(r.to));
+    const d = (r.from!=null && r.to!=null) ? r.to - r.from : null;
+    const pw = r.to!=null ? `<span class="hp"><b class="num">${fmtPow(r.to)}</b>${d!=null && f2(d)!=="0.00" ? `<i class="hd ${d<0?"neg":""}">${sign(d)}</i>` : ""}</span>` : "";
+    return `<div class="hist-char ${grew?"":"idle"}"><div class="hc-head"><b>${esc(r.name)}</b>${pw}</div>
+      ${r.lines.length ? `<ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>` : `<small class="hc-none">${grew?"":"성장 없음"}</small>`}</div>`;
+  };
+  const split = lines => { let from=null, to=null; const rest = [];
+    for(const l of lines){ const m = l.match(POWER_RE); if(m){ from=+m[1]; to=+m[2]; } else rest.push(l); }
+    return {lines:rest, from, to}; };
+  const col = (label, cur, rows) => {
+    const nGrow = rows.filter(r=>r.lines.length || (r.from!=null && r.to!=null && f2(r.from)!==f2(r.to))).length;
+    const sum = rows.reduce((a,r)=>a + ((r.from!=null && r.to!=null) ? r.to - r.from : 0), 0);
+    return `<section class="hist-week ${cur?"cur":""}"><header><h3>${cur?`<span class="hw-now">이번 주</span>`:""}${label}</h3>
+      <small>성장 ${nGrow}명${f2(sum)!=="0.00" ? ` · 전투력 <i class="hd ${sum<0?"neg":""}">${sign(sum)}</i>` : ""}</small></header>
+      <div class="hw-list">${rows.map(row).join("")}</div></section>`;
+  };
+  // 지난 주들 (archive는 최신이 앞 → 뒤집어서 옛날이 왼쪽). 기록은 이름으로 남아 있어서 이름으로 맞춤
+  const past = [...h.archive].reverse().map(w=>{
+    const by = Object.fromEntries((w.chars||[]).map(ch=>[ch.name, ch.lines||[]]));
+    const names = [...roster.map(c=>c.name), ...Object.keys(by).filter(n=>!roster.some(c=>c.name===n))];
+    return col(weekLabel(w.weekStart), false, names.map(n=>({name:n, ...split(by[n]||[])})));
+  });
+  // 이번 주: 시작값(base) → 지금
+  const now = col(weekLabel(h.weekStart), true, roster.map(c=>{
+    const b = normSpec(h.base[c.id]), sp = SPEC(c.id), r = split(specDiffLines(b, sp));
+    if(r.to==null && sp.power!=null){ r.to = sp.power; r.from = b.power ?? sp.power; }   // 변화 없어도 지금 전투력은 보여줌
+    return {name:c.name, ...r};
+  }));
+  return `<main class="page hist">
+    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙업 히스토리 <small>왼쪽이 옛날, 오른쪽이 이번 주 · 휠이나 좌우로 넘겨요</small></h2></div>
+    <div class="hist-track" tabindex="0" aria-label="주별 스펙업 기록">${[...past, now].join("")}</div>
   </main>`;
 }
+const fmtPow = v => Number(v).toLocaleString("ko-KR",{minimumFractionDigits:2, maximumFractionDigits:2});
+// 히스토리: 세로 휠 → 가로로 넘기기, 처음 열면 맨 오른쪽(이번 주)부터
+document.addEventListener("wheel", e=>{
+  const t = e.target.closest?.(".hist-track"); if(!t || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if(t.scrollWidth <= t.clientWidth) return;
+  // 칸 안에 세로 스크롤이 남아 있으면 그쪽 먼저
+  const list = e.target.closest(".hw-list"); if(list && list.scrollHeight > list.clientHeight + 1){
+    const atTop = list.scrollTop <= 0, atBot = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+    if(!((e.deltaY < 0 && atTop) || (e.deltaY > 0 && atBot))) return; }
+  e.preventDefault(); t.scrollLeft += e.deltaY;
+}, {passive:false});
 
 // 스펙 숫자 입력 적용 (입력을 멈추고 2초 뒤, 또는 Enter)
 const specTimers = {};
@@ -2923,6 +2979,10 @@ function render(){
   rendering = false;
   if(ui.page==="fusion") fzAnimateChart();
   if(ui.s2Grade) placeS2Pop();
+  // 히스토리를 처음 열 때 맨 오른쪽(이번 주)으로
+  const ht = app.querySelector(".hist-track");
+  if(ht && !ui.histOpened){ ui.histOpened = true; ht.scrollLeft = ht.scrollWidth; }
+  if(!ht) ui.histOpened = false;
   // 아크그리드 게이지: 이전 길이 → 새 길이로 이어서 움직이기
   const gf = app.querySelectorAll(".gfill[data-to]");
   if(gf.length){ void app.offsetWidth; requestAnimationFrame(()=>gf.forEach(el=>{ el.style.width = el.dataset.to + "%"; el.removeAttribute("data-to"); })); }
