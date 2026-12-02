@@ -404,6 +404,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .gcell{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .gbtn{height:34px;border:0;border-radius:7px;background:var(--slot);color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums;padding:0}
 .gbtn[aria-pressed="true"]{background:var(--pick);color:var(--pick-fg);font-weight:700}
+/* 아크그리드 레벨 (공격력 · 추가 피해 · 보스 피해) */
+.ark-lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.ark-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:text}
+.ark-name,.ark-val{width:100%;max-width:130px;box-sizing:border-box;border:2px solid #4a55c8;border-radius:8px;text-align:center}
+.ark-name{background:var(--pick);color:var(--pick-fg);font-size:14px;font-weight:600;padding:6px 4px}
+.ark-val{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--slot);color:var(--sec);font-size:17px;padding:5px 4px;font-variant-numeric:tabular-nums}
+.ark-val input{width:2.2ch;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0}
+.ark-val input:focus{outline:none}
+.ark-item:focus-within .ark-val{border-color:var(--sec)}
 .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .part{display:flex;gap:5px;min-width:0}
 .plabel{flex:none;width:56px;display:grid;place-items:center;border-radius:9px;border:2px solid var(--sec);background:color-mix(in srgb,var(--sec) 14%,var(--surface));color:var(--sec);font-weight:700;font-size:14px}
@@ -937,11 +946,14 @@ const GRID_VALUES = [10,14,17,18,19,20];
 const PARTS = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["pants","하의"],["gloves","장갑"],["weapon","무기"]];
 const GEAR = {tremor:{name:"운명의 전율", base:1675}, fury:{name:"운명의 업화", base:1590}};
 const ADV_MAX = 4000, REFINE_MAX = 25;
+// 아크그리드 레벨 3가지 (specs[id].arkLv)
+const ARK_LV = [["atk","공격력"],["add","추가 피해"],["boss","보스 피해"]], ARK_LV_MAX = 99;
 const fin = v => typeof v==="number" && Number.isFinite(v);
 function blankSpec(){
   return { gear:null, grid:Object.fromEntries(GRID.map(g=>[g[0],null])),
     refine:Object.fromEntries(PARTS.map(p=>[p[0],{lv:null,exp:0}])),
-    adv:Object.fromEntries(PARTS.map(p=>[p[0],null])), power:null, brace:null };
+    adv:Object.fromEntries(PARTS.map(p=>[p[0],null])), power:null, brace:null,
+    arkLv:Object.fromEntries(ARK_LV.map(a=>[a[0],null])) };
 }
 function normSpec(x){
   const b = blankSpec(); if(!x || typeof x!=="object") return b;
@@ -954,6 +966,7 @@ function normSpec(x){
   }
   b.power = fin(x.power) ? x.power : null;
   b.brace = fin(x.brace) ? x.brace : null;   // 팔찌 점수
+  for(const [k] of ARK_LV){ const v = x.arkLv?.[k]; b.arkLv[k] = fin(v) ? v : null; }
   return b;
 }
 const SPEC = id => (S.specs[id] = normSpec(S.specs[id]));
@@ -977,6 +990,7 @@ const refText = r => r.lv + (r.exp>0 ? `(${f2(r.exp)})` : "");
 function specDiffLines(b, c){
   const out = [];
   for(const [k,col,row] of GRID) if(b.grid[k]!=null && c.grid[k]!=null && c.grid[k]>b.grid[k]) out.push(`${col}의 ${row} ${b.grid[k]} -> ${c.grid[k]}`);
+  for(const [k,name] of ARK_LV) if(b.arkLv[k]!=null && c.arkLv[k]!=null && b.arkLv[k]!==c.arkLv[k]) out.push(`아크그리드 ${name} Lv.${b.arkLv[k]} -> Lv.${c.arkLv[k]}`);
   for(const [k,name] of PARTS){
     const x=b.refine[k], y=c.refine[k];
     if(x.lv!=null && y.lv!=null && (x.lv!==y.lv || f2(x.exp)!==f2(y.exp))) out.push(`${name} 재련 ${refText(x)} -> ${refText(y)}`);
@@ -999,6 +1013,7 @@ function syncBase(id){
   }
   if(b.power==null && cur.power!=null) b.power = cur.power;
   if(b.brace==null && cur.brace!=null) b.brace = cur.brace;
+  for(const [k] of ARK_LV) if(b.arkLv[k]==null && cur.arkLv[k]!=null) b.arkLv[k] = cur.arkLv[k];
   h.base[id] = b;
 }
 // 수요일 06시가 지나면: 지난주 기록을 보관함(archive)으로 옮기고, 지금 스펙을 새 주의 시작값으로
@@ -1980,7 +1995,9 @@ function specDetailPage(){
     <section class="sec" style="--sec:var(--sec-grid)">
       <div class="sec-title"><h3>아크그리드</h3></div>
       <div class="grid-wrap"><div class="grid-col">질서</div><div></div><div class="grid-col">혼돈</div>${gridRows}</div>
-      <p class="hint">누르면 선택, 선택된 걸 다시 누르면 해제돼요.</p>
+      <div class="ark-lv">${ARK_LV.map(([k,name])=>{ const fid = `sp-ark-${id}-${k}`; return `<label class="ark-item" for="${fid}"><span class="ark-name">${name}</span>
+        <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>
+      <p class="hint">누르면 선택, 선택된 걸 다시 누르면 해제돼요. 아래 레벨은 숫자를 입력하고 2초 뒤 저장돼요.</p>
     </section>
     <section class="sec" style="--sec:var(--sec-adv)">
       <div class="sec-title"><h3>재련&amp;상급 재련</h3>
@@ -2026,6 +2043,7 @@ function applySpecInput(el){
   if(kind==="lv"){ const n=parseInt(raw,10); sp.refine[k].lv = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.min(REFINE_MAX,n)) : sp.refine[k].lv); }
   else if(kind==="exp"){ const n=parseFloat(raw); sp.refine[k].exp = raw==="" ? 0 : (Number.isFinite(n) ? Math.max(0,Math.min(99.99,Math.round(n*100)/100)) : sp.refine[k].exp); }
   else if(kind==="adv"){ const n=parseInt(raw,10); sp.adv[k] = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.min(ADV_MAX,n)) : sp.adv[k]); }
+  else if(kind==="ark"){ const n=parseInt(raw,10); sp.arkLv[k] = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.min(ARK_LV_MAX,n)) : sp.arkLv[k]); }
   else if(kind==="brace"){ const n=parseFloat(raw.replace(/,/g,"")); sp.brace = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.round(n)) : sp.brace); }
   else if(kind==="power"){ const n=parseFloat(raw.replace(/,/g,"")); sp.power = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.round(n*100)/100) : sp.power); }
   specLevelToRoster(id, il0); syncBase(id); commit();
