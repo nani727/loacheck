@@ -404,6 +404,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .gcell{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .gbtn{height:34px;border:0;border-radius:7px;background:var(--slot);color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums;padding:0}
 .gbtn[aria-pressed="true"]{background:var(--pick);color:var(--pick-fg);font-weight:700}
+/* 아크그리드 게이지 (한 줄 6칸) */
+.gcell.gbar{display:flex;gap:0;border-radius:8px;overflow:hidden;background:var(--slot)}
+.gseg{flex:1 1 0;min-width:0;height:34px;border:0;padding:0;position:relative;background:transparent;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.gseg+.gseg{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--muted) 28%,transparent)}
+.gseg::before{content:"";position:absolute;inset:0;background:var(--pick);transform:scaleX(0);transform-origin:left center}
+.gseg span{position:relative}
+.gseg.on::before{transform:scaleX(1)}
+.gseg.on{color:var(--pick-fg);font-weight:700;box-shadow:inset 1px 0 0 color-mix(in srgb,var(--pick-fg) 14%,transparent)}
+.gseg:first-child{box-shadow:none}
+.gseg.cur::after{content:"";position:absolute;top:5px;bottom:5px;right:0;width:3px;border-radius:2px;background:color-mix(in srgb,var(--pick-fg) 55%,transparent)}
+.gseg:hover:not(.on){background:color-mix(in srgb,var(--pick) 16%,transparent)}
+.gseg.grow::before{animation:gsegIn .16s ease-out var(--d) both}
+.gseg.grow{animation:gsegTxtIn .16s ease-out var(--d) both}
+.gseg.shrink::before{animation:gsegOut .14s ease-in var(--d) both}
+.gseg.shrink{animation:gsegTxtOut .14s ease-in var(--d) both}
+@keyframes gsegTxtOut{from{color:var(--pick-fg)}to{color:var(--muted)}}
+@keyframes gsegIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes gsegOut{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes gsegTxtIn{from{color:var(--muted)}to{color:var(--pick-fg)}}
+@media (prefers-reduced-motion: reduce){.gseg.grow,.gseg.grow::before,.gseg.shrink,.gseg.shrink::before{animation:none}}
 /* 아크그리드 레벨 (공격력 · 추가 피해 · 보스 피해) */
 .ark-lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
 .ark-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:text}
@@ -1974,7 +1994,20 @@ function specDetailPage(){
   const c = byIdS(ui.specId);
   if(!c){ ui.page="specs"; return specListPage(); }
   const sp = SPEC(c.id), id = c.id, il = specItemLevel(sp);
-  const cell = k => `<div class="gcell">${GRID_VALUES.map(v=>`<button class="gbtn" data-act="grid" data-id="${id}" data-k="${k}" data-v="${v}" aria-pressed="${sp.grid[k]===v}">${v}</button>`).join("")}</div>`;
+  // 아크그리드: 한 줄 6칸 게이지 (10·14·17·18·19·20). 17을 누르면 10·14·17까지 칠해짐. 바뀐 칸만 차례로 차오르거나 빠지는 애니메이션
+  const cell = k => {
+    const ci = GRID_VALUES.indexOf(sp.grid[k]), ak = id + ":" + k, pi = ui.gridAnim?.[ak];
+    if(pi !== undefined) delete ui.gridAnim[ak];
+    return `<div class="gcell gbar">${GRID_VALUES.map((v,i)=>{
+      const on = i <= ci;
+      let anim = "", d = 0;
+      if(pi !== undefined){
+        if(on && i > pi){ anim = "grow"; d = (i - pi - 1) * 55; }
+        else if(!on && i <= pi){ anim = "shrink"; d = (pi - i) * 45; }
+      }
+      return `<button class="gseg ${on?"on":""} ${i===ci?"cur":""} ${anim}" style="--d:${d}ms" data-act="grid" data-id="${id}" data-k="${k}" data-v="${v}" aria-pressed="${sp.grid[k]===v}" aria-label="${v}"><span>${v}</span></button>`;
+    }).join("")}</div>`;
+  };
   const gridRows = [["oSun","cSun","해"],["oMoon","cMoon","달"],["oStar","cStar","별"]].map(([a,b,l])=>
     `<div class="grid-row">${cell(a)}<div class="grid-lbl">${l}</div>${cell(b)}</div>`).join("");
   // 재련 & 상급 재련: 부위마다 두 줄 (윗줄 재련 단계 + 장인의 기운, 아랫줄 상급재련)
@@ -2949,7 +2982,9 @@ document.addEventListener("click", e=>{
     case "go-history": ui.page="history"; pushNav(); render(); window.scrollTo(0,0); break;
     case "open-spec": ui.page="spec"; ui.specId=id; ui.drafts={}; pushNav(); render(); window.scrollTo(0,0); break;
     case "back": if((history.state?.depth||0) > 0) history.back(); else { ui.page = (ui.page==="main"||ui.page==="fusion"||ui.page==="spec2"||ui.page==="brace"||ui.page==="inv") ? "main" : "specs"; replaceNav(); render(); window.scrollTo(0,0); } break;
-    case "grid": { const sp=SPEC(id), k=b.dataset.k, v=Number(b.dataset.v); sp.grid[k] = sp.grid[k]===v ? null : v; syncBase(id); commit(); break; }
+    case "grid": { const sp=SPEC(id), k=b.dataset.k, v=Number(b.dataset.v);
+      (ui.gridAnim ||= {})[id + ":" + k] = GRID_VALUES.indexOf(sp.grid[k]);   // 이전에 칠해진 끝 칸 (애니메이션용)
+      sp.grid[k] = sp.grid[k]===v ? null : v; syncBase(id); commit(); break; }
     case "api-save": S.apiKey=ui.apiKeyInput.trim(); ui.apiKeyInput=""; ui.apiMsg="API 키를 저장했어요. 휴대폰 앱에서도 같이 쓰여요."; ui.apiErr=false; commit(); break;
     case "api-search": apiSearch(); break;
     case "api-refresh": apiRefresh(); break;
