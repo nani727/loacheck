@@ -526,6 +526,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-pal] .pick-spec{background:color-mix(in srgb,var(--sec-spec) 10%,transparent);border-color:color-mix(in srgb,var(--sec-spec) 45%,transparent)}
 :root[data-pal] .goldrow .bar>i{background:var(--p-gold)}
 :root[data-pal] .card.warn .ctag{color:var(--sec-spec)}
+/* 사용자 지정(6): 카드 바탕은 1번과 같고, 나머지 색은 applyLook이 :root 인라인 변수로 넣음 (미리보기는 #pal-pv 인라인) */
+:root[data-pal="6"],[data-pv="6"]{--p-card:rgba(12,44,54,.62);--p-line:rgba(150,220,220,.16);--p-seg:#193F48}
+/* 사용자 지정 색 표 + 끌어다 놓기 */
+.pal-tbl-wrap{overflow-x:auto;margin:0 0 10px}
+@media (max-width:560px){.pal-opt{flex-direction:column;align-items:stretch}.pal-opt .look-btns{justify-content:flex-start}}
+.pal-tbl{border-collapse:separate;border-spacing:3px;font-size:11px;color:var(--muted)}
+.pal-tbl th{font-weight:600;white-space:nowrap;padding:0 2px;text-align:center}
+.pal-tbl th[scope="row"]{text-align:right;padding-right:6px}
+.csw{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);cursor:grab;touch-action:none;padding:0;display:block}
+.csw:active{cursor:grabbing}
+.csw.picked{outline:2px solid var(--fg);outline-offset:2px}
+.pal-own{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 0 10px;flex-wrap:wrap}
+.pal-own input[type=color]{width:34px;height:28px;border:1px solid var(--line);border-radius:7px;padding:1px;background:none;cursor:pointer}
+.pal-hint{font-size:12px;color:var(--muted);margin:0 0 8px}
+.pal-cur{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11.5px;color:var(--muted);margin:0 0 10px}
+.pal-cur span{display:inline-flex;align-items:center;gap:4px}
+.pal-cur i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid rgba(255,255,255,.25)}
+.pal-ghost{position:fixed;z-index:100;pointer-events:none;display:flex;align-items:center;gap:6px;transform:translate(-50%,-130%);
+  background:rgba(10,24,30,.92);color:#EAF4F3;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px 4px 4px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.pal-ghost i{width:20px;height:20px;border-radius:50%;border:2px solid #fff}
+.pal-pv [data-slot]{transition:outline-color .12s}
+.pal-pv.dragging [data-slot]{outline:1px dashed rgba(255,255,255,.45);outline-offset:3px;border-radius:6px}
+.pal-pv.dragging [data-slot].hot,.pal-pv.picking [data-slot]:hover{outline:2px solid #fff;outline-offset:3px}
+.pal-pv.picking [data-slot]{cursor:copy}
 /* 색상표 미리보기 (설정 안, 버튼에 마우스를 올리면 그 색으로 바뀜) */
 .pal-pv{margin:0 0 12px;border-radius:12px;padding:12px;background:#2E5F66 url(reef.webp) center 35%/cover}
 .pal-pv .pv-card{background:var(--p-card);border:1px solid var(--p-warn);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;color:#EAF4F3;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -2821,9 +2845,9 @@ function settingsSheet(){
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">화면 테마 <span style="color:var(--muted);font-weight:400">(이 기기에만 저장)</span></h3><div class="group">
       <div class="opt"><div><b>배경</b><small>산호초 바다: 그림이 스크롤을 따라 천천히 움직이고, 카드와 메뉴 탭이 유리처럼 비쳐요</small></div>
         <div class="look-btns">${[["plain","기본"],["reef","산호초 바다"]].map(([v,n])=>`<button class="tool ${LOOK.bg===v?"on":""}" data-act="look-bg" data-v="${v}" aria-pressed="${LOOK.bg===v}">${n}</button>`).join("")}</div></div>
-      <div class="opt"><div><b>색상표</b><small>강조색 · 게이지 · 골드 · 체크박스 색 묶음 (지금: ${PAL_NAMES[LOOK.pal]})</small></div>
-        <div class="look-btns">${PAL_NAMES.map((n,i)=>`<button class="tool ${LOOK.pal===i?"on":""}" data-act="look-pal" data-v="${i}" aria-pressed="${LOOK.pal===i}" title="${n}">${i?i:"기본"}</button>`).join("")}</div></div>
-      ${palPreview(LOOK.pal)}
+      <div class="opt pal-opt"><div><b>색상표</b><small>강조색 · 게이지 · 골드 · 체크박스 색 묶음 (지금: ${PAL_NAMES[LOOK.pal]})</small></div>
+        <div class="look-btns">${PAL_NAMES.map((n,i)=>`<button class="tool ${LOOK.pal===i?"on":""}" data-act="look-pal" data-v="${i}" aria-pressed="${LOOK.pal===i}" title="${n}">${i===0?"기본":i===6?"사용자 지정":i}</button>`).join("")}</div></div>
+      ${palPreview(LOOK.pal)}${LOOK.pal===6 ? palCustomPanel() : ""}
       ${LOOK.bg==="reef" ? `<div class="opt"><div><b>메뉴 탭 아래 모양</b><small>탭과 배경이 만나는 유리 모서리 (${EDGE_NAMES[LOOK.edge-1]})</small></div>
         <div class="look-btns">${EDGE_NAMES.map((n,i)=>`<button class="tool ${LOOK.edge===i+1?"on":""}" data-act="look-edge" data-v="${i+1}" aria-pressed="${LOOK.edge===i+1}" title="${n}">${i+1}</button>`).join("")}</div></div>` : ""}
     </div></div>
@@ -2906,16 +2930,41 @@ function countUp(el, from, to){
    맨 위 = 그림 맨 위, 맨 아래 = 그림 맨 아래 (그림이 화면보다 조금 더 긴 만큼만 움직여서 스크롤보다 느림) */
 const LOOK_KEY = "loacheck-look";
 const EDGE_NAMES = ["둥근 렌즈", "물결", "떠 있는 유리판", "두꺼운 유리 테", "아치"];
-const PAL_NAMES = ["기본", "심해 진주", "산호초", "달빛 물결", "해초 숲", "노을 바다"];
-let LOOK = {bg:"plain", edge:1, pal:0};
+const PAL_NAMES = ["기본", "심해 진주", "산호초", "달빛 물결", "해초 숲", "노을 바다", "사용자 지정"];
+/* 색 자리 (사용자 지정에서 바꿀 수 있는 곳) — CSS의 --p-* 와 같은 값 */
+const PAL_SLOTS = [
+  ["accent","강조색","스펙 현황·전투력·휴게 가득 글씨"], ["g1","게이지 1","가디언·낙원"], ["g2","게이지 2","카던·이정표·생활의 기운"],
+  ["g3","게이지 3","특수 파견"], ["g4","게이지 4","명예 부여"], ["gold","골드","골드 막대·골드 글씨"],
+  ["chk","체크박스","체크박스·선택 표시"], ["pin","고른 캐릭터","바로가기로 고른 캐릭터 윤곽선"], ["warn","휴게 가득","휴게 가득 윤곽선"]];
+const PAL_SET = [
+  {accent:"#5AD10F",g1:"#33ABDE",g2:"#1DAB51",g3:"#C52982",g4:"#AF29C5",gold:"#CC7A00",chk:"#5466CC",pin:"#FFEA8A",warn:"#00D9E6"},
+  {accent:"#8FE3D6",g1:"#5EC8D8",g2:"#86B4E8",g3:"#B49FE0",g4:"#E39AB4",gold:"#D9B062",chk:"#3E9E9A",pin:"#F2DFA6",warn:"#6FD6C9"},
+  {accent:"#FFAE98",g1:"#4FC1C9",g2:"#8FD3A6",g3:"#F5A383",g4:"#EE7F95",gold:"#EDB650",chk:"#E0806F",pin:"#FFD9A0",warn:"#FF9C85"},
+  {accent:"#D2E6F4",g1:"#8EC5E8",g2:"#7FD1C3",g3:"#A9B6EE",g4:"#D2A8E2",gold:"#D9A893",chk:"#6D9CC4",pin:"#F0E6D2",warn:"#9CCBEB"},
+  {accent:"#B5DDA4",g1:"#6CC3A4",g2:"#A3C978",g3:"#6FB3D2",g4:"#C99BC0",gold:"#C4A452",chk:"#4E9C80",pin:"#E6D98A",warn:"#8FD0A8"},
+  {accent:"#FFC896",g1:"#5BBBD6",g2:"#9B8CE0",g3:"#F2A65A",g4:"#E8788A",gold:"#F0C45A",chk:"#D98A66",pin:"#FFE4A8",warn:"#FFAA7A"}];
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+let LOOK = {bg:"plain", edge:1, pal:0, custom:null, own:"#8FE3D6"};
 try{ Object.assign(LOOK, JSON.parse(localStorage.getItem(LOOK_KEY)||"{}")); }catch(e){}
 if(!(LOOK.edge>=1 && LOOK.edge<=5)) LOOK.edge = 1;
-if(!(LOOK.pal>=0 && LOOK.pal<=5)) LOOK.pal = 0;
+if(!(LOOK.pal>=0 && LOOK.pal<=6)) LOOK.pal = 0;
+LOOK.custom = Object.fromEntries(PAL_SLOTS.map(([k])=>[k, HEX6.test(LOOK.custom?.[k]) ? LOOK.custom[k] : PAL_SET[1][k]]));
+if(!HEX6.test(LOOK.own)) LOOK.own = "#8FE3D6";
+/* 사용자 지정 색 → CSS 변수 (골드는 한 색으로 금속 그라데이션을 만듦) */
+const goldGrad = c => `linear-gradient(90deg,color-mix(in srgb,${c} 78%,#000),color-mix(in srgb,${c} 55%,#fff) 55%,color-mix(in srgb,${c} 90%,#000))`;
+function slotVars(k, c){
+  if(k==="gold") return {"--p-gold":goldGrad(c), "--p-gold-solid":c, "--p-gold-fg":`color-mix(in srgb,${c} 70%,#fff)`};
+  return {["--p-"+k]: c};
+}
+function customVars(cu){ return Object.assign({}, ...PAL_SLOTS.map(([k])=>slotVars(k, cu[k]))); }
+const CUSTOM_PROPS = Object.keys(customVars(PAL_SET[1]));
+function setVars(el, vars){ CUSTOM_PROPS.forEach(p=>el.style.removeProperty(p)); if(vars) Object.entries(vars).forEach(([p,v])=>el.style.setProperty(p,v)); }
 let bgEl = null, bgTick = false;
 function applyLook(){
   try{ localStorage.setItem(LOOK_KEY, JSON.stringify(LOOK)); }catch(e){}
   const root = document.documentElement;
   if(LOOK.pal>=1) root.dataset.pal = String(LOOK.pal); else delete root.dataset.pal;
+  setVars(root, LOOK.pal===6 ? customVars(LOOK.custom) : null);
   if(LOOK.bg==="reef"){
     root.dataset.bg = "reef"; root.dataset.edge = String(LOOK.edge);
     if(!bgEl){ bgEl = document.createElement("div"); bgEl.id = "bg-par"; bgEl.setAttribute("aria-hidden","true");
@@ -2925,21 +2974,88 @@ function applyLook(){
   } else { delete root.dataset.bg; delete root.dataset.edge; if(bgEl){ bgEl.remove(); bgEl = null; } }
 }
 /* 색상표 미리보기: 카드 하나에 스펙 현황 버튼·게이지 4종·골드 막대·체크박스 */
+const slotName = k => PAL_SLOTS.find(s=>s[0]===k)?.[1] || "";
+const slotAttr = k => `data-slot="${k}" title="${slotName(k)}"`;
+const varsStyle = v => Object.entries(v).map(([p,x])=>`${p}:${x}`).join(";");
 function palPreview(n){
-  const row = (name, v, c, chk) => `<div class="pv-row"><span>${name}</span><div class="pv-bar"><i style="width:${v}%;background:var(${c})"></i></div></div>${chk==null ? "<span></span>" : `<span class="pv-chk ${chk?"":"off"}">${chk?"✓":""}</span>`}`;
-  return `<div class="pal-pv" id="pal-pv" data-pv="${n}" aria-hidden="true">
+  const row = (name, v, c, chk) => `<div class="pv-row"><span>${name}</span><div class="pv-bar" ${slotAttr(c==="--p-gold"?"gold":c.slice(4))}><i style="width:${v}%;background:var(${c})"></i></div></div>${chk==null ? "<span></span>" : `<span class="pv-chk ${chk?"":"off"}" ${slotAttr("chk")}>${chk?"✓":""}</span>`}`;
+  return `<div class="pal-pv ${PALPICK?"picking":""}" id="pal-pv" data-pv="${n}" ${n===6?`style="${varsStyle(customVars(LOOK.custom))}"`:""} aria-hidden="true">
     <p class="pv-name" id="pal-pv-name">미리보기 · ${n?n+" ":""}${PAL_NAMES[n]}</p>
-    <div class="pv-card">
-      <div class="pv-head"><b>라바샤<span class="pv-tag">휴게 가득</span></b><small>소울이터 · 1741.66 · <i>전투력 2,924.75</i></small></div><span class="pv-spec">스펙 현황</span>
+    <div class="pv-card" ${slotAttr("warn")}>
+      <div class="pv-head"><b>라바샤<span class="pv-tag" ${slotAttr("accent")}>휴게 가득</span></b><small>소울이터 · 1741.66 · <i ${slotAttr("accent")}>전투력 2,924.75</i></small></div><span class="pv-spec" ${slotAttr("accent")}>스펙 현황</span>
       ${row("가디언", 90, "--p-g1", true)}${row("카던", 40, "--p-g2", false)}${row("파견", 66, "--p-g3")}${row("명예", 66, "--p-g4")}${row("골드", 80, "--p-gold")}
     </div>
-    <div class="pv-pin"><span><b>베샤멜</b> 데모닉 · Lv.1726.67</span><span>바로가기로 고른 캐릭터</span></div></div>`;
+    <div class="pv-pin" ${slotAttr("pin")}><span><b>베샤멜</b> 데모닉 · Lv.1726.67</span><span>바로가기로 고른 캐릭터</span></div></div>`;
 }
+/* 사용자 지정: 추천 팔레트 색 표 + 내 색 고르기. 색을 끌어서 미리보기의 원하는 곳에 놓으면 적용 (누르고 → 미리보기를 눌러도 됨) */
+var PALPICK = null;   // 눌러서 고른 색 (끌지 않고 누르기만 했을 때)
+function palCustomPanel(){
+  const sw = c => `<button type="button" class="csw ${PALPICK===c?"picked":""}" data-sw="${c}" style="background:${c}" aria-label="색 ${c}" title="${c}"></button>`;
+  return `<p class="pal-hint">색을 집어서 위 미리보기의 원하는 곳에 놓으면 바로 적용돼요. 끌고 가면 놓을 자리가 점선으로, 닿은 곳은 그 색으로 미리 보여요. (색을 한 번 누른 뒤 미리보기를 눌러도 돼요)</p>
+    <div class="pal-cur">${PAL_SLOTS.map(([k,n,d])=>`<span title="${d}"><i style="background:${LOOK.custom[k]}"></i>${n}</span>`).join("")}</div>
+    <div class="pal-tbl-wrap"><table class="pal-tbl"><thead><tr><th></th>${PAL_SLOTS.map(([k,n,d])=>`<th scope="col" title="${d}">${n.replace(" ","<br>")}</th>`).join("")}</tr></thead><tbody>
+      ${PAL_SET.map((set,i)=>`<tr><th scope="row">${i?i+" ":""}${PAL_NAMES[i]}</th>${PAL_SLOTS.map(([k])=>`<td>${sw(set[k])}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>
+    <div class="pal-own"><span>내 색 고르기</span><input type="color" id="pal-own" value="${LOOK.own}" aria-label="내 색 고르기">${sw(LOOK.own).replace('class="csw','id="pal-own-sw" class="csw')}<span>← 고른 색도 끌어서 놓을 수 있어요</span>
+      <span class="spacer"></span><button class="tool" data-act="pal-reset" style="height:30px">1번 색으로 되돌리기</button></div>`;
+}
+function palSetSlot(k, c){ LOOK.custom[k] = c; PALPICK = null; applyLook(); render(); }
+/* 끌기: 마우스·터치 모두 pointer 이벤트로 */
+let palDrag = null, palEatClick = false;
+function palSlotAt(x, y){ const el = document.elementFromPoint(x, y); return el?.closest?.("#pal-pv [data-slot]")?.dataset.slot || null; }
+function palShowSlot(k){
+  const pv = document.getElementById("pal-pv"); if(!pv || !palDrag) return;
+  pv.querySelectorAll("[data-slot].hot").forEach(e=>e.classList.remove("hot"));
+  setVars(pv, LOOK.pal===6 ? customVars(LOOK.custom) : null);
+  if(k){ pv.querySelectorAll(`[data-slot="${k}"]`).forEach(e=>e.classList.add("hot")); Object.entries(slotVars(k, palDrag.c)).forEach(([p,v])=>pv.style.setProperty(p,v)); }
+  palDrag.ghost.lastChild.textContent = k ? `→ ${slotName(k)}` : "놓을 곳으로 가져가세요";
+}
+document.addEventListener("pointerdown", e=>{
+  const b = e.target.closest?.(".csw[data-sw]"); if(!b || e.button>0) return;
+  e.preventDefault();
+  palDrag = {c:b.dataset.sw, x:e.clientX, y:e.clientY, pid:e.pointerId, on:false, slot:null, ghost:null};
+});
+document.addEventListener("pointermove", e=>{
+  if(!palDrag || e.pointerId!==palDrag.pid) return;
+  if(!palDrag.on){
+    if(Math.hypot(e.clientX-palDrag.x, e.clientY-palDrag.y) < 6) return;
+    palDrag.on = true;
+    const g = document.createElement("div"); g.className = "pal-ghost"; g.innerHTML = `<i style="background:${palDrag.c}"></i><span></span>`;
+    document.body.append(g); palDrag.ghost = g;
+    document.getElementById("pal-pv")?.classList.add("dragging"); palShowSlot(null);
+  }
+  e.preventDefault();
+  palDrag.ghost.style.left = e.clientX + "px"; palDrag.ghost.style.top = e.clientY + "px";
+  const k = palSlotAt(e.clientX, e.clientY);
+  if(k!==palDrag.slot){ palDrag.slot = k; palShowSlot(k); }
+}, {passive:false});
+function palEnd(e, cancel){
+  if(!palDrag || e.pointerId!==palDrag.pid) return;
+  const d = palDrag; palDrag = null;
+  if(!d.on){ if(!cancel){ PALPICK = PALPICK===d.c ? null : d.c; render(); } return; }   // 누르기만 함 → 색 고르기
+  d.ghost.remove(); palEatClick = true; setTimeout(()=>palEatClick=false, 0);
+  const pv = document.getElementById("pal-pv");
+  if(!cancel && d.slot) palSetSlot(d.slot, d.c);
+  else if(pv){ pv.classList.remove("dragging"); pv.querySelectorAll(".hot").forEach(x=>x.classList.remove("hot")); setVars(pv, LOOK.pal===6 ? customVars(LOOK.custom) : null); }
+}
+document.addEventListener("pointerup", e=>palEnd(e, false));
+document.addEventListener("pointercancel", e=>palEnd(e, true));
+document.addEventListener("click", e=>{
+  if(palEatClick){ e.stopPropagation(); e.preventDefault(); return; }   // 끌어서 놓은 뒤의 클릭은 무시 (설정 창 닫힘 방지)
+  const s = e.target.closest?.("#pal-pv [data-slot]");
+  if(s && PALPICK){ e.stopPropagation(); palSetSlot(s.dataset.slot, PALPICK); }
+}, true);
+document.addEventListener("input", e=>{
+  if(e.target.id!=="pal-own") return;
+  LOOK.own = e.target.value; try{ localStorage.setItem(LOOK_KEY, JSON.stringify(LOOK)); }catch(err){}
+  const sw = document.getElementById("pal-own-sw"); if(sw){ sw.dataset.sw = LOOK.own; sw.style.background = LOOK.own; sw.title = LOOK.own; }
+});
 /* 색상표 버튼에 마우스를 올리면 미리보기만 그 색으로 (누르면 적용) */
 function palHover(v){
   const pv = document.getElementById("pal-pv"); if(!pv) return;
   const n = v==null ? LOOK.pal : Number(v);
-  pv.dataset.pv = String(n);
+  if(palDrag) return;
+  pv.dataset.pv = String(n); setVars(pv, n===6 ? customVars(LOOK.custom) : null);
   const nm = document.getElementById("pal-pv-name"); if(nm) nm.textContent = `미리보기 · ${n?n+" ":""}${PAL_NAMES[n]}`;
 }
 addEventListener("pointerover", e=>{ const b = e.target.closest?.('[data-act="look-pal"]'); if(b) palHover(b.dataset.v); });
@@ -3102,7 +3218,8 @@ document.addEventListener("click", e=>{
     case "dh-edit": ui.dhEdit = !ui.dhEdit; render(); break;
     case "look-bg": LOOK.bg = b.dataset.v; applyLook(); render(); break;
     case "look-edge": LOOK.edge = Number(b.dataset.v); applyLook(); render(); break;
-    case "look-pal": LOOK.pal = Number(b.dataset.v); applyLook(); render(); break;
+    case "look-pal": LOOK.pal = Number(b.dataset.v); PALPICK = null; applyLook(); render(); break;
+    case "pal-reset": LOOK.custom = {...PAL_SET[1]}; PALPICK = null; applyLook(); render(); break;
     case "dh-eye": { const m = P(id).dhide, k = b.dataset.k; if(m[k]) delete m[k]; else m[k] = true; commit(); break; }
     case "gauge": { const h=P(id).daily[b.dataset.k]; h.gauge=Math.max(0,Math.min(MAX_GAUGE,h.gauge+Number(b.dataset.d))); commit(); break; }
     case "exp": { const k = b.dataset.k;
