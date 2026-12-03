@@ -2967,13 +2967,26 @@ const PAL_SET_D = [null,
   {accent:"#F0B49A",g1:"#D9805E",g2:"#C9A36B",g3:"#A8B07A",g4:"#B58AA8",gold:"#C49048",chk:"#B8664A",pin:"#E9C99A",warn:"#E08A6A"},
   {accent:"#9FE0D0",g1:"#5EC3C0",g2:"#E8B86A",g3:"#8FA8E8",g4:"#E58F8F",gold:"#F0C45A",chk:"#3F9C96",pin:"#F5E2A8",warn:"#6FD0C4"}];
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
-let LOOK = {bg:"plain", edge:1, pal:0, custom:null, own:"#8FE3D6"};
+let LOOK = {bg:"plain", edge:1, pal:0, custom:null, own:"#8FE3D6", palBy:{}, customBy:{}};   // palBy/customBy = 배경별로 기억한 색상표 번호·사용자 지정 색
 try{ Object.assign(LOOK, JSON.parse(localStorage.getItem(LOOK_KEY)||"{}")); }catch(e){}
 if(!(LOOK.edge>=1 && LOOK.edge<=5)) LOOK.edge = 1;
 if(!(LOOK.pal>=0 && LOOK.pal<=6)) LOOK.pal = 0;
 if(!["plain","reef","desert"].includes(LOOK.bg)) LOOK.bg = "plain";
 LOOK.custom = Object.fromEntries(PAL_SLOTS.map(([k])=>[k, HEX6.test(LOOK.custom?.[k]) ? LOOK.custom[k] : PAL_SET[1][k]]));
 if(!HEX6.test(LOOK.own)) LOOK.own = "#8FE3D6";
+/* 배경별 기억: 잘못된 값은 버림 */
+const cleanCustom = cu => (cu && typeof cu==="object" && PAL_SLOTS.every(([k])=>HEX6.test(cu[k]))) ? Object.fromEntries(PAL_SLOTS.map(([k])=>[k, cu[k]])) : null;
+LOOK.palBy = Object.fromEntries(["plain","reef","desert"].filter(b=>LOOK.palBy?.[b]>=0 && LOOK.palBy[b]<=6).map(b=>[b, LOOK.palBy[b]]));
+LOOK.customBy = Object.fromEntries(["plain","reef","desert"].map(b=>[b, cleanCustom(LOOK.customBy?.[b])]).filter(([,v])=>v));
+/* 배경 바꾸기: 지금 배경의 색상표·사용자 지정 색을 기억하고, 새 배경에서 기억해 둔 것을 불러옴 (처음 가는 배경이면 번호는 그대로, 사용자 지정은 그 배경의 1번 색) */
+function switchBg(bg){
+  if(bg===LOOK.bg) return;
+  LOOK.palBy[LOOK.bg] = LOOK.pal; LOOK.customBy[LOOK.bg] = {...LOOK.custom};
+  LOOK.bg = bg;
+  if(LOOK.palBy[bg]!=null) LOOK.pal = LOOK.palBy[bg];
+  LOOK.custom = LOOK.customBy[bg] ? {...LOOK.customBy[bg]} : {...(bg==="desert" ? PAL_SET_D : PAL_SET)[1]};
+  PALPICK = null;
+}
 /* 사용자 지정 색 → CSS 변수 (골드는 한 색으로 금속 그라데이션을 만듦) */
 const goldGrad = c => `linear-gradient(90deg,color-mix(in srgb,${c} 78%,#000),color-mix(in srgb,${c} 55%,#fff) 55%,color-mix(in srgb,${c} 90%,#000))`;
 function slotVars(k, c){
@@ -2985,6 +2998,7 @@ const CUSTOM_PROPS = Object.keys(customVars(PAL_SET[1]));
 function setVars(el, vars){ CUSTOM_PROPS.forEach(p=>el.style.removeProperty(p)); if(vars) Object.entries(vars).forEach(([p,v])=>el.style.setProperty(p,v)); }
 let bgEl = null, bgTick = false;
 function applyLook(){
+  LOOK.palBy[LOOK.bg] = LOOK.pal; LOOK.customBy[LOOK.bg] = {...LOOK.custom};   // 지금 배경의 선택을 늘 기억
   try{ localStorage.setItem(LOOK_KEY, JSON.stringify(LOOK)); }catch(e){}
   const root = document.documentElement;
   if(LOOK.pal>=1) root.dataset.pal = pvKey(LOOK.pal); else delete root.dataset.pal;
@@ -3248,7 +3262,7 @@ document.addEventListener("click", e=>{
       const after = !h.done ? h.gauge - (h.gauge>=1 ? 1 : 0) : h.gauge;
       finishRow(b.closest(".row"), hides, ()=>toggleHw(P(id).daily[b.dataset.k]), {ratio:after/MAX_GAUGE, text:SLIDE_TEXT.rest(after)}); break; }
     case "dh-edit": ui.dhEdit = !ui.dhEdit; render(); break;
-    case "look-bg": LOOK.bg = b.dataset.v; applyLook(); render(); break;
+    case "look-bg": switchBg(b.dataset.v); applyLook(); render(); break;
     case "look-edge": LOOK.edge = Number(b.dataset.v); applyLook(); render(); break;
     case "look-pal": LOOK.pal = Number(b.dataset.v); PALPICK = null; applyLook(); render(); break;
     case "pal-reset": LOOK.custom = palBaseSet(); PALPICK = null; applyLook(); render(); break;
