@@ -605,8 +605,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* 융화재료 계산기(신) */
 .page.f2{display:flex;flex-direction:column;gap:14px}
 .fz-fields.f2-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fz-fields.f2-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:640px){.fz-fields.f2-3,.fz-fields.f2-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fz-fields.f2-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.f2-temp{color:#B07A00;font-weight:700}
+:root[data-theme="dark"] .f2-temp{color:#F2C230}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .f2-temp{color:#F2C230}}
+@media (max-width:640px){.fz-fields.f2-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .f2-sub{margin:14px 0 0;font-size:14px}
 .f2-empty{color:var(--muted);font-size:14px;line-height:1.6}
 .f2-res{display:flex;flex-direction:column;gap:14px}
@@ -2084,15 +2087,21 @@ function fzInput(el){
    제작법(1회에 결정 몇 개·골드 얼마·몇 개 나옴)은 게임에서 확인해 직접 입력 (이 기기 localStorage loacheck-fusion2) */
 const F2_KEY = "loacheck-fusion2", F2_CRYSTAL = "생명의 결정";
 const F2_ITEMS = [ {k:"ab", name:"아비도스 융화 재료"}, {k:"up", name:"상급 아비도스 융화 재료"} ];
-let F2 = {item:"up", basis:"safe", recipe:{ab:{cr:0,g:0,y:10}, up:{cr:0,g:0,y:10}}, crit:5, fee:0, own:0, N:100, raw:{}, ts:0, manual:{}};
-try{ const v = JSON.parse(localStorage.getItem(F2_KEY)||"{}"); Object.assign(F2, v); F2.recipe = {ab:{cr:0,g:0,y:10,...(v.recipe?.ab||{})}, up:{cr:0,g:0,y:10,...(v.recipe?.up||{})}}; }catch(e){}
+// 임시값: 생명의 결정 업데이트 전이라 거래소에 없으니 레이아웃 확인용으로 임의로 잡아 둠 (업데이트 뒤 실제 값으로 바꿀 것)
+const F2_TEMP_CRYSTAL = 1500;                                  // 생명의 결정 100개 임시 가격
+const F2_TEMP_RECIPE = { ab:{cr:50, g:200, y:10}, up:{cr:100, g:400, y:10} };   // 임시 제작법
+let F2 = {item:"up", basis:"safe", recipe:{ab:{...F2_TEMP_RECIPE.ab}, up:{...F2_TEMP_RECIPE.up}}, own:0, N:100, raw:{}, ts:0, manual:{}};
+try{ const v = JSON.parse(localStorage.getItem(F2_KEY)||"{}"); Object.assign(F2, v);
+  const fix = k => { const r = {...F2_TEMP_RECIPE[k], ...(v.recipe?.[k]||{})}; for(const f of ["cr","g","y"]) if(!(r[f] > 0)) r[f] = F2_TEMP_RECIPE[k][f]; return r; };
+  F2.recipe = {ab:fix("ab"), up:fix("up")}; }catch(e){}
 F2.raw ||= {}; F2.manual ||= {};
 const f2Save = () => { try{ localStorage.setItem(F2_KEY, JSON.stringify(F2)); }catch(e){} };
 let f2Loading = false, f2Error = "";
 // 가격: 직접 고친 값이 있으면 그 값, 없으면 거래소 값(가격 기준에 따라). 결정은 100개 가격, 융화재료는 1개 가격
 const f2Eff = q => { if(!q) return null; const avg = q.avg || q.min, recent = q.recent || q.min;
   return F2.basis==="min" ? q.min : F2.basis==="avg" ? avg : F2.basis==="recent" ? recent : Math.max(q.min, avg); };
-const f2Price = n => F2.manual[n] > 0 ? F2.manual[n] : f2Eff(F2.raw[n]);
+const f2Price = n => F2.manual[n] > 0 ? F2.manual[n] : (f2Eff(F2.raw[n]) ?? (n===F2_CRYSTAL ? F2_TEMP_CRYSTAL : null));
+const f2TempCrystal = () => !(F2.manual[F2_CRYSTAL] > 0) && f2Eff(F2.raw[F2_CRYSTAL]) == null;
 async function f2Load(force){
   if(f2Loading) return;
   if(!S.apiKey){ f2Error = "설정 → 로스트아크 API에서 키를 먼저 저장해 주세요."; if(ui.page==="fusion2") render(); return; }
@@ -2101,7 +2110,7 @@ async function f2Load(force){
   const list = [ [F2_CRYSTAL, false, [90000, 50000]], ...F2_ITEMS.map(x=>[x.name, true, [50000, 90000]]) ];
   const out = await Promise.all(list.map(([n,per,cats])=>fzMarketPrice(n, per, cats).then(v=>({v}), e=>({e}))));
   const err = out.find(o=>o.e)?.e, miss = [];
-  list.forEach(([n],i)=>{ if(out[i].v!=null) F2.raw[n] = out[i].v; else if(!out[i].e) miss.push(n); });
+  list.forEach(([n],i)=>{ if(out[i].v!=null) F2.raw[n] = out[i].v; else if(!out[i].e && n!==F2_CRYSTAL) miss.push(n); });   // 결정은 업데이트 전이라 없으면 임시 가격
   if(out.some(o=>o.v!=null)) F2.ts = Date.now();
   f2Save(); f2Loading = false;
   f2Error = err ? err.message : miss.length ? `거래소에서 못 찾았어요: ${miss.join(", ")} — 가격을 직접 입력해 주세요.` : "";
@@ -2111,8 +2120,7 @@ async function f2Load(force){
 function f2Calc(it){
   const r = F2.recipe[it.k], pc = f2Price(F2_CRYSTAL), pf = f2Price(it.name);
   const ok = r.cr > 0 && r.y > 0;
-  const yEff = r.y * (1 + Math.max(0, F2.crit)/100);          // 대성공(2배) 기대값 포함 1회 평균 생산량
-  const gEff = r.g * (1 - Math.min(100, Math.max(0, F2.fee))/100);   // 제작 수수료 감소 반영
+  const yEff = r.y, gEff = r.g;                                  // 1회 생산량, 제작 골드
   const make = ok && pc!=null ? (r.cr * pc/100 + gEff) / yEff : null;
   const buy = pf ?? null;
   const even = ok && pf!=null ? Math.max(0, (pf * yEff - gEff) * 100 / r.cr) : null;   // 결정 100개가 이 값보다 싸면 만들기가 이득
@@ -2122,7 +2130,7 @@ function f2Calc(it){
 function f2Plan(it){
   const c = f2Calc(it), N = Math.max(0, F2.N|0);
   if(!c.ok || !N) return null;
-  const crafts = Math.ceil(N / c.yEff);                            // 평균적으로 필요한 제작 횟수
+  const crafts = Math.ceil(N / c.yEff);                            // 필요한 제작 횟수
   const need = crafts * c.r.cr, buyCr = Math.max(0, need - Math.max(0, F2.own|0));
   const makeCost = c.pc!=null ? buyCr * c.pc/100 + crafts * c.gEff : null;
   const buyCost = c.pf!=null ? N * c.pf : null;
@@ -2149,13 +2157,13 @@ function f2Result(){
     <div class="f2-ways">
       ${card(!makeWin, "바로 사기", `${f2Num(c.buy,2)} G`, "거래소 1개 가격")}
       <div class="f2-vs" aria-hidden="true">vs</div>
-      ${card(makeWin, "결정 사서 만들기", `${f2Num(c.make,2)} G`, `1개당 (결정 ${f2Num(c.r.cr)}개 + 골드 ${f2Num(c.gEff)}) ÷ 평균 ${f2Num(c.yEff,2)}개`)}
+      ${card(makeWin, "결정 사서 만들기", `${f2Num(c.make,2)} G`, `1개당 (결정 ${f2Num(c.r.cr)}개 + 골드 ${f2Num(c.gEff)}) ÷ ${f2Num(c.yEff)}개`)}
     </div>
-    <div class="f2-even">생명의 결정 100개 가격이 <b class="mono">${f2Num(c.even)}</b>골드보다 싸면 만드는 게 이득이에요. <span class="fz-note">(지금 ${f2Num(c.pc)}골드)</span></div>
+    <div class="f2-even">생명의 결정 100개 가격이 <b class="mono">${f2Num(c.even)}</b>골드보다 싸면 만드는 게 이득이에요. <span class="fz-note">(지금 ${f2Num(c.pc)}골드${f2TempCrystal()?" · 임시 가격":""})</span></div>
     ${pl ? `<div class="f2-plan"><h4>${f2Num(pl.N)}개 준비할 때</h4><dl>
       <div><dt>바로 사기</dt><dd class="mono">${f2Num(pl.buyCost)} G</dd></div>
       <div><dt>만들기</dt><dd class="mono">${f2Num(pl.makeCost)} G</dd></div>
-      <div><dt>제작 횟수(평균)</dt><dd class="mono">${f2Num(pl.crafts)}회</dd></div>
+      <div><dt>제작 횟수</dt><dd class="mono">${f2Num(pl.crafts)}회</dd></div>
       <div><dt>필요한 결정</dt><dd class="mono">${f2Num(pl.need)}개 <small>(살 것 ${f2Num(pl.buyCr)}개)</small></dd></div>
       <div><dt>제작 골드</dt><dd class="mono">${f2Num(pl.gold)} G</dd></div>
       <div><dt>차이</dt><dd class="mono ${pl.makeCost<pl.buyCost?"plus":"minus"}">${pl.makeCost<pl.buyCost?"만들기":"바로 사기"}가 ${f2Num(Math.abs(pl.buyCost-pl.makeCost))} G 싸요</dd></div>
@@ -2167,7 +2175,8 @@ function fusion2Page(){
   const fld = (id, key, label, val, hint="", ph="") => `<div class="fz-field"><label for="${id}"><span>${label}</span></label><input id="${id}" data-f2="${key}" type="text" inputmode="decimal" autocomplete="off" value="${val ? esc(String(val)) : ""}" placeholder="${ph}">${hint?`<small>${hint}</small>`:""}</div>`;
   const priceFld = (n, label, unit) => { const q = F2.raw[n], auto = f2Eff(q);
     return fld(`f2-p-${n===F2_CRYSTAL?"c":F2_ITEMS.findIndex(x=>x.name===n)}`, "p:"+n, `${label} <small class="fz-note">${unit}</small>`, F2.manual[n] || "",
-      F2.manual[n] > 0 ? `직접 넣은 값 (지우면 거래소 ${auto!=null?f2Num(auto, unit==="1개"?2:0):"-"})` : auto!=null ? `거래소 ${f2Num(auto, unit==="1개"?2:0)}${q && fzThin(q) ? " ⚠ 물량 적을 수 있음" : ""}` : "거래소 값 없음", auto!=null ? f2Num(auto, unit==="1개"?2:0).replace(/,/g,"") : ""); };
+      F2.manual[n] > 0 ? `직접 넣은 값 (지우면 거래소 ${auto!=null?f2Num(auto, unit==="1개"?2:0):"-"})` : auto!=null ? `거래소 ${f2Num(auto, unit==="1개"?2:0)}${q && fzThin(q) ? " ⚠ 물량 적을 수 있음" : ""}` : n===F2_CRYSTAL ? `<span class="f2-temp">임시 가격 ${f2Num(F2_TEMP_CRYSTAL)}</span> (업데이트 전이라 거래소에 없음)` : "거래소 값 없음",
+      auto!=null ? f2Num(auto, unit==="1개"?2:0).replace(/,/g,"") : n===F2_CRYSTAL ? String(F2_TEMP_CRYSTAL) : ""); };
   const it = F2_ITEMS.find(x=>x.k===F2.item) || F2_ITEMS[1], r = F2.recipe[it.k];
   return `<div class="page fz f2">
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>융화재료 계산기(신) <small>생활 재료 → 생명의 결정 개편 기준</small></h2></div>
@@ -2182,21 +2191,19 @@ function fusion2Page(){
     <section class="fz-panel">
       <div class="fz-head"><h3>만들 융화재료</h3>
         <div class="fz-tabs" role="tablist" aria-label="융화재료 종류">${F2_ITEMS.map(x=>`<button role="tab" aria-selected="${F2.item===x.k}" data-act="f2-item" data-v="${x.k}">${x.name}</button>`).join("")}</div></div>
-      <h4 class="f2-sub">제작법 (1회) <span class="fz-note">— 게임 제작 공방에서 보이는 숫자를 넣어 주세요. 종류마다 따로 저장돼요.</span></h4>
+      <h4 class="f2-sub">제작법 (1회) <span class="fz-note">— 지금은 <span class="f2-temp">임시값</span>이에요. 업데이트 뒤 게임 제작 공방의 숫자로 바꿔 주세요. 종류마다 따로 저장돼요.</span></h4>
       <div class="fz-fields f2-3">
-        ${fld(`f2-r-${it.k}-cr`, `r:${it.k}:cr`, "생명의 결정 (개)", r.cr, "", "예: 100")}
-        ${fld(`f2-r-${it.k}-g`, `r:${it.k}:g`, "제작 골드", r.g, "", "예: 400")}
+        ${fld(`f2-r-${it.k}-cr`, `r:${it.k}:cr`, "생명의 결정 (개)", r.cr, "", String(F2_TEMP_RECIPE[it.k].cr))}
+        ${fld(`f2-r-${it.k}-g`, `r:${it.k}:g`, "제작 골드", r.g, "", String(F2_TEMP_RECIPE[it.k].g))}
         ${fld(`f2-r-${it.k}-y`, `r:${it.k}:y`, "만들어지는 개수", r.y, "", "10")}
       </div>
-      <div class="fz-fields f2-4">
-        ${fld("f2-crit", "crit", "대성공 확률 (%)", F2.crit, "대성공 = 2배로 계산", "5")}
-        ${fld("f2-fee", "fee", "제작 골드 감소 (%)", F2.fee, "영지 효과", "0")}
+      <div class="fz-fields f2-2">
         ${fld("f2-N", "N", "필요한 융화재료 (개)", F2.N, "", "100")}
         ${fld("f2-own", "own", "보유 생명의 결정 (개)", F2.own, "", "0")}
       </div>
     </section>
     <section class="fz-panel f2-res" id="f2-result" aria-live="polite">${f2Result()}</section>
-    <div class="fz-foot"><p>바로 사기 = 거래소 1개 가격. 만들기 = (결정 개수 × 결정 1개 가격 + 제작 골드) ÷ 1회 평균 생산량(대성공 포함).</p></div>
+    <div class="fz-foot"><p>바로 사기 = 거래소 1개 가격. 만들기 = (결정 개수 × 결정 1개 가격 + 제작 골드) ÷ 1회 생산량.</p></div>
   </div>`;
 }
 
