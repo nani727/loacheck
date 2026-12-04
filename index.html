@@ -1077,6 +1077,7 @@ const GRID_VALUES = [10,14,17,18,19,20];
 const PARTS = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["pants","하의"],["gloves","장갑"],["weapon","무기"]];   // 아이템 레벨 계산 6부위
 // 신규 장비 완갑: 1750 이상 캐릭터의 재련&상급 재련에 표시, 기록(히스토리)에도 남김. 아이템 레벨 평균에는 아직 안 넣음
 const PARTS_ALL = [...PARTS, ["armlet","완갑"]];
+const NO_ADV_LV = 1730;   // 이 레벨 이상은 상급 재련 없음 (2026-12-05 사용자 확인) → 재련만 표시
 const showArmlet = (c, sp) => (c?.level ?? 0) >= BELGARDIN_LV || sp.refine.armlet?.lv != null || sp.adv.armlet != null;
 const GEAR = {tremor:{name:"운명의 전율", base:1675}, fury:{name:"운명의 업화", base:1590}};
 const ADV_MAX = 4000, REFINE_MAX = 25;
@@ -2257,16 +2258,18 @@ function specDetailPage(){
   const gridRows = [["oSun","cSun","해"],["oMoon","cMoon","달"],["oStar","cStar","별"]].map(([a,b,l])=>
     `<div class="grid-row">${cell(a)}<div class="grid-lbl">${l}</div>${cell(b)}</div>`).join("");
   // 재련 & 상급 재련: 부위마다 두 줄 (윗줄 재련 단계 + 장인의 기운, 아랫줄 상급재련)
+  // 1730 이상은 상급 재련이 없음 → 재련 한 줄만 (저장된 상급재련 값은 지우지 않고 화면에서만 뺌)
+  const noAdv = (c.level ?? 0) >= NO_ADV_LV;
   const parts = (showArmlet(c, sp) ? PARTS_ALL : PARTS).map(([k,name])=>{
     const r = sp.refine[k], lvId=`sp-r-${id}-${k}`, exId=`sp-e-${id}-${k}`, aId=`sp-a-${id}-${k}`;
-    return `<div class="part"><span class="plabel">${name}</span><span class="pval two">
+    return `<div class="part"><span class="plabel">${name}</span><span class="pval ${noAdv?"":"two"}">
       <span class="pline">
         <input class="big" id="${lvId}" data-spec="lv" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(lvId, r.lv??""))}" aria-label="${name} 재련 단계" placeholder="-">
         <input class="small" id="${exId}" data-spec="exp" data-id="${id}" data-k="${k}" inputmode="decimal" maxlength="6" value="${esc(draftVal(exId, r.exp>0?f2(r.exp):""))}" aria-label="${name} 장인의 기운" placeholder="0.00">
       </span>
-      <span class="pline">
+      ${noAdv ? "" : `<span class="pline">
         <input class="full" id="${aId}" data-spec="adv" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="4" value="${esc(draftVal(aId, sp.adv[k]==null?"":pad4(sp.adv[k])))}" aria-label="${name} 상급재련" placeholder="0000">
-      </span>
+      </span>`}
     </span></div>`;
   }).join("");
   return `<main class="page">
@@ -2279,10 +2282,10 @@ function specDetailPage(){
       <p class="hint">누르면 선택, 선택된 걸 다시 누르면 해제돼요. 아래 레벨은 숫자를 입력하고 2초 뒤 저장돼요.</p>
     </section>
     <section class="sec" style="--sec:var(--sec-adv)">
-      <div class="sec-title"><h3>재련&amp;상급 재련</h3>
+      <div class="sec-title"><h3>${noAdv ? "재련" : "재련&amp;상급 재련"}</h3>
         <select id="sp-gear" class="gear-pick" data-id="${id}" aria-label="장비 종류">${Object.entries(GEAR).map(([g,v])=>`<option value="${g}" ${(sp.gear||"tremor")===g?"selected":""}>${v.name}</option>`).join("")}</select></div>
       <div class="parts">${parts}</div>
-      <p class="hint">윗줄: 재련 단계 (작은 숫자는 장인의 기운, 100이 되면 1강) · 아랫줄: 상급 재련 (앞 두 자리 단계 0~40, 뒤 두 자리 경험치. 예) 3680 = 36단계 80경험치). 입력을 멈추면 2초 뒤 저장돼요.</p>
+      <p class="hint">${noAdv ? "재련 단계 (작은 숫자는 장인의 기운, 100이 되면 1강). 입력을 멈추면 2초 뒤 저장돼요." : `윗줄: 재련 단계 (작은 숫자는 장인의 기운, 100이 되면 1강) · 아랫줄: 상급 재련 (앞 두 자리 단계 0~40, 뒤 두 자리 경험치. 예) 3680 = 36단계 80경험치). 입력을 멈추면 2초 뒤 저장돼요.`}</p>
     </section>
     <section class="sec" style="--sec:var(--sec-spec)">
       <div class="sec-title"><h3>스펙</h3></div>
