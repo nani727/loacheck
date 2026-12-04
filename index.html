@@ -951,9 +951,12 @@ const fdb = getFirestore(fbApp);
 // 레이드 관문별 골드 (패치로 바뀌면 여기 숫자만 수정)
 const RAIDS = {
   "2막":[5500,11000], "3막":[4000,7000,10000], "4막":[10000,17000],
-  "종막":[11000,21000], "세르카":[13000,19000]
+  "종막":[11000,21000], "세르카":[13000,19000],
+  "벨가르딘":[20000,30000]
 };
-const raidTitlesFor = lv => lv >= 1710 ? ["4막","종막","세르카"] : ["2막","3막","4막"];
+// 1750 이상: 벨가르딘 · 세르카 · 종막 (2026-12-05 사용자 요청)
+const BELGARDIN_LV = 1750;
+const raidTitlesFor = lv => lv >= BELGARDIN_LV ? ["벨가르딘","세르카","종막"] : lv >= 1710 ? ["4막","종막","세르카"] : ["2막","3막","4막"];
 const DEFAULT_ROSTER = [
   {id:"c1",name:"라바샥",job:"소울이터",level:1710,chaNum:1},
   {id:"c2",name:"베샤몔",job:"데모닉",level:1710,chaNum:2},
@@ -1071,7 +1074,10 @@ function applyResets(){
 /* ───────────── 스펙 현황 (앱 data/Spec.kt와 같은 규칙) ───────────── */
 const GRID = [["oSun","질서","해"],["cSun","혼돈","해"],["oMoon","질서","달"],["cMoon","혼돈","달"],["oStar","질서","별"],["cStar","혼돈","별"]];
 const GRID_VALUES = [10,14,17,18,19,20];
-const PARTS = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["pants","하의"],["gloves","장갑"],["weapon","무기"]];
+const PARTS = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["pants","하의"],["gloves","장갑"],["weapon","무기"]];   // 아이템 레벨 계산 6부위
+// 신규 장비 완갑: 1750 이상 캐릭터의 재련&상급 재련에 표시, 기록(히스토리)에도 남김. 아이템 레벨 평균에는 아직 안 넣음
+const PARTS_ALL = [...PARTS, ["armlet","완갑"]];
+const showArmlet = (c, sp) => (c?.level ?? 0) >= BELGARDIN_LV || sp.refine.armlet?.lv != null || sp.adv.armlet != null;
 const GEAR = {tremor:{name:"운명의 전율", base:1675}, fury:{name:"운명의 업화", base:1590}};
 const ADV_MAX = 4000, REFINE_MAX = 25;
 // 아크그리드 레벨 3가지 (specs[id].arkLv)
@@ -1079,15 +1085,15 @@ const ARK_LV = [["atk","공격력"],["boss","보스 피해"],["add","추가 피�
 const fin = v => typeof v==="number" && Number.isFinite(v);
 function blankSpec(){
   return { gear:null, grid:Object.fromEntries(GRID.map(g=>[g[0],null])),
-    refine:Object.fromEntries(PARTS.map(p=>[p[0],{lv:null,exp:0}])),
-    adv:Object.fromEntries(PARTS.map(p=>[p[0],null])), power:null, brace:null,
+    refine:Object.fromEntries(PARTS_ALL.map(p=>[p[0],{lv:null,exp:0}])),
+    adv:Object.fromEntries(PARTS_ALL.map(p=>[p[0],null])), power:null, brace:null,
     arkLv:Object.fromEntries(ARK_LV.map(a=>[a[0],null])) };
 }
 function normSpec(x){
   const b = blankSpec(); if(!x || typeof x!=="object") return b;
   b.gear = (x.gear==="tremor"||x.gear==="fury") ? x.gear : null;
   for(const [k] of GRID){ const v=x.grid?.[k]; b.grid[k] = GRID_VALUES.includes(v) ? v : null; }
-  for(const [k] of PARTS){
+  for(const [k] of PARTS_ALL){
     const r = x.refine?.[k] || {};
     b.refine[k] = {lv: fin(r.lv) ? r.lv : null, exp: fin(r.exp) ? r.exp : 0};
     b.adv[k] = fin(x.adv?.[k]) ? x.adv[k] : null;
@@ -1119,11 +1125,11 @@ function specDiffLines(b, c){
   const out = [];
   for(const [k,col,row] of GRID) if(b.grid[k]!=null && c.grid[k]!=null && c.grid[k]>b.grid[k]) out.push(`${col}의 ${row} ${b.grid[k]} -> ${c.grid[k]}`);
   for(const [k,name] of ARK_LV) if(b.arkLv[k]!=null && c.arkLv[k]!=null && b.arkLv[k]!==c.arkLv[k]) out.push(`아크그리드 ${name} Lv.${b.arkLv[k]} -> Lv.${c.arkLv[k]}`);
-  for(const [k,name] of PARTS){
+  for(const [k,name] of PARTS_ALL){
     const x=b.refine[k], y=c.refine[k];
     if(x.lv!=null && y.lv!=null && (x.lv!==y.lv || f2(x.exp)!==f2(y.exp))) out.push(`${name} 재련 ${refText(x)} -> ${refText(y)}`);
   }
-  for(const [k,name] of PARTS) if(b.adv[k]!=null && c.adv[k]!=null && b.adv[k]!==c.adv[k]) out.push(`${name} 상급재련 ${pad4(b.adv[k])} -> ${pad4(c.adv[k])}`);
+  for(const [k,name] of PARTS_ALL) if(b.adv[k]!=null && c.adv[k]!=null && b.adv[k]!==c.adv[k]) out.push(`${name} 상급재련 ${pad4(b.adv[k])} -> ${pad4(c.adv[k])}`);
   const li=specItemLevel(b), lc=specItemLevel(c);
   if(li!=null && lc!=null && f2(li)!==f2(lc)) out.push(`아이템 레벨 ${f2(li)} -> ${f2(lc)}`);
   if(b.power!=null && c.power!=null && f2(b.power)!==f2(c.power)) out.push(`전투력 ${f2(b.power)} -> ${f2(c.power)}`);
@@ -1135,7 +1141,7 @@ function syncBase(id){
   const cur = SPEC(id), h = S.specHistory, b = normSpec(h.base[id]);
   if(b.gear==null && cur.gear!=null) b.gear = cur.gear;
   for(const [k] of GRID) if(b.grid[k]==null && cur.grid[k]!=null) b.grid[k] = cur.grid[k];
-  for(const [k] of PARTS){
+  for(const [k] of PARTS_ALL){
     if(b.refine[k].lv==null && cur.refine[k].lv!=null) b.refine[k] = {...cur.refine[k]};
     if(b.adv[k]==null && cur.adv[k]!=null) b.adv[k] = cur.adv[k];
   }
@@ -2251,7 +2257,7 @@ function specDetailPage(){
   const gridRows = [["oSun","cSun","해"],["oMoon","cMoon","달"],["oStar","cStar","별"]].map(([a,b,l])=>
     `<div class="grid-row">${cell(a)}<div class="grid-lbl">${l}</div>${cell(b)}</div>`).join("");
   // 재련 & 상급 재련: 부위마다 두 줄 (윗줄 재련 단계 + 장인의 기운, 아랫줄 상급재련)
-  const parts = PARTS.map(([k,name])=>{
+  const parts = (showArmlet(c, sp) ? PARTS_ALL : PARTS).map(([k,name])=>{
     const r = sp.refine[k], lvId=`sp-r-${id}-${k}`, exId=`sp-e-${id}-${k}`, aId=`sp-a-${id}-${k}`;
     return `<div class="part"><span class="plabel">${name}</span><span class="pval two">
       <span class="pline">
