@@ -706,6 +706,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .fz-items button{border:1.5px solid var(--line-strong);background:var(--bg);border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px}
 .fz-items button small{color:var(--muted);font-weight:500}
 .fz-items button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-fg)}
+.fz-items.sm{margin:0 6px 0 0}
+.fz-items.sm button{padding:3px 10px;font-size:12.5px;border-radius:8px}
 .fz-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12.5px;color:var(--muted)}
 .fz-legend span{display:inline-flex;align-items:center;gap:5px}
 .fz-mline{display:inline-block;width:16px;border-top:2px dashed var(--danger)}
@@ -1664,7 +1666,8 @@ function menuPanel(){
 
 /* ───────────── 융화재료 계산기 (웹 전용) ───────────── */
 // 상자 제작 계산기(아티팩트)를 옮겨 온 것 + 거래소 최저가 자동 불러오기
-const FZ_REC = { n: 86, p: 45, r: 33, g: 344 };   // 상자 1개 재료
+// 상자 1개 재료 — 만들 융화재료(FZ.chartItem)에 따라 바뀜 (fzSetRec). 아래 FZ_FUSION의 rec 참고
+const FZ_REC = { n: 86, p: 45, r: 33, g: 344 };
 const FZ_POWDER_PER_BUY = 80;                      // 1회 구매 시 가루 80개
 const FZ_COST_N = 100;                             // 일반재료 100개 -> 가루 80개
 const FZ_COST_P = 50;                              // 고급재료 50개 -> 가루 80개
@@ -1684,11 +1687,17 @@ const FZ_FIELDS = [
 const FZ_LOTS_FOR_100_RARE = { n: (100/FZ_RARE_PER_EX*FZ_POWDER_PER_EX/FZ_POWDER_PER_BUY)*FZ_COST_N/100,   // 12.5
                                p: (100/FZ_RARE_PER_EX*FZ_POWDER_PER_EX/FZ_POWDER_PER_BUY)*FZ_COST_P/100 }; // 6.25
 // 융화재료: 상자 1개에서 나오는 개수 (아비도스 10개 / 상급 아비도스 10개)
-const FZ_FUSION = [ {name:"아비도스 융화 재료", per:10}, {name:"상급 아비도스 융화 재료", per:10} ];
+// 제작 1회 재료: 아비도스 = 일반 86·고급 45·희귀 33·골드 344 / 상급 아비도스 = 일반 112·고급 59·희귀 43·골드 447 (2026-12-04 사용자 확인)
+const FZ_FUSION = [ {name:"아비도스 융화 재료", per:10, rec:{n:86, p:45, r:33, g:344}}, {name:"상급 아비도스 융화 재료", per:10, rec:{n:112, p:59, r:43, g:447}} ];
+const fzItem = () => FZ_FUSION.find(x=>x.name===FZ.chartItem) || FZ_FUSION[0];
+const fzSetRec = x => Object.assign(FZ_REC, (x || fzItem()).rec);
+// 다른 융화재료 제작법으로 잠깐 계산할 때
+function fzWithRec(x, fn){ const keep = {...FZ_REC}; fzSetRec(x); try{ return fn(); } finally { Object.assign(FZ_REC, keep); } }
 const FZ_KEY = "loacheck-fusion";
 let FZ = {A:0,B:0,C:0,D:0,W:0,pN:0,pP:0,T:30,field:"auto",open:true,prices:{},fusion:{},ts:0};
 try{ Object.assign(FZ, JSON.parse(localStorage.getItem(FZ_KEY)||"{}")); }catch(e){}
 if(!FZ.fusion) FZ.fusion = {};
+fzSetRec();
 if(!FZ.raw) FZ.raw = {};            // 거래소 원래 값 {min 최저가, avg 전일 평균가, recent 최근 거래가} (생활재료 100개 / 융화재료 1개 기준)
 if(!FZ.basis) FZ.basis = "safe";    // 계산에 쓸 가격 기준
 // 거래소 API는 최저가에 몇 개가 올라와 있는지(등록 수량)는 알려주지 않음 → 최저가가 전일 평균보다 많이 싸면 물량이 적을 수 있어서 '안전' 기준을 기본으로
@@ -1911,7 +1920,7 @@ function fzBoxCost(route){
 }
 // 융화재료 1개: 거래소 가격 − 만들 때 드는 가격 (양수 = 제작이 이득)
 function fzFusionGain(route, x){
-  const price = FZ.fusion[x.name], box = fzBoxCost(route);
+  const price = FZ.fusion[x.name], box = fzWithRec(x, ()=>fzBoxCost(route));
   if(price==null || box==null) return null;
   return price - box / x.per;
 }
@@ -2066,12 +2075,12 @@ function fusionPage(){
       <div class="fz-prices one">
         ${input("fz-T","T","목표 상자 수","",`<small>골드를 입력하면 만들 수 있는 최대 개수(최대 ${FZ_MAX_T}개)가 자동으로 들어가요.</small><small class="max" id="fz-tnote" ${note?"":"hidden"}>${note}</small>`)}
       </div>
-      <div class="fz-recipe"><span>상자 1개 =</span><span>${fzDot("var(--res-n)")}일반 <b class="mono">86</b></span><span>${fzDot("var(--res-p)")}고급 <b class="mono">45</b></span><span>${fzDot("var(--res-r)")}희귀 <b class="mono">33</b></span><span>${fzDot("var(--res-g)")}골드 <b class="mono">344</b></span></div>
+      <div class="fz-recipe"><span class="fz-items sm" role="radiogroup" aria-label="만들 융화재료">${FZ_FUSION.map(x=>`<button role="radio" aria-checked="${x===fzItem()}" data-act="fz-item" data-v="${esc(x.name)}">${esc(x.name.replace(" 융화 재료",""))}</button>`).join("")}</span><span>상자 1개 =</span><span>${fzDot("var(--res-n)")}일반 <b class="mono">${FZ_REC.n}</b></span><span>${fzDot("var(--res-p)")}고급 <b class="mono">${FZ_REC.p}</b></span><span>${fzDot("var(--res-r)")}희귀 <b class="mono">${FZ_REC.r}</b></span><span>${fzDot("var(--res-g)")}골드 <b class="mono">${FZ_REC.g}</b></span></div>
     </section>
     <div class="fz-summary" id="fz-summary" aria-live="polite">${r.summary}</div>
     <section class="fz-panel" id="fz-need">${r.need}</section>
     <div class="fz-routes" id="fz-routes">${r.routes}</div>
-    <div class="fz-foot"><p>계산 기준: 구매한 가루는 모두 희귀재료 교환에 쓰고, 상자를 최대로 만든 뒤 가루 구매 횟수는 가장 적은 경우를 보여줘요.</p><p>골드는 상자 제작(1개당 344)과 재료 구매에 함께 쓰이며, 재료 구매는 100개 단위예요.</p></div>
+    <div class="fz-foot"><p>계산 기준: 구매한 가루는 모두 희귀재료 교환에 쓰고, 상자를 최대로 만든 뒤 가루 구매 횟수는 가장 적은 경우를 보여줘요.</p><p>골드는 상자 제작(1개당 ${FZ_REC.g})과 재료 구매에 함께 쓰이며, 재료 구매는 100개 단위예요.</p></div>
   </div>`;
 }
 // 입력칸: 숫자만, 입력할 때마다 결과만 다시 계산
@@ -3390,7 +3399,7 @@ document.addEventListener("click", e=>{
     case "f2-refresh": f2Load(true); break;
     case "f2-item": F2.item = b.dataset.v; f2Save(); render(); break;
     case "fz-tab": FZ.tab = b.dataset.v; fzChartAnimKey = ""; fzSave(); render(); break;
-    case "fz-item": FZ.chartItem = b.dataset.v; ui.fzBar = null; fzSave(); render(); break;
+    case "fz-item": FZ.chartItem = b.dataset.v; fzSetRec(); ui.fzBar = null; fzApplyFieldPrices(); fzSave(); render(); break;
     case "fz-bar": ui.fzBar = b.dataset.v; render(); break;
     case "fz-refresh": fzLoad(true); break;
     case "fz-notify": fzNotify(b.dataset.route); break;
