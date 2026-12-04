@@ -3602,8 +3602,8 @@ document.addEventListener("pointerup", e=>{ if(slide && e.pointerId===slide.pid)
 document.addEventListener("pointercancel", e=>{ if(slide && e.pointerId===slide.pid){ slide = null; render(); } });   // 세로로 스크롤하면 취소 → 원래 값
 
 // 전투력: 숫자만 받아서 뒤에서 두 자리를 소수점 아래로 (1 → 0.01, 123456 → 1234.56)
-function autoDecimal(v){
-  const d = String(v).replace(/\D/g,"").replace(/^0+/,"").slice(0,9);
+function autoDecimal(v, max=9){
+  const d = String(v).replace(/\D/g,"").replace(/^0+/,"").slice(0,max);
   if(!d) return "";
   const p = d.padStart(3,"0");
   return p.slice(0,-2) + "." + p.slice(-2);
@@ -3843,6 +3843,7 @@ document.addEventListener("input", e=>{
   if(e.target.dataset?.spec){
     const el = e.target;
     if(el.dataset.spec==="power" || el.dataset.f==="power") el.value = autoDecimal(el.value);   // 123456 → 1234.56
+    if(el.dataset.spec==="exp") el.value = autoDecimal(el.value, 4);   // 장인의 기운: 1250 → 12.50 (최대 99.99)
     ui.drafts[el.id] = el.value;
     if(focusSess && focusSess.id===el.id) focusSess.edited = true;
     clearTimeout(specTimers[el.id]);
