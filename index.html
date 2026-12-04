@@ -602,6 +602,33 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   max-width:1040px}
 .fz .mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 .fz-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+/* 융화재료 계산기(신) */
+.page.f2{display:flex;flex-direction:column;gap:14px}
+.fz-fields.f2-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fz-fields.f2-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:640px){.fz-fields.f2-3,.fz-fields.f2-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.f2-sub{margin:14px 0 0;font-size:14px}
+.f2-empty{color:var(--muted);font-size:14px;line-height:1.6}
+.f2-res{display:flex;flex-direction:column;gap:14px}
+.f2-verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--pin-line) 20%,transparent);border:1.5px solid var(--pin-line)}
+.f2-verdict>b{font-size:17px}
+.f2-ways{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.f2-way{position:relative;border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.f2-way h4{margin:0;font-size:13.5px;color:var(--muted)}
+.f2-way b{font-size:22px}
+.f2-way small{color:var(--muted);font-size:12px}
+.f2-way.win{border:2px solid var(--pin-line);box-shadow:0 0 0 3px color-mix(in srgb,var(--pin-line) 22%,transparent)}
+.f2-badge{position:absolute;top:10px;right:12px;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--pin-line);color:#2b2400}
+.f2-vs{align-self:center;color:var(--muted);font-weight:700;font-size:13px}
+.f2-even{font-size:14px}
+.f2-plan h4{margin:0 0 8px;font-size:14px}
+.f2 .f2-plan dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.f2-plan dl>div{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;grid-column:auto!important}
+.f2-plan dt{font-size:12px;color:var(--muted)}
+.f2-plan dd{margin:2px 0 0;font-size:15px;font-weight:700;text-align:left!important}
+.f2-plan dd small{font-weight:400;color:var(--muted);font-size:11.5px}
+.f2 .plus{color:var(--sec-spec)} .f2 .minus{color:#d9534f}
+@media (max-width:640px){.f2 .f2-plan dl{grid-template-columns:repeat(2,minmax(0,1fr))}.f2-ways{grid-template-columns:1fr}.f2-vs{display:none}}
 .fz-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px}
 .fz-head h3{margin:0;font-size:17px;font-weight:700}
 .fz-note{color:var(--muted);font-size:12.5px}
@@ -1397,7 +1424,8 @@ function navBar(){
     ${b("go-spec2", ICON.spec, "스펙 현황(신)", ui.page==="spec2" && !ui.settings)}
     ${b("go-inv", ICON.box, "큐브&지옥", ui.page==="inv" && !ui.settings)}
     ${b("go-brace", ICON.calc, "팔찌 점수", ui.page==="brace" && !ui.settings)}
-    ${b("go-fusion", ICON.calc, "융화재료 계산기", ui.page==="fusion" && !ui.settings)}
+    ${b("go-fusion", ICON.calc, "융화재료 계산기(구)", ui.page==="fusion" && !ui.settings)}
+    ${b("go-fusion2", ICON.calc, "융화재료 계산기(신)", ui.page==="fusion2" && !ui.settings)}
     ${b("settings", ICON.gear, "설정", ui.settings)}
   </nav>`;
 }
@@ -1625,7 +1653,8 @@ function menuPanel(){
     ${row("go-specs", ICON.spec, "스펙 현황(구)", ui.page==="specs"||ui.page==="spec"||ui.page==="history")}
     ${row("go-spec2", ICON.spec, "스펙 현황(신)", ui.page==="spec2")}
     ${row("go-inv", ICON.box, "큐브&지옥", ui.page==="inv")}
-    ${row("go-fusion", ICON.calc, "융화재료 계산기", ui.page==="fusion")}
+    ${row("go-fusion", ICON.calc, "융화재료 계산기(구)", ui.page==="fusion")}
+    ${row("go-fusion2", ICON.calc, "융화재료 계산기(신)", ui.page==="fusion2")}
     ${row("settings", ICON.gear, "설정", false)}
   </nav>`;
 }
@@ -2048,6 +2077,127 @@ function fzInput(el){
   FZ[key] = Number.isFinite(v) ? v : 0;
   if(key==="D"){ FZ.T = Math.min(FZ_MAX_T, fzMaxBoxes()); const t = document.getElementById("fz-T"); if(t) t.value = FZ.T || ""; }
   fzSave(); fzUpdate();
+}
+
+/* ───────────── 융화재료 계산기(신) — 생활 개편 뒤: 생활 재료가 모두 '생명의 결정' 하나로 ─────────────
+   비교는 두 가지뿐: ① 융화재료를 거래소에서 바로 사기  ② 생명의 결정을 사서 골드를 내고 만들기
+   제작법(1회에 결정 몇 개·골드 얼마·몇 개 나옴)은 게임에서 확인해 직접 입력 (이 기기 localStorage loacheck-fusion2) */
+const F2_KEY = "loacheck-fusion2", F2_CRYSTAL = "생명의 결정";
+const F2_ITEMS = [ {k:"ab", name:"아비도스 융화 재료"}, {k:"up", name:"상급 아비도스 융화 재료"} ];
+let F2 = {item:"up", basis:"safe", recipe:{ab:{cr:0,g:0,y:10}, up:{cr:0,g:0,y:10}}, crit:5, fee:0, own:0, N:100, raw:{}, ts:0, manual:{}};
+try{ const v = JSON.parse(localStorage.getItem(F2_KEY)||"{}"); Object.assign(F2, v); F2.recipe = {ab:{cr:0,g:0,y:10,...(v.recipe?.ab||{})}, up:{cr:0,g:0,y:10,...(v.recipe?.up||{})}}; }catch(e){}
+F2.raw ||= {}; F2.manual ||= {};
+const f2Save = () => { try{ localStorage.setItem(F2_KEY, JSON.stringify(F2)); }catch(e){} };
+let f2Loading = false, f2Error = "";
+// 가격: 직접 고친 값이 있으면 그 값, 없으면 거래소 값(가격 기준에 따라). 결정은 100개 가격, 융화재료는 1개 가격
+const f2Eff = q => { if(!q) return null; const avg = q.avg || q.min, recent = q.recent || q.min;
+  return F2.basis==="min" ? q.min : F2.basis==="avg" ? avg : F2.basis==="recent" ? recent : Math.max(q.min, avg); };
+const f2Price = n => F2.manual[n] > 0 ? F2.manual[n] : f2Eff(F2.raw[n]);
+async function f2Load(force){
+  if(f2Loading) return;
+  if(!S.apiKey){ f2Error = "설정 → 로스트아크 API에서 키를 먼저 저장해 주세요."; if(ui.page==="fusion2") render(); return; }
+  if(!force && Date.now()-F2.ts < 10*60e3 && F2.raw[F2_CRYSTAL]) return;
+  f2Loading = true; f2Error = ""; if(ui.page==="fusion2") render();
+  const list = [ [F2_CRYSTAL, false, [90000, 50000]], ...F2_ITEMS.map(x=>[x.name, true, [50000, 90000]]) ];
+  const out = await Promise.all(list.map(([n,per,cats])=>fzMarketPrice(n, per, cats).then(v=>({v}), e=>({e}))));
+  const err = out.find(o=>o.e)?.e, miss = [];
+  list.forEach(([n],i)=>{ if(out[i].v!=null) F2.raw[n] = out[i].v; else if(!out[i].e) miss.push(n); });
+  if(out.some(o=>o.v!=null)) F2.ts = Date.now();
+  f2Save(); f2Loading = false;
+  f2Error = err ? err.message : miss.length ? `거래소에서 못 찾았어요: ${miss.join(", ")} — 가격을 직접 입력해 주세요.` : "";
+  if(ui.page==="fusion2") render();
+}
+// 한 종류 계산: 1개당 바로 사기 / 만들기 비용, 손익분기 결정 가격
+function f2Calc(it){
+  const r = F2.recipe[it.k], pc = f2Price(F2_CRYSTAL), pf = f2Price(it.name);
+  const ok = r.cr > 0 && r.y > 0;
+  const yEff = r.y * (1 + Math.max(0, F2.crit)/100);          // 대성공(2배) 기대값 포함 1회 평균 생산량
+  const gEff = r.g * (1 - Math.min(100, Math.max(0, F2.fee))/100);   // 제작 수수료 감소 반영
+  const make = ok && pc!=null ? (r.cr * pc/100 + gEff) / yEff : null;
+  const buy = pf ?? null;
+  const even = ok && pf!=null ? Math.max(0, (pf * yEff - gEff) * 100 / r.cr) : null;   // 결정 100개가 이 값보다 싸면 만들기가 이득
+  const sellProfit = ok && pf!=null && pc!=null ? (pf * 0.95 * yEff) - (r.cr * pc/100 + gEff) : null;   // 결정 사서 만들어 팔 때 1회 손익 (판매 수수료 5%)
+  return {r, pc, pf, ok, yEff, gEff, make, buy, even, sellProfit};
+}
+function f2Plan(it){
+  const c = f2Calc(it), N = Math.max(0, F2.N|0);
+  if(!c.ok || !N) return null;
+  const crafts = Math.ceil(N / c.yEff);                            // 평균적으로 필요한 제작 횟수
+  const need = crafts * c.r.cr, buyCr = Math.max(0, need - Math.max(0, F2.own|0));
+  const makeCost = c.pc!=null ? buyCr * c.pc/100 + crafts * c.gEff : null;
+  const buyCost = c.pf!=null ? N * c.pf : null;
+  return {N, crafts, need, buyCr, makeCost, buyCost, gold: crafts * c.gEff};
+}
+const f2Num = (v, d=0) => v==null || !isFinite(v) ? "-" : Number(v).toLocaleString("ko-KR", {minimumFractionDigits:d, maximumFractionDigits:d});
+function f2Input(el){
+  const key = el.dataset.f2, raw = String(el.value).replace(/[^0-9.]/g,""), v = parseFloat(raw);
+  const n = Number.isFinite(v) ? v : 0;
+  if(key.startsWith("r:")){ const [,k,f] = key.split(":"); F2.recipe[k][f] = n; }
+  else if(key.startsWith("p:")){ const name = key.slice(2); if(raw==="") delete F2.manual[name]; else F2.manual[name] = n; }
+  else F2[key] = n;
+  f2Save(); f2Update();
+}
+function f2Update(){ const r = document.getElementById("f2-result"); if(r) r.innerHTML = f2Result(); }
+function f2Result(){
+  const it = F2_ITEMS.find(x=>x.k===F2.item) || F2_ITEMS[1], c = f2Calc(it), pl = f2Plan(it);
+  if(!c.ok) return `<div class="f2-empty">위 <b>제작법</b>에 1회 제작에 드는 <b>생명의 결정 개수</b>와 <b>골드</b>를 넣으면 계산돼요. (게임 제작 공방에서 확인)</div>`;
+  if(c.pc==null || c.pf==null) return `<div class="f2-empty">가격이 없어요. 새로고침하거나 가격 칸에 직접 넣어 주세요.</div>`;
+  const makeWin = c.make < c.buy, diff = Math.abs(c.buy - c.make), pct = diff / Math.max(c.buy, c.make) * 100;
+  const card = (win, title, big, sub) => `<div class="f2-way ${win?"win":""}">${win?`<span class="f2-badge">이득</span>`:""}<h4>${title}</h4><b class="mono">${big}</b><small>${sub}</small></div>`;
+  return `<div class="f2-verdict ${makeWin?"make":"buy"}"><b>${makeWin ? "생명의 결정을 사서 만드는 게 이득" : "융화재료를 바로 사는 게 이득"}</b>
+      <span>1개당 <b class="mono">${f2Num(diff,2)}</b>골드 (${f2Num(pct,1)}%) 아껴요</span></div>
+    <div class="f2-ways">
+      ${card(!makeWin, "바로 사기", `${f2Num(c.buy,2)} G`, "거래소 1개 가격")}
+      <div class="f2-vs" aria-hidden="true">vs</div>
+      ${card(makeWin, "결정 사서 만들기", `${f2Num(c.make,2)} G`, `1개당 (결정 ${f2Num(c.r.cr)}개 + 골드 ${f2Num(c.gEff)}) ÷ 평균 ${f2Num(c.yEff,2)}개`)}
+    </div>
+    <div class="f2-even">생명의 결정 100개 가격이 <b class="mono">${f2Num(c.even)}</b>골드보다 싸면 만드는 게 이득이에요. <span class="fz-note">(지금 ${f2Num(c.pc)}골드)</span></div>
+    ${pl ? `<div class="f2-plan"><h4>${f2Num(pl.N)}개 준비할 때</h4><dl>
+      <div><dt>바로 사기</dt><dd class="mono">${f2Num(pl.buyCost)} G</dd></div>
+      <div><dt>만들기</dt><dd class="mono">${f2Num(pl.makeCost)} G</dd></div>
+      <div><dt>제작 횟수(평균)</dt><dd class="mono">${f2Num(pl.crafts)}회</dd></div>
+      <div><dt>필요한 결정</dt><dd class="mono">${f2Num(pl.need)}개 <small>(살 것 ${f2Num(pl.buyCr)}개)</small></dd></div>
+      <div><dt>제작 골드</dt><dd class="mono">${f2Num(pl.gold)} G</dd></div>
+      <div><dt>차이</dt><dd class="mono ${pl.makeCost<pl.buyCost?"plus":"minus"}">${pl.makeCost<pl.buyCost?"만들기":"바로 사기"}가 ${f2Num(Math.abs(pl.buyCost-pl.makeCost))} G 싸요</dd></div>
+    </dl>${F2.own>0?`<p class="fz-note">보유 결정 ${f2Num(F2.own)}개는 공짜로 쳐서 계산했어요. 거래소에 팔면 약 ${f2Num(Math.min(F2.own, pl.need) * c.pc/100 * 0.95)}골드를 받을 수 있어요.</p>`:""}</div>` : ""}
+    <div class="f2-sell fz-note">참고: 결정을 사서 만들어 팔면 1회에 <b class="${c.sellProfit>=0?"plus":"minus"}">${c.sellProfit>=0?"+":""}${f2Num(c.sellProfit)}</b>골드 (판매 수수료 5% 뺌)</div>`;
+}
+function fusion2Page(){
+  const when = F2.ts ? new Date(F2.ts).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+  const fld = (id, key, label, val, hint="", ph="") => `<div class="fz-field"><label for="${id}"><span>${label}</span></label><input id="${id}" data-f2="${key}" type="text" inputmode="decimal" autocomplete="off" value="${val ? esc(String(val)) : ""}" placeholder="${ph}">${hint?`<small>${hint}</small>`:""}</div>`;
+  const priceFld = (n, label, unit) => { const q = F2.raw[n], auto = f2Eff(q);
+    return fld(`f2-p-${n===F2_CRYSTAL?"c":F2_ITEMS.findIndex(x=>x.name===n)}`, "p:"+n, `${label} <small class="fz-note">${unit}</small>`, F2.manual[n] || "",
+      F2.manual[n] > 0 ? `직접 넣은 값 (지우면 거래소 ${auto!=null?f2Num(auto, unit==="1개"?2:0):"-"})` : auto!=null ? `거래소 ${f2Num(auto, unit==="1개"?2:0)}${q && fzThin(q) ? " ⚠ 물량 적을 수 있음" : ""}` : "거래소 값 없음", auto!=null ? f2Num(auto, unit==="1개"?2:0).replace(/,/g,"") : ""); };
+  const it = F2_ITEMS.find(x=>x.k===F2.item) || F2_ITEMS[1], r = F2.recipe[it.k];
+  return `<div class="page fz f2">
+    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>융화재료 계산기(신) <small>생활 재료 → 생명의 결정 개편 기준</small></h2></div>
+    <section class="fz-panel">
+      <div class="fz-head"><h3>가격</h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
+        <button class="fz-btn" data-act="f2-refresh" ${f2Loading?"disabled":""}>새로고침</button></span></div>
+      ${f2Error ? `<div class="fz-err">${esc(f2Error)}</div>` : ""}
+      <div class="fz-fields f2-3">${priceFld(F2_CRYSTAL, "생명의 결정", "100개")}${F2_ITEMS.map(x=>priceFld(x.name, x.name, "1개")).join("")}</div>
+      <div class="fz-basis"><label for="f2-basis">거래소 가격 기준</label><select id="f2-basis">${Object.entries(FZ_BASIS).map(([k,t])=>`<option value="${k}" ${F2.basis===k?"selected":""}>${t}</option>`).join("")}</select>
+        <span class="fz-note">칸을 비워 두면 거래소 값, 숫자를 넣으면 그 값으로 계산해요.</span></div>
+    </section>
+    <section class="fz-panel">
+      <div class="fz-head"><h3>만들 융화재료</h3>
+        <div class="fz-tabs" role="tablist" aria-label="융화재료 종류">${F2_ITEMS.map(x=>`<button role="tab" aria-selected="${F2.item===x.k}" data-act="f2-item" data-v="${x.k}">${x.name}</button>`).join("")}</div></div>
+      <h4 class="f2-sub">제작법 (1회) <span class="fz-note">— 게임 제작 공방에서 보이는 숫자를 넣어 주세요. 종류마다 따로 저장돼요.</span></h4>
+      <div class="fz-fields f2-3">
+        ${fld(`f2-r-${it.k}-cr`, `r:${it.k}:cr`, "생명의 결정 (개)", r.cr, "", "예: 100")}
+        ${fld(`f2-r-${it.k}-g`, `r:${it.k}:g`, "제작 골드", r.g, "", "예: 400")}
+        ${fld(`f2-r-${it.k}-y`, `r:${it.k}:y`, "만들어지는 개수", r.y, "", "10")}
+      </div>
+      <div class="fz-fields f2-4">
+        ${fld("f2-crit", "crit", "대성공 확률 (%)", F2.crit, "대성공 = 2배로 계산", "5")}
+        ${fld("f2-fee", "fee", "제작 골드 감소 (%)", F2.fee, "영지 효과", "0")}
+        ${fld("f2-N", "N", "필요한 융화재료 (개)", F2.N, "", "100")}
+        ${fld("f2-own", "own", "보유 생명의 결정 (개)", F2.own, "", "0")}
+      </div>
+    </section>
+    <section class="fz-panel f2-res" id="f2-result" aria-live="polite">${f2Result()}</section>
+    <div class="fz-foot"><p>바로 사기 = 거래소 1개 가격. 만들기 = (결정 개수 × 결정 1개 가격 + 제작 골드) ÷ 1회 평균 생산량(대성공 포함).</p></div>
+  </div>`;
 }
 
 /* ───────────── 스펙 현황 화면 ───────────── */
@@ -3141,7 +3291,7 @@ function render(){
   app.querySelectorAll("[data-nkey]").forEach(el=>prevN.set(el.dataset.nkey, Number(el.dataset.shown ?? el.dataset.n)));
   app.querySelectorAll("[data-pkey]").forEach(el=>prevP.set(el.dataset.pkey, el.classList.contains("on")));
 
-  const body = ui.page==="specs" ? specListPage() : ui.page==="spec" ? specDetailPage() : ui.page==="history" ? historyPage() : ui.page==="fusion" ? fusionPage() : ui.page==="spec2" ? spec2Page() : ui.page==="brace" ? bracePage() : ui.page==="inv" ? invPage()
+  const body = ui.page==="specs" ? specListPage() : ui.page==="spec" ? specDetailPage() : ui.page==="history" ? historyPage() : ui.page==="fusion" ? fusionPage() : ui.page==="fusion2" ? fusion2Page() : ui.page==="spec2" ? spec2Page() : ui.page==="brace" ? bracePage() : ui.page==="inv" ? invPage()
     : `<main class="board" data-view="${ui.view}">${pickerBar()}${dailyPanel()}${weeklyPanel()}</main>`;
   rendering = true;
   app.innerHTML = header() + body + settingsSheet();
@@ -3229,6 +3379,9 @@ document.addEventListener("click", e=>{
     case "s2-sel": ui.s2Sel[b.dataset.side] = b.dataset.k; render(); break;
     case "s2-unsel": ui.s2Sel[b.dataset.side] = null; render(); break;
     case "go-fusion": fzChartAnimKey = ""; goPage("fusion"); fzLoad(false); break;
+    case "go-fusion2": goPage("fusion2"); f2Load(false); break;
+    case "f2-refresh": f2Load(true); break;
+    case "f2-item": F2.item = b.dataset.v; f2Save(); render(); break;
     case "fz-tab": FZ.tab = b.dataset.v; fzChartAnimKey = ""; fzSave(); render(); break;
     case "fz-item": FZ.chartItem = b.dataset.v; ui.fzBar = null; fzSave(); render(); break;
     case "fz-bar": ui.fzBar = b.dataset.v; render(); break;
@@ -3236,7 +3389,7 @@ document.addEventListener("click", e=>{
     case "fz-notify": fzNotify(b.dataset.route); break;
     case "go-history": ui.page="history"; pushNav(); render(); window.scrollTo(0,0); break;
     case "open-spec": ui.page="spec"; ui.specId=id; ui.drafts={}; pushNav(); render(); window.scrollTo(0,0); break;
-    case "back": if((history.state?.depth||0) > 0) history.back(); else { ui.page = (ui.page==="main"||ui.page==="fusion"||ui.page==="spec2"||ui.page==="brace"||ui.page==="inv") ? "main" : "specs"; replaceNav(); render(); window.scrollTo(0,0); } break;
+    case "back": if((history.state?.depth||0) > 0) history.back(); else { ui.page = (ui.page==="main"||ui.page==="fusion"||ui.page==="spec2"||ui.page==="brace"||ui.page==="inv"||ui.page==="fusion2") ? "main" : "specs"; replaceNav(); render(); window.scrollTo(0,0); } break;
     case "grid": { const sp=SPEC(id), k=b.dataset.k, v=Number(b.dataset.v);
       (ui.gridAnim ||= {})[id + ":" + k] = GRID_VALUES.indexOf(sp.grid[k]);   // 이전에 칠해진 끝 칸 (애니메이션용)
       sp.grid[k] = sp.grid[k]===v ? null : v; syncBase(id); commit(); break; }
@@ -3672,6 +3825,7 @@ document.addEventListener("input", e=>{
     return;
   }
   if(e.target.dataset?.fz){ fzInput(e.target); return; }
+  if(e.target.dataset?.f2){ f2Input(e.target); return; }
   if(e.target.dataset?.invName != null){ invNameInput(e.target); return; }
   if(e.target.dataset?.invCnt != null){ invCntInput(e.target); return; }
   if(e.target.dataset?.spec==="ark") arkFit(e.target);
@@ -3704,6 +3858,7 @@ document.addEventListener("keydown", e=>{
 document.addEventListener("change", e=>{
   if(e.target.id==="alarm-vol"){ chime(1); return; }
   if(e.target.id==="fz-basis"){ FZ.basis = e.target.value; fzRebuild(); fzSave(); render(); return; }
+  if(e.target.id==="f2-basis"){ F2.basis = e.target.value; f2Save(); render(); return; }
   if(e.target.id==="fz-field"){ FZ.field = e.target.value; fzApplyFieldPrices(); fzSave(); render(); return; }   // 손을 떼면 그 크기로 한 번 들려줌
   if(e.target.classList?.contains("s2-fxk")){ s2SetFx(e.target); return; }
   if(e.target.id==="sp-gear"){ const id=e.target.dataset.id, il0=specItemLevel(SPEC(id)); SPEC(id).gear=e.target.value; specLevelToRoster(id, il0); syncBase(id); commit(); return; }
