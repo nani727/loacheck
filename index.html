@@ -3814,7 +3814,8 @@ document.addEventListener("focusout", e=>{
 document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save")) e.preventDefault(); });
 // 아크그리드 레벨 칸: 자리수만큼만 넓혀서 'Lv.숫자' 전체가 항상 가운데 (빈칸은 '-' 한 칸)
 const arkW = v => `${Math.max(1, String(v??"").length) + 0.1}ch`;
-function arkFit(el){ el.style.width = arkW(el.value); }
+// 비어 있으면 흐린 원래 값(placeholder) 길이만큼, 입력 중이면 친 글자 수만큼
+function arkFit(el){ el.style.width = arkW(el.value || el.placeholder); el.scrollLeft = 0; }
 document.addEventListener("focusin", e=>{ if(e.target.dataset?.spec==="ark") setTimeout(()=>arkFit(e.target), 0); });
 document.addEventListener("focusout", e=>{ if(e.target.dataset?.spec==="ark") setTimeout(()=>arkFit(e.target), 0); });
 // 큐브&지옥 입력: 글자를 칠 때마다 다시 그리지 않고 저장만 (다른 캐릭터의 같은 행 이름은 바로 바꿔 보여줌)
@@ -3844,6 +3845,7 @@ document.addEventListener("input", e=>{
     const el = e.target;
     if(el.dataset.spec==="power" || el.dataset.f==="power") el.value = autoDecimal(el.value);   // 123456 → 1234.56
     if(el.dataset.spec==="exp") el.value = autoDecimal(el.value, 4);   // 장인의 기운: 1250 → 12.50 (최대 99.99)
+    if(el.dataset.spec==="ark"){ el.value = el.value.replace(/\D/g,"").slice(0,2); arkFit(el); }   // 아크그리드 레벨: 치는 대로 칸 폭을 넓힘
     ui.drafts[el.id] = el.value;
     if(focusSess && focusSess.id===el.id) focusSess.edited = true;
     clearTimeout(specTimers[el.id]);
