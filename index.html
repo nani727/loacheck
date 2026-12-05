@@ -2491,11 +2491,15 @@ function s2Norm(d){
 // (예전 한 벌짜리 저장값이 있으면 그걸 예시로 씀). S2 = 지금 고른 캐릭터의 스펙
 const S2_KEY = "loacheck-spec2";
 let S2ALL = {}, S2TPL = null, s2Cur = null;
-// 원정대 스펙 (캐릭터 공통): 각인 28칸 {name, v} + 보석 11칸 레벨
-const S2_ENGR_N = 28, S2_GEM_N = 11;
-const s2ExpNorm = x => ({
-  engr: Array.from({length:S2_ENGR_N}, (_,i)=>{ const e = x?.engr?.[i]; return {name: typeof e?.name==="string" ? e.name.slice(0,20) : "", v: fin(e?.v) ? e.v : null}; }),
-  gems: Array.from({length:S2_GEM_N}, (_,i)=>{ const g = x?.gems?.[i]; return fin(g) ? Math.max(1, Math.min(10, g|0)) : null; }) });
+// 원정대 스펙 (캐릭터 공통): 각인 22칸 {name, v} + 보석 11칸 레벨 (각인은 22가지 — 2026-12-05 사용자 확인)
+const S2_ENGR_N = 22, S2_GEM_N = 11;
+const s2ExpNorm = x => {
+  // 이름 있는 각인을 앞으로 모은 뒤 22칸으로 (예전 28칸 저장값에서 이름 없는 칸이 잘려 나감)
+  const src = (Array.isArray(x?.engr) ? x.engr : []).map(e=>({name: typeof e?.name==="string" ? e.name.slice(0,20) : "", v: fin(e?.v) ? e.v : null}));
+  const list = [...src.filter(e=>e.name.trim()), ...src.filter(e=>!e.name.trim())].slice(0, S2_ENGR_N);
+  while(list.length < S2_ENGR_N) list.push({name:"", v:null});
+  return { engr: list,
+  gems: Array.from({length:S2_GEM_N}, (_,i)=>{ const g = x?.gems?.[i]; return fin(g) ? Math.max(1, Math.min(10, g|0)) : null; }) }; };
 let S2EXP = s2ExpNorm(null);
 try{ const raw = JSON.parse(localStorage.getItem(S2_KEY));
   if(raw?.exp) S2EXP = s2ExpNorm(raw.exp);
@@ -2614,7 +2618,7 @@ function s2ExpBlock(){
   const gRow = (a, b, mid) => `<div class="s2x-grow ${mid?"mid":""}">${mid ? [a,a+1,a+2].map(gem).join("") : `<span class="s2x-gpair">${gem(a)}${gem(a+1)}</span><span class="s2x-gpair">${gem(b)}${gem(b+1)}</span>`}</div>`;
   return `<section class="s2x open">${head}
     <div class="s2x-body">
-      <h4>각인 <small>이름과 값을 넣으면 이름순으로 정렬돼요</small></h4>
+      <h4>각인 <small>22칸 · 이름과 값을 넣으면 이름순으로 정렬돼요</small></h4>
       <div class="s2x-engs">${engr}</div>
       <h4>보석 <small>레벨 1~10</small></h4>
       <div class="s2x-gems">${gRow(0,2)}${gRow(4,0,true)}${gRow(7,9)}</div>
