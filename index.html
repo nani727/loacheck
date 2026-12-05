@@ -116,7 +116,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-bg="reef"] :is(.panel-head,.page-head){background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 :root[data-bg="reef"] .page-head h2{font-size:17px}
 /* 스펙 현황(신): 배경 위에 바로 놓인 내용 뒤에 카드와 같은 유리 상자 */
-:root[data-bg="reef"] :is(.s2-top,.s2-col,.sec){background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+:root[data-bg="reef"] :is(.s2-top,.s2-col,.sec,.s2x){background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 :root[data-bg="reef"] .s2-top{padding:10px 18px}
 :root[data-bg="reef"] .s2-col{padding:16px 14px 18px}
 :root[data-bg="reef"] .sec{padding:14px 16px 16px}
@@ -907,6 +907,36 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-dots:hover{background:var(--surface-done)}
 .s2-dots.two{flex-direction:column;align-items:center;gap:4px}
 .s2-dline{display:flex;gap:6px}
+/* 원정대 스펙 (접기/펼치기) */
+.s2x{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.s2x-head{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:var(--r)}
+.s2x-head b{font-size:15px}
+.s2x-sum{flex:1;color:var(--muted);font-size:13px}
+.s2x-head svg{width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.s2x-head[aria-expanded="true"] svg{transform:rotate(90deg)}
+.s2x-head:hover{background:var(--surface-done)}
+.s2x-body{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)}
+.s2x-body h4{margin:8px 0 0;font-size:14px}
+.s2x-body h4 small{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}
+.s2x-engs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.s2x-eng{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 4px 3px 8px;background:var(--bg);min-width:0}
+.s2x-eng input{border:0;background:transparent;color:var(--fg);font:inherit;padding:4px 0;min-width:0}
+.s2x-en{flex:1;font-size:13px}
+.s2x-ev{width:3.2em;text-align:right;font-weight:700;color:var(--accent-fg);font-variant-numeric:tabular-nums}
+.s2x-eng input:focus{outline:none}
+.s2x-eng:focus-within{border-color:var(--accent)}
+.s2x-en::placeholder,.s2x-ev::placeholder{color:var(--faint)}
+.s2x-gems{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px 0}
+.s2x-grow{display:flex;justify-content:space-between;width:min(100%,520px)}
+.s2x-grow.mid{justify-content:center;gap:22px}
+.s2x-gpair{display:flex;gap:14px}
+.s2x-gem{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:text;width:58px}
+.s2x-gem img{width:38px;height:38px}
+.s2x-gem span{display:flex;align-items:baseline;gap:1px;font-size:13px;color:var(--muted)}
+.s2x-gem input{width:2.2ch;border:0;border-bottom:1px dashed var(--line);background:transparent;color:var(--fg);font:inherit;font-weight:700;text-align:center;padding:0}
+.s2x-gem input:focus{outline:none;border-bottom-color:var(--accent)}
+@media (max-width:760px){.s2x-engs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.s2x-engs{grid-template-columns:repeat(2,minmax(0,1fr))}.s2x-gpair{gap:4px}.s2x-gem{width:48px}.s2x-grow.mid{gap:10px}}
 .s2-sub{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding:6px 2px 2px;border-bottom:1px dashed var(--line);margin-bottom:2px}
 .s2-sub:first-child{padding-top:0}
 .s2-gems{display:flex;gap:1px}
@@ -2461,13 +2491,20 @@ function s2Norm(d){
 // (예전 한 벌짜리 저장값이 있으면 그걸 예시로 씀). S2 = 지금 고른 캐릭터의 스펙
 const S2_KEY = "loacheck-spec2";
 let S2ALL = {}, S2TPL = null, s2Cur = null;
+// 원정대 스펙 (캐릭터 공통): 각인 28칸 {name, v} + 보석 11칸 레벨
+const S2_ENGR_N = 28, S2_GEM_N = 11;
+const s2ExpNorm = x => ({
+  engr: Array.from({length:S2_ENGR_N}, (_,i)=>{ const e = x?.engr?.[i]; return {name: typeof e?.name==="string" ? e.name.slice(0,20) : "", v: fin(e?.v) ? e.v : null}; }),
+  gems: Array.from({length:S2_GEM_N}, (_,i)=>{ const g = x?.gems?.[i]; return fin(g) ? Math.max(1, Math.min(10, g|0)) : null; }) });
+let S2EXP = s2ExpNorm(null);
 try{ const raw = JSON.parse(localStorage.getItem(S2_KEY));
+  if(raw?.exp) S2EXP = s2ExpNorm(raw.exp);
   if(raw && raw.chars && typeof raw.chars==="object") for(const [id,v] of Object.entries(raw.chars)) S2ALL[id] = s2Norm(v);
   else if(raw && typeof raw==="object") S2TPL = s2Norm(raw); }catch(e){}
 const s2For = id => (S2ALL[id] ||= (S2TPL ? JSON.parse(JSON.stringify(S2TPL)) : s2Default()));
 let S2 = s2Default();
 function s2Use(id){ if(s2Cur===id && S2ALL[id]===S2) return; s2Cur = id; S2 = s2For(id); ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null; }
-const s2Save = () => { if(s2Cur) S2ALL[s2Cur] = S2; try{ localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL})); }catch(e){} };
+const s2Save = () => { if(s2Cur) S2ALL[s2Cur] = S2; try{ localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL, exp:S2EXP})); }catch(e){} };
 ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null;
 
 const s2Fx = side => side==="eq" ? FX_EQ : FX_AC;
@@ -2547,7 +2584,8 @@ function spec2Page(){
   const col = (side, title) => `<section class="s2-col"><h3 class="s2-h">${title}</h3>
     <div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div>${s2Detail(side)}</section>`;
   return `<main class="page s2">
-    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황(신) <small>캐릭터마다 따로 저장 (이 기기에만) · 처음엔 모두 같은 예시 값</small></h2></div>
+    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황(신) <small>캐릭터마다 따로 저장 (이 기기에만) · 처음엔 모두 같은 예시 값</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
+    ${s2ExpBlock()}
     <div class="spec-grid" role="group" aria-label="캐릭터 고르기">${cards}</div>
     <div class="spec-sel-head"><h3>${esc(sel.name)} <small>${esc(sel.job)}</small></h3></div>
     <div class="s2-top">
@@ -2557,6 +2595,30 @@ function spec2Page(){
     <div class="s2-cols">${col("eq","장비")}${col("ac","장신구")}</div>
     ${s2GradePopup()}
   </main>`;
+}
+// 원정대 스펙: 평소엔 한 줄로 접혀 있고, 누르면 각인(5열, 이름순) + 보석(4·3·4 배치)이 펼쳐짐
+function s2ExpBlock(){
+  const E = S2EXP, open = !!ui.s2ExpOpen;
+  const named = E.engr.filter(e=>e.name.trim()).length, gl = E.gems.filter(g=>g!=null);
+  const avg = gl.length ? (gl.reduce((a,b)=>a+b,0)/gl.length) : null;
+  const head = `<button class="s2x-head" data-act="s2x-toggle" aria-expanded="${open}"><b>원정대 스펙</b>
+    <span class="s2x-sum">각인 ${named}개 · 보석 ${gl.length}/${S2_GEM_N}${avg!=null?` (평균 Lv.${avg.toFixed(1)})`:""}</span>${ICON.chev}</button>`;
+  if(!open) return `<section class="s2x">${head}</section>`;
+  // 각인: 이름 가나다순 (빈 칸은 뒤로). 정렬은 다시 그릴 때만 — 입력 중엔 자리 안 바뀜
+  const order = E.engr.map((e,i)=>({e,i})).sort((a,b)=>{ const x=a.e.name.trim(), y=b.e.name.trim(); if(!x!==!y) return x ? -1 : 1; return x.localeCompare(y,"ko") || a.i-b.i; });
+  const engr = order.map(({e,i})=>`<div class="s2x-eng">
+      <input class="s2x-en" id="s2x-en-${i}" data-spec="s2" data-f="xen" data-i="${i}" value="${esc(draftVal(`s2x-en-${i}`, e.name))}" placeholder="각인 이름" maxlength="20" aria-label="각인 ${i+1} 이름">
+      <input class="s2x-ev" id="s2x-ev-${i}" data-spec="s2" data-f="xev" data-i="${i}" inputmode="decimal" value="${esc(draftVal(`s2x-ev-${i}`, e.v==null?"":String(e.v)))}" placeholder="-" maxlength="5" aria-label="각인 ${i+1} 값"></div>`).join("");
+  const gem = i => `<label class="s2x-gem" for="s2x-g-${i}"><img src="${E.gems[i]!=null?GEM_ON:GEM_OFF}" alt="">
+      <span>Lv.<input id="s2x-g-${i}" data-spec="s2" data-f="xg" data-i="${i}" inputmode="numeric" maxlength="2" value="${esc(draftVal(`s2x-g-${i}`, E.gems[i]==null?"":String(E.gems[i])))}" placeholder="-" aria-label="보석 ${i+1} 레벨"></span></label>`;
+  const gRow = (a, b, mid) => `<div class="s2x-grow ${mid?"mid":""}">${mid ? [a,a+1,a+2].map(gem).join("") : `<span class="s2x-gpair">${gem(a)}${gem(a+1)}</span><span class="s2x-gpair">${gem(b)}${gem(b+1)}</span>`}</div>`;
+  return `<section class="s2x open">${head}
+    <div class="s2x-body">
+      <h4>각인 <small>이름과 값을 넣으면 이름순으로 정렬돼요</small></h4>
+      <div class="s2x-engs">${engr}</div>
+      <h4>보석 <small>레벨 1~10</small></h4>
+      <div class="s2x-gems">${gRow(0,2)}${gRow(4,0,true)}${gRow(7,9)}</div>
+    </div></section>`;
 }
 // 등급 팝업은 누른 버튼 오른쪽 아래에. 오른쪽에 자리가 없으면 왼쪽 아래 (아래도 모자라면 위로)
 function placeS2Pop(){
@@ -2579,6 +2641,9 @@ function applyS2Input(el){
   const f = el.dataset.f, side = el.dataset.side, k = el.dataset.k, raw = el.value.trim();
   delete ui.drafts[el.id]; clearTimeout(specTimers[el.id]);
   const n = parseFloat(raw.replace(/[^0-9.\-]/g,""));
+  if(f==="xen"){ S2EXP.engr[Number(el.dataset.i)].name = raw.slice(0,20); s2Save(); render(); return; }
+  if(f==="xev"){ S2EXP.engr[Number(el.dataset.i)].v = raw==="" ? null : (fin(n) ? Math.max(0, Math.round(n*100)/100) : S2EXP.engr[Number(el.dataset.i)].v); s2Save(); render(); return; }
+  if(f==="xg"){ const v = parseInt(raw,10); S2EXP.gems[Number(el.dataset.i)] = raw==="" ? null : (fin(v) ? Math.max(1, Math.min(10, v)) : S2EXP.gems[Number(el.dataset.i)]); s2Save(); render(); return; }
   if(f==="ilv") S2.ilv = raw==="" ? null : (fin(n) ? Math.max(0, Math.round(n*100)/100) : S2.ilv);
   else if(f==="power") S2.power = raw==="" ? null : (fin(n) ? Math.max(0, Math.round(n*100)/100) : S2.power);
   else {
@@ -3452,6 +3517,7 @@ document.addEventListener("click", e=>{
     case "bz-reset-table": BZ.cfg = bzDefaultCfg(); bzSaveCfg(); render(); break;
     case "bz-to-spec": { const id = document.getElementById("bz-char")?.value, r = BZ.tip; if(id && r){ const t = bzSum(r.list); SPEC(id).brace = t; syncBase(id); ui.bzMsg = `${byIdS(id)?.name||""} 스펙 현황에 팔찌 점수 ${fmt(t)}점을 기록했어요.`; commit(); } break; }
     case "s2-grade": ui.s2Grade = {side:b.dataset.side, k:b.dataset.k}; render(); break;
+    case "s2x-toggle": ui.s2ExpOpen = !ui.s2ExpOpen; render(); break;
     case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; render(); } break;
     case "s2-grade-pick": { const g = ui.s2Grade; if(g){ S2[g.side][g.k].grade = b.dataset.g; s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
