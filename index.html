@@ -905,6 +905,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-dots{display:flex;gap:6px;border:0;background:none;padding:2px 4px;border-radius:6px}
 .s2-dots i{width:8px;height:8px;border-radius:50%}
 .s2-dots:hover{background:var(--surface-done)}
+.s2-dots.two{flex-direction:column;align-items:center;gap:4px}
+.s2-dline{display:flex;gap:6px}
+.s2-sub{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding:6px 2px 2px;border-bottom:1px dashed var(--line);margin-bottom:2px}
+.s2-sub:first-child{padding-top:0}
 .s2-gems{display:flex;gap:1px}
 .s2-gem{border:0;background:none;padding:0;width:21px;height:21px;display:grid;place-items:center;border-radius:4px}
 .s2-gem img{width:19px;height:19px;display:block}
@@ -2423,8 +2427,9 @@ const GEM_OFF = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAlCAYAAADFn
 // 처음 보여줄 예시 값 (보내준 그림 기준)
 function s2Default(){
   const eq = (grade, gems, lv, exp, fx) => ({grade, gems, lv, exp, fx});
-  const ac = (grade, gems, lv, exp, fx) => ({grade, gems, lv, exp, fx});
   const F = (k,v) => ({k,v});
+  // 장신구 = 연마(pol, 장비 세부효과를 그대로 빌려 씀) + 마력주입(fx, 3줄)
+  const ac = (grade, gems, lv, exp, fx) => ({grade, gems, lv, exp, fx, pol:[F("stat",15800),F("brk",0.37),F("ext",75)].slice(0, Math.max(1, gems))});
   return { ilv:1734.16, power:2857.31,
     eq:{ helmet:eq("hero",2,11,9.53,[F("stat",15800),F("brk",0.37)]), shoulder:eq("uncommon",3,12,0,[F("brk",0.37),F("ext",75),F("stat",15800)]),
          chest:eq("legend",3,12,0,[F("ext",75),F("brk",0.37),F("ext",75),F("stat",15800)]), belt:eq("uncommon",2,11,9.53,[F("stat",15800),F("brk",0.37)]),
@@ -2438,12 +2443,15 @@ function s2Default(){
 function s2Norm(d){
   const b = s2Default(); if(!d || typeof d!=="object") return b;
   const num = (v, dflt) => fin(v) ? v : dflt;
+  const fixList = (arr, dflt, fxDef, rows) => Array.isArray(arr) ? arr.filter(f=>f && fxDef[f.k]).map(f=>({k:f.k, v:num(f.v,0)})).slice(0, rows) : dflt.map(f=>({...f}));
   const fixItem = (x, base, fxDef, rows, locked) => {
     x = (x && typeof x==="object") ? x : {};
-    const fx = Array.isArray(x.fx) ? x.fx.filter(f=>f && fxDef[f.k]).map(f=>({k:f.k, v:num(f.v,0)})).slice(0, rows) : base.fx;
-    if(!locked) while(fx.length < rows) fx.push({k:Object.keys(fxDef)[fx.length % rows], v:0});   // 장신구는 잠금 없음 → 항상 3줄
-    return { grade: S2_GRADE[x.grade] ? x.grade : base.grade, gems: Math.max(0, Math.min(4, num(x.gems, base.gems)|0)),
+    const fx = fixList(x.fx, base.fx, fxDef, rows);
+    if(!locked) while(fx.length < rows) fx.push({k:Object.keys(fxDef)[fx.length % rows], v:0});   // 장신구 마력주입은 잠금 없음 → 항상 3줄
+    const out = { grade: S2_GRADE[x.grade] ? x.grade : base.grade, gems: Math.max(0, Math.min(4, num(x.gems, base.gems)|0)),
              lv: x.lv===null ? null : num(x.lv, base.lv), exp: num(x.exp, base.exp), fx };
+    if(base.pol) out.pol = fixList(x.pol, base.pol, FX_EQ, S2_EQ_ROWS);   // 장신구 연마 (장비와 같은 5줄, 나머지는 잠금)
+    return out;
   };
   return { ilv: d.ilv===null ? null : num(d.ilv, b.ilv), power: d.power===null ? null : num(d.power, b.power),
     eq: Object.fromEntries(S2_EQ.map(([k])=>[k, fixItem(d.eq?.[k], b.eq[k], FX_EQ, S2_EQ_ROWS, true)])),
@@ -2473,14 +2481,16 @@ function s2FmtVal(f, v){
 const s2Gcls = g => `style="--g-line:${S2_GRADE[g].line};--g-ink:${S2_GRADE[g].ink}"`;
 function s2Item(side, k, name){
   const it = S2[side][k], defs = s2Fx(side), rows = side==="eq" ? S2_EQ_ROWS : S2_AC_ROWS;
-  const dots = Array.from({length:rows}, (_,i)=>{ const f = it.fx[i]; return `<i style="background:${f ? `var(${defs[f.k].c})` : "var(--fx-lock)"}"></i>`; }).join("");
+  const dotRow = (arr, d, n) => Array.from({length:n}, (_,i)=>{ const f = arr[i]; return `<i style="background:${f ? `var(${d[f.k].c})` : "var(--fx-lock)"}"></i>`; }).join("");
+  // 장신구는 윗줄 연마(5) · 아랫줄 마력주입(3)
+  const dots = side==="ac" ? `<span class="s2-dline">${dotRow(it.pol||[], FX_EQ, S2_EQ_ROWS)}</span><span class="s2-dline">${dotRow(it.fx, defs, rows)}</span>` : dotRow(it.fx, defs, rows);
   const gems = [1,2,3,4].map(i=>`<button class="s2-gem" data-act="s2-gem" data-side="${side}" data-k="${k}" data-i="${i}" aria-label="${name} 연마 ${i}단계"><img src="${i<=it.gems?GEM_ON:GEM_OFF}" alt=""></button>`).join("");
   const id = `s2-${side}-${k}`;
   const lvTxt = it.lv==null ? "" : String(it.lv);
   const expTxt = side==="eq" ? (it.exp>0 ? f2(it.exp) : "") : String(it.exp||0);
   return `<div class="s2-item">
     <button class="s2-badge" ${s2Gcls(it.grade)} data-act="s2-grade" data-side="${side}" data-k="${k}" aria-label="${name} 등급 바꾸기 (지금 ${S2_GRADE[it.grade].name})">${name}</button>
-    <button class="s2-dots" data-act="s2-sel" data-side="${side}" data-k="${k}" aria-label="${name} 세부효과 보기">${dots}</button>
+    <button class="s2-dots ${side==="ac"?"two":""}" data-act="s2-sel" data-side="${side}" data-k="${k}" aria-label="${name} 세부효과 보기">${dots}</button>
     <div class="s2-gems">${gems}</div>
     <div class="s2-ref">
       <input class="big" id="${id}-lv" data-spec="s2" data-f="lv" data-side="${side}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(id+"-lv", lvTxt))}" placeholder="-" aria-label="${name} ${side==="eq"?"재련 단계":"위상 단계"}">
@@ -2495,15 +2505,19 @@ function s2Detail(side){
     <div class="s2-pick">${s2Names(side).map(([k,name])=>`<button class="s2-badge" ${s2Gcls(S2[side][k].grade)} data-act="s2-sel" data-side="${side}" data-k="${k}">${name}</button>`).join("")}</div>
   </div>`;
   const it = S2[side][sel], defs = s2Fx(side), name = s2Name(side, sel);
-  const row = (f, i) => {
-    const d = defs[f.k], id = `s2-${side}-${sel}-fx${i}`;
-    const opts = Object.entries(defs).map(([k,x])=>`<option value="${k}" ${k===f.k?"selected":""}>${esc(x.name)}</option>`).join("");
-    return `<div class="s2-row"><select class="s2-fxk" data-side="${side}" data-k="${sel}" data-i="${i}" aria-label="세부효과 ${i+1} 종류">${opts}</select>
-      <input class="s2-fxv" id="${id}" data-spec="s2" data-f="fxv" data-side="${side}" data-k="${sel}" data-i="${i}" inputmode="decimal" style="color:var(${d.c})" value="${esc(draftVal(id, s2FmtVal(d, f.v)))}" placeholder="+0" aria-label="${esc(d.name)} 값"></div>`;
+  // g = "fx"(장비 세부효과 / 장신구 마력주입) 또는 "pol"(장신구 연마 — 장비 효과 목록을 빌려 씀)
+  const row = (g, dd) => (f, i) => {
+    const d = dd[f.k], id = `s2-${side}-${sel}-${g}${i}`;
+    const opts = Object.entries(dd).map(([k,x])=>`<option value="${k}" ${k===f.k?"selected":""}>${esc(x.name)}</option>`).join("");
+    return `<div class="s2-row"><select class="s2-fxk" data-side="${side}" data-k="${sel}" data-g="${g}" data-i="${i}" aria-label="${g==="pol"?"연마":"세부효과"} ${i+1} 종류">${opts}</select>
+      <input class="s2-fxv" id="${id}" data-spec="s2" data-f="fxv" data-side="${side}" data-k="${sel}" data-g="${g}" data-i="${i}" inputmode="decimal" style="color:var(${d.c})" value="${esc(draftVal(id, s2FmtVal(d, f.v)))}" placeholder="+0" aria-label="${esc(d.name)} 값"></div>`;
   };
-  let rows = it.fx.map(row).join("");
-  if(side==="eq") for(let i=it.fx.length; i<S2_EQ_ROWS; i++) rows += `<div class="s2-row locked">잠금</div>`;   // 잠금/해금은 보석 수에 따라 정해질 예정 (규칙이 나오면 추가)
+  const locked = n => { let r = ""; for(let i=n; i<S2_EQ_ROWS; i++) r += `<div class="s2-row locked">잠금</div>`; return r; };   // 잠금/해금은 보석 수에 따라 정해질 예정
+  let rows = "";
+  if(side==="eq") rows = it.fx.map(row("fx", defs)).join("") + locked(it.fx.length);
   else {
+    rows = `<div class="s2-sub">연마</div>${(it.pol||[]).map(row("pol", FX_EQ)).join("")}${locked((it.pol||[]).length)}
+      <div class="s2-sub">마력주입</div>${it.fx.map(row("fx", defs)).join("")}`;
     const pct = Math.max(0, Math.min(1, (it.exp||0)/S2_PHASE_MAX));
     rows += `<div class="s2-phase"><div class="s2-phase-top"><span>제 ${it.lv ?? 0}위상</span><span class="num">${it.exp||0}/${S2_PHASE_MAX}</span></div><div class="s2-pbar"><i style="width:${pct*100}%"></i></div></div>`;
   }
@@ -2575,14 +2589,15 @@ function applyS2Input(el){
       else if(raw==="") it.exp = 0;
       else if(fin(n)) it.exp = Math.max(0, Math.min(S2_PHASE_MAX, Math.floor(n)));   // 마력 포획도 0~10000 (위상은 자동으로 안 올림)
     }
-    else if(f==="fxv"){ const fx = it.fx[Number(el.dataset.i)]; if(fx && raw!=="" && fin(n)) fx.v = s2Fx(side)[fx.k].fmt==="int" ? Math.round(n) : Math.round(n*100)/100; }
+    else if(f==="fxv"){ const g = el.dataset.g || "fx", dd = g==="pol" ? FX_EQ : s2Fx(side), fx = (it[g]||[])[Number(el.dataset.i)];
+      if(fx && raw!=="" && fin(n)) fx.v = dd[fx.k].fmt==="int" ? Math.round(n) : Math.round(n*100)/100; }
   }
   s2Save(); render();
 }
 // 세부효과 종류 바꾸기
 function s2SetFx(sel){
-  const it = S2[sel.dataset.side][sel.dataset.k], i = Number(sel.dataset.i);
-  if(it.fx[i] && it.fx[i].k!==sel.value) it.fx[i] = {k:sel.value, v:0};   // 종류가 바뀌면 값은 0부터
+  const it = S2[sel.dataset.side][sel.dataset.k], i = Number(sel.dataset.i), arr = it[sel.dataset.g || "fx"] || [];
+  if(arr[i] && arr[i].k!==sel.value) arr[i] = {k:sel.value, v:0};   // 종류가 바뀌면 값은 0부터
   s2Save(); render();
 }
 
