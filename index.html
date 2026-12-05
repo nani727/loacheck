@@ -395,6 +395,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .page-head.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top-h,59px));z-index:4;background:var(--bg);margin:-8px -16px 0;padding:8px 16px 10px;border-bottom:1px solid var(--line)}
 .spec-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
 .spec-card:hover{border-color:var(--accent)}
+/* 스펙 현황(구): 3열 격자 + 고른 캐릭터 강조 */
+.spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.spec-grid .spec-card{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;min-width:0}
+.spec-grid .spec-card .info b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spec-grid .spec-card .nums{justify-content:space-between;text-align:left;gap:8px}
+.spec-grid .spec-card .nums b{font-size:14px}
+.spec-card.on{border:1.5px solid var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+.spec-body{display:flex;flex-direction:column;gap:inherit;margin-top:6px}
+.spec-sel-head h3{margin:0;font-size:17px}
+.spec-sel-head small{color:var(--muted);font-size:13px;font-weight:400;margin-left:4px}
+.spec-grid .sg-l{font-style:normal}
+.spec-grid .spec-card .nums>span{white-space:nowrap}
+@media (max-width:560px){.spec-grid{gap:6px}.spec-grid .spec-card{padding:8px 9px;gap:4px}.spec-grid .sg-gear,.spec-grid .sg-l{display:none}
+  .spec-grid .spec-card .nums{flex-direction:column;gap:1px;font-size:11.5px}.spec-grid .spec-card .nums>span{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+  .spec-grid .spec-card .nums b{font-size:13px}}
 .spec-card .info{flex:1;min-width:0}
 .spec-card b{font-size:16px}
 .spec-card small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -2224,23 +2239,27 @@ function fusion2Page(){
 }
 
 /* ───────────── 스펙 현황 화면 ───────────── */
+// 스펙 현황(구): 캐릭터를 3열 격자로 놓고, 고른 캐릭터의 스펙을 바로 아래에 보여줌 (다른 화면으로 안 넘어감)
 function specListPage(){
-  const cards = [...S.roster].sort(bySlot).map(c=>{
-    const sp = SPEC(c.id), il = specItemLevel(sp);
-    return `<button class="spec-card" data-act="open-spec" data-id="${c.id}">
-      <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)} · ${GEAR[sp.gear||"tremor"].name}</small></span>
-      <span class="nums"><span>아이템 레벨<b class="num">${il==null?"-":f2(il)}</b></span><span>전투력<b class="num">${sp.power==null?"-":f2(sp.power)}</b></span></span>
-      ${ICON.chev}</button>`;
+  const list = [...S.roster].sort(bySlot);
+  if(!byIdS(ui.specId)) ui.specId = list[0]?.id || null;
+  const cards = list.map(c=>{
+    const sp = SPEC(c.id), il = specItemLevel(sp), on = c.id===ui.specId;
+    return `<button class="spec-card ${on?"on":""}" data-act="pick-spec" data-id="${c.id}" aria-pressed="${on}">
+      <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}<span class="sg-gear"> · ${GEAR[sp.gear||"tremor"].name}</span></small></span>
+      <span class="nums"><span><i class="sg-l">아이템 </i>레벨<b class="num">${il==null?"-":f2(il)}</b></span><span>전투력<b class="num">${sp.power==null?"-":f2(sp.power)}</b></span></span></button>`;
   }).join("");
+  const sel = byIdS(ui.specId);
   return `<main class="page">
     <div class="page-head"><h2>스펙 현황</h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
-    <div class="cards">${cards || emptyRoster()}</div>
+    ${list.length ? `<div class="spec-grid" role="group" aria-label="캐릭터 고르기">${cards}</div>` : emptyRoster()}
+    ${sel ? `<div class="spec-body" aria-label="${esc(sel.name)} 스펙">${specDetailPage(sel)}</div>` : ""}
   </main>`;
 }
 
 const draftVal = (id, v) => ui.drafts[id] != null ? ui.drafts[id] : v;
-function specDetailPage(){
-  const c = byIdS(ui.specId);
+function specDetailPage(embed){
+  const c = embed || byIdS(ui.specId);
   if(!c){ ui.page="specs"; return specListPage(); }
   const sp = SPEC(c.id), id = c.id, il = specItemLevel(sp);
   // 아크그리드: 게이지 하나(채움 막대) + 위에 6칸 누르는 자리(10·14·17·18·19·20).
@@ -2272,8 +2291,8 @@ function specDetailPage(){
       </span>`}
     </span></div>`;
   }).join("");
-  return `<main class="page">
-    <div class="page-head sticky"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>${esc(c.name)} <small>${esc(c.job)}</small></h2></div>
+  return `${embed ? `<div class="spec-sel-head"><h3>${esc(c.name)} <small>${esc(c.job)}</small></h3></div>` : `<main class="page">
+    <div class="page-head sticky"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>${esc(c.name)} <small>${esc(c.job)}</small></h2></div>`}
     <section class="sec" style="--sec:var(--sec-grid)">
       <div class="sec-title"><h3>아크그리드</h3></div>
       <div class="grid-wrap"><div class="grid-col">질서</div><div></div><div class="grid-col">혼돈</div>${gridRows}</div>
@@ -2299,7 +2318,7 @@ function specDetailPage(){
       </div>
       <p class="hint">전투력은 숫자만 입력하면 뒤 두 자리가 소수점 아래로 들어가요 (123456 → 1234.56). 아이템 레벨은 6부위 평균으로 자동 계산돼요. 전율: 1675 + 재련×5 / 업화: 1590 + 재련×5 + 상급재련 단계 (상급재련은 업화 장비에만 적용).</p>
     </section>
-  </main>`;
+  ${embed ? "" : "</main>"}`;
 }
 
 // 스펙업 히스토리: 주마다 세로 칸 하나, 왼쪽 = 옛날 → 오른쪽 = 이번 주 (좌우로 넘김).
@@ -3413,7 +3432,8 @@ document.addEventListener("click", e=>{
     case "fz-refresh": fzLoad(true); break;
     case "fz-notify": fzNotify(b.dataset.route); break;
     case "go-history": ui.page="history"; pushNav(); render(); window.scrollTo(0,0); break;
-    case "open-spec": ui.page="spec"; ui.specId=id; ui.drafts={}; pushNav(); render(); window.scrollTo(0,0); break;
+    case "open-spec": ui.page="specs"; ui.specId=id; ui.drafts={}; pushNav(); render(); window.scrollTo(0,0); break;
+    case "pick-spec": if(ui.specId!==id){ ui.specId=id; ui.drafts={}; replaceNav(); render(); } break;
     case "back": if((history.state?.depth||0) > 0) history.back(); else { ui.page = (ui.page==="main"||ui.page==="fusion"||ui.page==="spec2"||ui.page==="brace"||ui.page==="inv"||ui.page==="fusion2") ? "main" : "specs"; replaceNav(); render(); window.scrollTo(0,0); } break;
     case "grid": { const sp=SPEC(id), k=b.dataset.k, v=Number(b.dataset.v);
       (ui.gridAnim ||= {})[id + ":" + k] = GRID_VALUES.indexOf(sp.grid[k]);   // 이전에 칠해진 끝 칸 (애니메이션용)
