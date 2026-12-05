@@ -2449,9 +2449,17 @@ function s2Norm(d){
     eq: Object.fromEntries(S2_EQ.map(([k])=>[k, fixItem(d.eq?.[k], b.eq[k], FX_EQ, S2_EQ_ROWS, true)])),
     ac: Object.fromEntries(S2_AC.map(([k])=>[k, fixItem(d.ac?.[k], b.ac[k], FX_AC, S2_AC_ROWS, false)])) };
 }
+// 캐릭터마다 따로: localStorage "loacheck-spec2" = {chars:{캐릭터 id: 스펙}}. 처음 보는 캐릭터는 예시 값(전부 같음)으로 시작
+// (예전 한 벌짜리 저장값이 있으면 그걸 예시로 씀). S2 = 지금 고른 캐릭터의 스펙
+const S2_KEY = "loacheck-spec2";
+let S2ALL = {}, S2TPL = null, s2Cur = null;
+try{ const raw = JSON.parse(localStorage.getItem(S2_KEY));
+  if(raw && raw.chars && typeof raw.chars==="object") for(const [id,v] of Object.entries(raw.chars)) S2ALL[id] = s2Norm(v);
+  else if(raw && typeof raw==="object") S2TPL = s2Norm(raw); }catch(e){}
+const s2For = id => (S2ALL[id] ||= (S2TPL ? JSON.parse(JSON.stringify(S2TPL)) : s2Default()));
 let S2 = s2Default();
-try{ S2 = s2Norm(JSON.parse(localStorage.getItem("loacheck-spec2"))); }catch(e){}
-const s2Save = () => { try{ localStorage.setItem("loacheck-spec2", JSON.stringify(S2)); }catch(e){} };
+function s2Use(id){ if(s2Cur===id && S2ALL[id]===S2) return; s2Cur = id; S2 = s2For(id); ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null; }
+const s2Save = () => { if(s2Cur) S2ALL[s2Cur] = S2; try{ localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL})); }catch(e){} };
 ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null;
 
 const s2Fx = side => side==="eq" ? FX_EQ : FX_AC;
@@ -2512,10 +2520,22 @@ function s2GradePopup(){
   </div></div>`;
 }
 function spec2Page(){
+  // 위: 캐릭터 3열 격자 (스펙 현황(구)와 같은 모양), 아래: 고른 캐릭터의 스펙
+  const list = [...S.roster].sort(bySlot);
+  if(!byIdS(ui.spec2Id)) ui.spec2Id = list[0]?.id || null;
+  if(!ui.spec2Id) return `<main class="page s2"><div class="page-head"><h2>스펙 현황(신)</h2></div>${emptyRoster()}</main>`;
+  s2Use(ui.spec2Id);
+  const cards = list.map(c=>{ const d = s2For(c.id), on = c.id===ui.spec2Id;
+    return `<button class="spec-card ${on?"on":""}" data-act="pick-spec2" data-id="${c.id}" aria-pressed="${on}">
+      <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
+      <span class="nums"><span><i class="sg-l">아이템 </i>레벨<b class="num">${d.ilv==null?"-":f2(d.ilv)}</b></span><span>전투력<b class="num">${d.power==null?"-":f2(d.power)}</b></span></span></button>`; }).join("");
+  const sel = byIdS(ui.spec2Id);
   const col = (side, title) => `<section class="s2-col"><h3 class="s2-h">${title}</h3>
     <div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div>${s2Detail(side)}</section>`;
   return `<main class="page s2">
-    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황(신) <small>미리 만들어 둔 화면 · 캐릭터와 연결 안 됨</small></h2></div>
+    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황(신) <small>캐릭터마다 따로 저장 (이 기기에만) · 처음엔 모두 같은 예시 값</small></h2></div>
+    <div class="spec-grid" role="group" aria-label="캐릭터 고르기">${cards}</div>
+    <div class="spec-sel-head"><h3>${esc(sel.name)} <small>${esc(sel.job)}</small></h3></div>
     <div class="s2-top">
       <span>아이템 레벨 : <input id="s2-ilv" data-spec="s2" data-f="ilv" inputmode="decimal" value="${esc(draftVal("s2-ilv", S2.ilv==null?"":f2(S2.ilv)))}" placeholder="0.00" aria-label="아이템 레벨"></span>
       <span>전투력 : <input id="s2-power" data-spec="s2" data-f="power" inputmode="numeric" value="${esc(draftVal("s2-power", S2.power==null?"":f2(S2.power)))}" placeholder="0.00" aria-label="전투력"></span>
@@ -3417,6 +3437,7 @@ document.addEventListener("click", e=>{
     case "bz-reset-table": BZ.cfg = bzDefaultCfg(); bzSaveCfg(); render(); break;
     case "bz-to-spec": { const id = document.getElementById("bz-char")?.value, r = BZ.tip; if(id && r){ const t = bzSum(r.list); SPEC(id).brace = t; syncBase(id); ui.bzMsg = `${byIdS(id)?.name||""} 스펙 현황에 팔찌 점수 ${fmt(t)}점을 기록했어요.`; commit(); } break; }
     case "s2-grade": ui.s2Grade = {side:b.dataset.side, k:b.dataset.k}; render(); break;
+    case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; render(); } break;
     case "s2-grade-pick": { const g = ui.s2Grade; if(g){ S2[g.side][g.k].grade = b.dataset.g; s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
     case "s2-gem": { const it = S2[b.dataset.side][b.dataset.k], i = Number(b.dataset.i); /* 누른 보석까지 파랑. 첫 번째만 파란 상태에서 첫 번째를 다시 누르면 전부 검정 */ it.gems = (i===1 && it.gems===1) ? 0 : i; s2Save(); render(); break; }
