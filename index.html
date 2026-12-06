@@ -407,6 +407,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .spec-sel-head small{color:var(--muted);font-size:13px;font-weight:400;margin-left:4px}
 .spec-grid .sg-l{font-style:normal}
 .spec-grid .spec-card .nums>span{white-space:nowrap}
+/* 스펙 현황(신): 캐릭터 칸 하나 = 한 줄 (이름 · 직업 | 레벨 | 전투력) */
+.spec-grid.one .spec-card{flex-direction:row;align-items:center;gap:10px;padding:9px 12px}
+.spec-grid.one .spec-card .info{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px}
+.spec-grid.one .spec-card .info b{font-size:14.5px}
+.spec-grid.one .spec-card .info small{white-space:nowrap}
+.spec-grid.one .spec-card .nums{flex:none;flex-direction:row;gap:10px;font-size:11.5px}
+.spec-grid.one .spec-card .nums>span{display:flex;align-items:baseline;gap:4px}
+.spec-grid.one .sg-l{display:none}
+@media (max-width:900px){.spec-grid.one{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.spec-grid.one{grid-template-columns:1fr}.spec-grid.one .spec-card .nums{flex-direction:row;font-size:11.5px}}
 @media (max-width:560px){.spec-grid{gap:6px}.spec-grid .spec-card{padding:8px 9px;gap:4px}.spec-grid .sg-gear,.spec-grid .sg-l{display:none}
   .spec-grid .spec-card .nums{flex-direction:column;gap:1px;font-size:11.5px}.spec-grid .spec-card .nums>span{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
   .spec-grid .spec-card .nums b{font-size:13px}}
@@ -2327,19 +2337,6 @@ function specDetailPage(embed){
   }).join("");
   return `${embed ? `<div class="spec-sel-head"><h3>${esc(c.name)} <small>${esc(c.job)}</small></h3></div>` : `<main class="page">
     <div class="page-head sticky"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>${esc(c.name)} <small>${esc(c.job)}</small></h2></div>`}
-    <section class="sec" style="--sec:var(--sec-grid)">
-      <div class="sec-title"><h3>아크그리드</h3></div>
-      <div class="grid-wrap"><div class="grid-col">질서</div><div></div><div class="grid-col">혼돈</div>${gridRows}</div>
-      <div class="ark-lv">${ARK_LV.map(([k,name])=>{ const fid = `sp-ark-${id}-${k}`; return `<label class="ark-item" for="${fid}"><span class="ark-name">${name}</span>
-        <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" style="width:${arkW(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>
-      <p class="hint">누르면 선택, 선택된 걸 다시 누르면 해제돼요. 아래 레벨은 숫자를 입력하고 2초 뒤 저장돼요.</p>
-    </section>
-    <section class="sec" style="--sec:var(--sec-adv)">
-      <div class="sec-title"><h3>${noAdv ? "재련" : "재련&amp;상급 재련"}</h3>
-        <select id="sp-gear" class="gear-pick" data-id="${id}" aria-label="장비 종류">${Object.entries(GEAR).map(([g,v])=>`<option value="${g}" ${(sp.gear||"tremor")===g?"selected":""}>${v.name}</option>`).join("")}</select></div>
-      <div class="parts">${parts}</div>
-      <p class="hint">${noAdv ? "재련 단계 (작은 숫자는 장인의 기운, 100이 되면 1강). 입력을 멈추면 2초 뒤 저장돼요." : `윗줄: 재련 단계 (작은 숫자는 장인의 기운, 100이 되면 1강) · 아랫줄: 상급 재련 (앞 두 자리 단계 0~40, 뒤 두 자리 경험치. 예) 3680 = 36단계 80경험치). 입력을 멈추면 2초 뒤 저장돼요.`}</p>
-    </section>
     <section class="sec" style="--sec:var(--sec-spec)">
       <div class="sec-title"><h3>스펙</h3></div>
       <div class="stat-row">
@@ -2351,6 +2348,19 @@ function specDetailPage(embed){
         <button class="tool" data-act="go-brace">팔찌 점수 계산기</button>
       </div>
       <p class="hint">전투력은 숫자만 입력하면 뒤 두 자리가 소수점 아래로 들어가요 (123456 → 1234.56). 아이템 레벨은 6부위 평균으로 자동 계산돼요. 전율: 1675 + 재련×5 / 업화: 1590 + 재련×5 + 상급재련 단계 (상급재련은 업화 장비에만 적용).</p>
+    </section>
+    <section class="sec" style="--sec:var(--sec-adv)">
+      <div class="sec-title"><h3>${noAdv ? "재련" : "재련&amp;상급 재련"}</h3>
+        <select id="sp-gear" class="gear-pick" data-id="${id}" aria-label="장비 종류">${Object.entries(GEAR).map(([g,v])=>`<option value="${g}" ${(sp.gear||"tremor")===g?"selected":""}>${v.name}</option>`).join("")}</select></div>
+      <div class="parts">${parts}</div>
+      <p class="hint">${noAdv ? "재련 단계 (작은 숫자는 장인의 기운, 100이 되면 1강). 입력을 멈추면 2초 뒤 저장돼요." : `윗줄: 재련 단계 (작은 숫자는 장인의 기운, 100이 되면 1강) · 아랫줄: 상급 재련 (앞 두 자리 단계 0~40, 뒤 두 자리 경험치. 예) 3680 = 36단계 80경험치). 입력을 멈추면 2초 뒤 저장돼요.`}</p>
+    </section>
+    <section class="sec" style="--sec:var(--sec-grid)">
+      <div class="sec-title"><h3>아크그리드</h3></div>
+      <div class="grid-wrap"><div class="grid-col">질서</div><div></div><div class="grid-col">혼돈</div>${gridRows}</div>
+      <div class="ark-lv">${ARK_LV.map(([k,name])=>{ const fid = `sp-ark-${id}-${k}`; return `<label class="ark-item" for="${fid}"><span class="ark-name">${name}</span>
+        <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" style="width:${arkW(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>
+      <p class="hint">누르면 선택, 선택된 걸 다시 누르면 해제돼요. 아래 레벨은 숫자를 입력하고 2초 뒤 저장돼요.</p>
     </section>
   ${embed ? "" : "</main>"}`;
 }
@@ -2590,7 +2600,7 @@ function spec2Page(){
   return `<main class="page s2">
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황(신) <small>캐릭터마다 따로 저장 (이 기기에만) · 처음엔 모두 같은 예시 값</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
     ${s2ExpBlock()}
-    <div class="spec-grid" role="group" aria-label="캐릭터 고르기">${cards}</div>
+    <div class="spec-grid one" role="group" aria-label="캐릭터 고르기">${cards}</div>
     <div class="spec-sel-head"><h3>${esc(sel.name)} <small>${esc(sel.job)}</small></h3></div>
     <div class="s2-top">
       <span>아이템 레벨 : <input id="s2-ilv" data-spec="s2" data-f="ilv" inputmode="decimal" value="${esc(draftVal("s2-ilv", S2.ilv==null?"":f2(S2.ilv)))}" placeholder="0.00" aria-label="아이템 레벨"></span>
