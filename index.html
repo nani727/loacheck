@@ -2516,11 +2516,17 @@ const S2_KEY = "loacheck-spec2";
 let S2ALL = {}, S2TPL = null, s2Cur = null;
 // 원정대 스펙 (캐릭터 공통): 각인 22칸 {name, v} + 보석 11칸 레벨 (각인은 22가지 — 2026-12-05 사용자 확인)
 const S2_ENGR_N = 22, S2_GEM_N = 11;
+// 각인 22가지 (2026-12-06 게임 화면 확인)
+const S2_ENGR_NAMES = ["안정된 상태","바리케이드","원한","아드레날린","달인의 저력","부러진 뼈","에테르 포식자","마나 효율 증가","저주받은 인형","추진력",
+  "속전속결","약자 무시","기습의 대가","돌격대장","결투의 대가","시선 집중","슈퍼 차지","예리한 둔기","각성","질량 증가","타격의 대가","정밀 단도"];
 const s2ExpNorm = x => {
   // 이름 있는 각인을 앞으로 모은 뒤 22칸으로 (예전 28칸 저장값에서 이름 없는 칸이 잘려 나감)
   const src = (Array.isArray(x?.engr) ? x.engr : []).map(e=>({name: typeof e?.name==="string" ? e.name.slice(0,20) : "", v: fin(e?.v) ? e.v : null}));
   const list = [...src.filter(e=>e.name.trim()), ...src.filter(e=>!e.name.trim())].slice(0, S2_ENGR_N);
   while(list.length < S2_ENGR_N) list.push({name:"", v:null});
+  // 게임의 각인 22가지 이름을 빈 칸에 채움 (이미 있는 이름은 건너뜀, 값은 비워 둠)
+  const have = new Set(list.map(e=>e.name.trim()).filter(Boolean));
+  for(const n of S2_ENGR_NAMES){ if(have.has(n)) continue; const e = list.find(x=>!x.name.trim()); if(!e) break; e.name = n; have.add(n); }
   return { engr: list,
   gems: Array.from({length:S2_GEM_N}, (_,i)=>{ const g = x?.gems?.[i]; return fin(g) ? Math.max(1, Math.min(10, g|0)) : null; }) }; };
 let S2EXP = s2ExpNorm(null);
