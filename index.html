@@ -435,9 +435,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .spec-grid.one .spec-card .nums{flex:none;flex-direction:row;gap:10px;font-size:11.5px}
 .spec-grid.one .spec-card .nums>span{display:flex;align-items:baseline;gap:4px}
 .spec-grid.one .sg-l{display:none}
+/* 한 줄 카드 숫자: 아이템 레벨/전투력 (글자 없이) */
+.spec-grid.one .spec-card .nums.lp{display:flex;flex-direction:row;align-items:baseline;gap:3px;font-size:14px}
+.spec-grid.one .spec-card .nums.lp b{display:inline;font-size:14px}
+.spec-grid.one .spec-card .nums.lp i{font-style:normal;color:var(--faint)}
 .spec-card.edit:hover{border-color:var(--accent)}
-.spec-card.edit input{width:6.4ch;border:0;border-bottom:1px dashed color-mix(in srgb,var(--accent-fg) 60%,transparent);background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:700;text-align:right;padding:0 1px;font-variant-numeric:tabular-nums}
+.spec-card.edit input{width:7.2ch;border:0;border-bottom:1px dashed color-mix(in srgb,var(--accent-fg) 60%,transparent);background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:700;text-align:right;padding:0 1px;font-variant-numeric:tabular-nums}
 .spec-card.edit input:focus{outline:none;border-bottom-style:solid}
+.spec-card.edit .nums.lp input#s2-power{text-align:left}
 .spec-card.edit input::placeholder{color:var(--faint)}
 @media (max-width:900px){.spec-grid.one{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.spec-grid.one{grid-template-columns:1fr}.spec-grid.one .spec-card .nums{flex-direction:row;font-size:11.5px}}
@@ -963,7 +968,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-h{margin:0 auto;font-size:26px;font-weight:800;padding:0 40px 4px;border-bottom:2px solid var(--fg);letter-spacing:-.02em}
 /* 장비·장신구 한 줄씩 세로로: 이름 | 세부효과 점 | 연마 보석 | 재련(위상) (2026-12-07) */
 .s2-grid{display:flex;flex-direction:column;align-items:center;gap:10px}
-.s2-item{display:grid;grid-template-columns:96px 82px auto 6.2em;align-items:center;gap:14px;min-width:0}
+.s2-item{display:grid;grid-template-columns:96px 82px auto auto;align-items:center;gap:14px;min-width:0}
 .s2-item .s2-dots{justify-self:start}
 .s2-item .s2-ref{justify-content:flex-start}
 .s2-item{height:34px}
@@ -994,8 +999,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-grades .s2-badge.cur{background:color-mix(in srgb,var(--g-line) 30%,var(--s2-box));box-shadow:0 0 0 2px color-mix(in srgb,var(--g-line) 55%,transparent)}
 .s2-info .s2-dh{max-width:340px;margin:0 auto}
 .s2-groups{display:flex;flex-direction:column;gap:16px}
-.s2-grp{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:stretch}
-.s2-vt{writing-mode:vertical-rl;text-orientation:upright;display:flex;justify-content:center;align-items:center;font-size:16px;font-weight:800;letter-spacing:.12em;color:var(--fg);border-right:2px solid var(--line);padding:2px 0}
+.s2-grp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:stretch}
+.s2-vt{writing-mode:vertical-rl;text-orientation:upright;display:flex;justify-content:center;align-items:center;font-size:16px;font-weight:800;letter-spacing:.12em;color:var(--fg);border-right:2px solid var(--line);padding:2px 22px 2px 0}
 .s2-info .s2-sub{font-size:19px;font-weight:800;color:var(--fg);border:0;padding:8px 0 4px;margin:0}
 .s2-badge{width:100%;max-width:120px;height:32px;border-radius:7px;border:2px solid var(--g-line);background:var(--s2-box);color:var(--g-ink);font-weight:700;font-size:14px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s2-badge:hover{filter:brightness(1.12)}
@@ -1079,7 +1084,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-pop{position:fixed;left:0;top:0;visibility:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,92px));gap:8px 10px;background:#373C47;border:3px solid #fff;border-radius:22px;padding:24px 26px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .s2-badge.big{height:42px;max-width:none;font-size:18px;background:#5B5F68;border-width:3px;border-radius:9px}
 .s2-badge.big.cur{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-@media (max-width:480px){.s2-dock{--mini:40px}.s2-full{padding:14px 8px 16px}.s2-mgrid{gap:8px}.s2-mgrid i{width:18px;height:18px}.s2-info{padding:14px 12px 16px}.s2-grades{grid-template-columns:repeat(3,minmax(0,1fr))}.s2-grid{gap:8px}.s2-item{grid-template-columns:62px 58px auto 5.4em;gap:6px}.s2-dots{gap:4px;padding:2px}.s2-dline{gap:4px}.s2-dots i{width:7px;height:7px}.s2-badge{font-size:13px;height:30px}.s2-gem{width:18px;height:18px}.s2-gem img{width:16px;height:16px}.s2-h{font-size:22px}.s2-top{font-size:18px}}
+@media (max-width:480px){.s2-dock{--mini:40px}.s2-full{padding:14px 8px 16px}.s2-mgrid{gap:8px}.s2-mgrid i{width:18px;height:18px}.s2-info{padding:14px 12px 16px}.s2-vt{padding-right:12px}.s2-grades{grid-template-columns:repeat(3,minmax(0,1fr))}.s2-grid{gap:8px}.s2-item{grid-template-columns:62px 58px auto auto;gap:6px}.s2-dots{gap:4px;padding:2px}.s2-dline{gap:4px}.s2-dots i{width:7px;height:7px}.s2-badge{font-size:13px;height:30px}.s2-gem{width:18px;height:18px}.s2-gem img{width:16px;height:16px}.s2-h{font-size:22px}.s2-top{font-size:18px}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -2389,8 +2394,8 @@ function specListPage(){
   const cards = list.map(c=>{
     const sp = SPEC(c.id), il = specItemLevel(sp), on = c.id===ui.specId;
     return `<button class="spec-card ${on?"on":""}" data-act="pick-spec" data-id="${c.id}" aria-pressed="${on}">
-      <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}<span class="sg-gear"> · ${GEAR[sp.gear||"tremor"].name}</span></small></span>
-      <span class="nums"><span><i class="sg-l">아이템 </i>레벨<b class="num">${il==null?"-":f2(il)}</b></span><span>전투력<b class="num">${sp.power==null?"-":f2(sp.power)}</b></span></span></button>`;
+      <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
+      <span class="nums lp" title="아이템 레벨 / 전투력"><b class="num">${il==null?"-":f2(il)}</b><i>/</i><b class="num">${sp.power==null?"-":f2(sp.power)}</b></span></button>`;
   }).join("");
   const sel = byIdS(ui.specId);
   return `<main class="page spec-wide">
@@ -2434,7 +2439,7 @@ function specDetailPage(embed){
       </span>`}
     </span></div>`;
   }).join("");
-  return `${embed ? `<div class="spec-sel-head"><h3>${esc(c.name)} <small>${esc(c.job)}</small></h3></div>` : `<main class="page">
+  return `${embed ? "" : `<main class="page">
     <div class="page-head sticky"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>${esc(c.name)} <small>${esc(c.job)}</small></h2></div>`}
     <section class="sec" style="--sec:var(--sec-spec)">
       <div class="sec-title"><h3>스펙</h3></div>
@@ -2743,10 +2748,10 @@ function spec2Page(){
     /* 고른 캐릭터 칸은 레벨·전투력을 바로 고치는 입력칸 (아래 중복 줄 대신, 2026-12-07) */
     if(on) return `<div class="spec-card on edit" role="group" aria-label="${esc(c.name)} 레벨·전투력">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums"><span>레벨<input class="num" id="s2-ilv" data-spec="s2" data-f="ilv" inputmode="decimal" value="${esc(draftVal("s2-ilv", d.ilv==null?"":f2(d.ilv)))}" placeholder="-" aria-label="아이템 레벨"></span><span>전투력<input class="num" id="s2-power" data-spec="s2" data-f="power" inputmode="numeric" value="${esc(draftVal("s2-power", d.power==null?"":f2(d.power)))}" placeholder="-" aria-label="전투력"></span></span></div>`;
+      <span class="nums lp"><input class="num" id="s2-ilv" data-spec="s2" data-f="ilv" inputmode="decimal" value="${esc(draftVal("s2-ilv", d.ilv==null?"":f2(d.ilv)))}" placeholder="-" aria-label="아이템 레벨"><i>/</i><input class="num" id="s2-power" data-spec="s2" data-f="power" inputmode="numeric" value="${esc(draftVal("s2-power", d.power==null?"":f2(d.power)))}" placeholder="-" aria-label="전투력"></span></div>`;
     return `<button class="spec-card ${on?"on":""}" data-act="pick-spec2" data-id="${c.id}" aria-pressed="${on}">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums"><span><i class="sg-l">아이템 </i>레벨<b class="num">${d.ilv==null?"-":f2(d.ilv)}</b></span><span>전투력<b class="num">${d.power==null?"-":f2(d.power)}</b></span></span></button>`; }).join("");
+      <span class="nums lp" title="아이템 레벨 / 전투력"><b class="num">${d.ilv==null?"-":f2(d.ilv)}</b><i>/</i><b class="num">${d.power==null?"-":f2(d.power)}</b></span></button>`; }).join("");
   const sel = byIdS(ui.spec2Id);
   const col = (side, title) => `<section class="s2-col"><h3 class="s2-h">${title}</h3>
     <div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div>${s2Detail(side)}</section>`;
