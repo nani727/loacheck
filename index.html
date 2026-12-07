@@ -963,12 +963,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-item{height:34px}
 .s2-item.on .s2-badge{box-shadow:0 0 0 3px color-mix(in srgb,var(--g-line) 45%,transparent)}
 /* 왼쪽 장비|장신구 칸: 벽(가운데 선)이 좌우로 움직이며 한쪽은 펼치고 한쪽은 네모 요약으로 접음 */
-.s2-dock{--mini:58px;--wall:color-mix(in srgb,#4FA8E0 75%,var(--line));display:flex;container-type:inline-size;border:2px solid var(--wall);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);min-width:0}
+.s2-dock{--mini:58px;--wall:var(--line);display:flex;container-type:inline-size;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);box-shadow:var(--shadow);min-width:0}
 .s2-pane{position:relative;display:flex;overflow:hidden;min-width:0;flex:0 0 var(--mini);transition:flex-basis .55s cubic-bezier(.65,0,.3,1)}
 .s2-dock:not(.ac-open) .s2-pane.eq,.s2-dock.ac-open .s2-pane.ac{flex-basis:calc(100% - var(--mini))}
-.s2-pane.eq{border-right:2px solid var(--wall);justify-content:flex-start}
+.s2-pane.eq{border-right:1px solid var(--wall);justify-content:flex-start}
 .s2-pane.ac{justify-content:flex-end}
-.s2-full{flex:none;width:calc(100cqw - var(--mini) - 2px);box-sizing:border-box;padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px;transition:opacity .3s .2s}
+.s2-full{flex:none;width:calc(100cqw - var(--mini) - 1px);box-sizing:border-box;padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px;transition:opacity .3s .2s}
 .s2-mini{position:absolute;left:0;top:0;bottom:0;width:var(--mini);display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0 20px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s}
 .s2-mini:hover{background:var(--surface-done)}
 .s2-mini .s2-h.ghost{display:block;visibility:hidden;padding-left:0;padding-right:0;width:1px;overflow:hidden;white-space:nowrap}
@@ -980,7 +980,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-dock:not(.ac-open) .s2-pane.ac .s2-mini,.s2-dock.ac-open .s2-pane.eq .s2-mini{opacity:1;pointer-events:auto;transition:opacity .3s .3s,background .15s}
 @media (prefers-reduced-motion:reduce){.s2-pane,.s2-full,.s2-mini{transition:none!important}}
 /* 오른쪽 칸: 등급 + 연마/마력주입 */
-.s2-info{background:var(--surface);border:2px solid color-mix(in srgb,#4FA8E0 75%,var(--line));border-radius:20px;box-shadow:var(--shadow);padding:18px 22px 22px;gap:16px}
+.s2-info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px 22px;gap:16px}
 .s2-grades{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .s2-grades .s2-badge{max-width:none;height:34px;font-size:15px}
 .s2-grades .s2-badge.cur{background:color-mix(in srgb,var(--g-line) 30%,var(--s2-box));box-shadow:0 0 0 2px color-mix(in srgb,var(--g-line) 55%,transparent)}
