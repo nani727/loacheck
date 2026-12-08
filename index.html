@@ -156,6 +156,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   -webkit-backdrop-filter:blur(3px) brightness(1.18) saturate(160%);backdrop-filter:blur(3px) brightness(1.18) saturate(160%);
   background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.28) 55%,rgba(255,255,255,.06) 85%,rgba(0,30,60,.18));box-shadow:inset 0 -1.5px 0 var(--glass-rim),inset 0 1px 0 rgba(255,255,255,.25)}
 :root[data-bg="reef"][data-edge="5"] .top{padding-bottom:16px;border-radius:0 0 50% 50% / 0 0 30px 30px}
+.ph-l .gear-btn{margin-block:-6px}
 .gear-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);padding:0}
 .gear-btn svg{width:17px;height:17px}
 .gear-btn:hover{color:var(--fg);background:var(--line)}
@@ -263,7 +264,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .life-top .num{font-weight:700}
 .life-top .eta{margin-left:auto;color:var(--kurzan);font-size:13px;font-weight:600}
 .cookie-strip .life-top .eta{color:var(--dispatch)}
-.cookie-strip .life-cur{width:7.4ch}
+.cookie-strip .life-cur{width:9ch}
 .cookie-strip .life-cur:focus{border-color:var(--dispatch)}
 .cookie-strip .life-top .save{background:var(--dispatch)}
 .panel-weekly .cookie-strip{margin-bottom:0}
@@ -1767,7 +1768,7 @@ const EXP_WEEKLY = [
 // 쿠키 공방: 생활의 기운과 같은 모양 (숫자 눌러 고치기 + 저장), 버튼은 '최대', 게이지 색 = 게이지 3
 function cookieStrip(){
   const ck = cookieStatus(), m = ck.mins;
-  const eta = ck.cur<=0 ? "의욕 없음" : m>=1440 ? `${Math.floor(m/1440)}일 ${Math.floor(m%1440/60)}시간 뒤 0` : m>=60 ? `${Math.floor(m/60)}시간 ${m%60}분 뒤 0` : `${m}분 뒤 0`;
+  const eta = ck.cur<=0 ? "고갈" : m>=1440 ? `${Math.floor(m/1440)}일 ${Math.floor(m%1440/60)}시간 뒤 고갈` : m>=60 ? `${Math.floor(m/60)}시간 ${m%60}분 뒤 고갈` : `${m}분 뒤 고갈`;
   return `<div class="strip cookie-strip">
       <div class="life-top ${ui.ckEditing?"editing":""}"><b>쿠키 공방</b><i class="life-br"></i>
         <span class="num life-nums"><input id="cookie-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="현재 쿠키 공방 의욕 (눌러서 고치기)" value="${ui.ckEditing ? esc(ui.ckInput) : fmt(ck.cur)}" size="7"><span class="note">/ ${fmt(COOKIE_MAX)}</span></span>
@@ -1785,9 +1786,9 @@ function weeklyPanel(){
   const start = weekStart(loaDay());
   return `<section class="panel panel-weekly">
     <div class="panel-head"><h2>주간 숙제</h2><span class="num">${dayLabel(start).replace(/ \(.\)/,"")} 수요일부터</span></div>
+    ${cookieStrip()}
     ${S.settings.raids!==false ? `<div class="total"><div class="total-top"><span>원정대 획득 골드</span><span class="num">${fmt(total.max)} G 중</span></div>
       <div class="goldrow"><div class="bar"><i data-bkey="gold-total" style="width:${total.max?total.earned/total.max*100:0}%;--c:var(--gold)"></i></div><span class="g num" data-nkey="gold-total" data-n="${total.earned}">${fmt(total.earned)} G</span></div></div>` : ""}
-    ${cookieStrip()}
     ${expWeeklyCard()}
     <div class="cards">${cards || emptyRoster()}</div>
   </section>`;
