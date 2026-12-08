@@ -262,6 +262,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .life-top b{font-weight:600}
 .life-top .num{font-weight:700}
 .life-top .eta{margin-left:auto;color:var(--kurzan);font-size:13px;font-weight:600}
+.cookie-strip .life-top .eta{color:var(--dispatch)}
+.cookie-strip .life-cur{width:7.4ch}
+.cookie-strip .life-cur:focus{border-color:var(--dispatch)}
+.cookie-strip .life-top .save{background:var(--dispatch)}
+.panel-weekly .cookie-strip{margin-bottom:0}
 .bar{height:10px;border-radius:999px;background:var(--gauge-empty);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:inherit;background:var(--c,var(--kurzan));transition:width .35s ease}
 .life-top{align-items:center}
@@ -1130,6 +1135,8 @@ const DEFAULT_ROSTER = [
 ];
 const MAX_GAUGE=5, PARADISE_MAX=5, SIGN_MAX=3, HONOR_MAX=3, HOURGLASS_LV=1730, DISPATCH_MAX=2;
 const MAX_LIFE=11500, LIFE_TICK=30, TICK_MS=600000, LIFE_USE=4240;
+/* 쿠키 공방 의욕 (주간): 최대 144,000, 10분마다 300씩 '감소' (2026-12-08 사용자 확인). '최대' 버튼 = 가득 채움 */
+const COOKIE_MAX=144000, COOKIE_DROP=300;
 const DAYS=["일","월","화","수","목","금","토"];
 const CHAOS_DAYS=[1,4,6,0], BOSS_DAYS=[2,5,0];
 
@@ -1148,6 +1155,7 @@ function freshState(){
     roster: DEFAULT_ROSTER.map(c=>({...c})), progress:{},
     expedition:{chaos:false, field:false, estateBox:false, serka:false, dispatch:0, island:false, voyage:false},
     life:{energy:MAX_LIFE, ts:Date.now()},
+    cookie:{energy:COOKIE_MAX, ts:Date.now()},
     lastDaily: loaDay(), lastWeekly: loaDay(), updatedAt: Date.now(), apiKey: "",
     specs: {}, specHistory: {weekStart: weekStart(loaDay()), base: {}, archive: []},
     inv: {rows: INV_DEFAULT.map(r=>({...r})), counts: {}} };
@@ -1160,6 +1168,7 @@ function normalize(d){
     progress: (d.progress && typeof d.progress==="object") ? d.progress : {},
     expedition:{chaos:!!d.expedition?.chaos, field:!!d.expedition?.field, estateBox:!!d.expedition?.estateBox, serka:!!d.expedition?.serka, island:!!d.expedition?.island, voyage:!!d.expedition?.voyage, dispatch:Math.max(0,Math.min(DISPATCH_MAX,Number(d.expedition?.dispatch)||0))},
     life:{energy:Number(d.life?.energy ?? MAX_LIFE), ts:Number(d.life?.ts || Date.now())},
+    cookie:{energy:Math.max(0, Math.min(COOKIE_MAX, Number(d.cookie?.energy ?? COOKIE_MAX) || 0)), ts:Number(d.cookie?.ts || Date.now())},
     lastDaily: Number.isFinite(d.lastDaily) ? d.lastDaily : loaDay(),
     lastWeekly: Number.isFinite(d.lastWeekly) ? d.lastWeekly : loaDay(),
     updatedAt: Number(d.updatedAt)||0,
@@ -1346,6 +1355,13 @@ function lifeStatus(now=Date.now()){
   const cur = Math.floor(exact + 1e-9);
   const mins = exact >= MAX_LIFE ? 0 : Math.ceil((MAX_LIFE - exact) / LIFE_TICK * TICK_MS / 60000);
   return {cur, exact, mins};
+}
+// 쿠키 공방 의욕: 기록 시각(ts)부터 10분이 지날 때마다 300씩 줄어듦 (0 아래로는 안 감)
+function cookieStatus(now=Date.now()){
+  const steps = Math.floor(Math.max(0, now - S.cookie.ts) / TICK_MS);
+  const cur = Math.max(0, Math.min(COOKIE_MAX, Math.floor(S.cookie.energy) - steps * COOKIE_DROP));
+  const mins = cur<=0 ? 0 : Math.ceil(cur / COOKIE_DROP) * 10 - Math.floor((Math.max(0, now - S.cookie.ts) % TICK_MS) / 60000);
+  return {cur, mins};
 }
 function raidsOf(c){
   const p = P(c.id);
@@ -1748,6 +1764,19 @@ const EXP_WEEKLY = [
   {k:"estateBox", name:"영지 활동 지원 상자 구입", ico:"영지", cls:"estate"},
   {k:"serka", name:"세르카 교환", ico:"세르카", cls:"serka"},
 ];
+// 쿠키 공방: 생활의 기운과 같은 모양 (숫자 눌러 고치기 + 저장), 버튼은 '최대', 게이지 색 = 게이지 3
+function cookieStrip(){
+  const ck = cookieStatus(), m = ck.mins;
+  const eta = ck.cur<=0 ? "의욕 없음" : m>=1440 ? `${Math.floor(m/1440)}일 ${Math.floor(m%1440/60)}시간 뒤 0` : m>=60 ? `${Math.floor(m/60)}시간 ${m%60}분 뒤 0` : `${m}분 뒤 0`;
+  return `<div class="strip cookie-strip">
+      <div class="life-top ${ui.ckEditing?"editing":""}"><b>쿠키 공방</b><i class="life-br"></i>
+        <span class="num life-nums"><input id="cookie-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="현재 쿠키 공방 의욕 (눌러서 고치기)" value="${ui.ckEditing ? esc(ui.ckInput) : fmt(ck.cur)}" size="7"><span class="note">/ ${fmt(COOKIE_MAX)}</span></span>
+        <button class="pbtn sm ${ui.flash==="ck"?"ok":""}" data-act="cookie-max">${ui.flash==="ck"?"반영됨":"최대"}</button>
+        <button class="pbtn sm save" id="cookie-save" data-act="cookie-save">저장</button>
+        <span class="eta">${eta}</span></div>
+      <div class="bar"><i data-bkey="cookie" style="width:${ck.cur/COOKIE_MAX*100}%;--c:var(--dispatch)"></i></div>
+    </div>`;
+}
 function weeklyPanel(){
   const order = settle(wOrd, weeklyTarget(), false);
   const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
@@ -1758,6 +1787,7 @@ function weeklyPanel(){
     <div class="panel-head"><h2>주간 숙제</h2><span class="num">${dayLabel(start).replace(/ \(.\)/,"")} 수요일부터</span></div>
     ${S.settings.raids!==false ? `<div class="total"><div class="total-top"><span>원정대 획득 골드</span><span class="num">${fmt(total.max)} G 중</span></div>
       <div class="goldrow"><div class="bar"><i data-bkey="gold-total" style="width:${total.max?total.earned/total.max*100:0}%;--c:var(--gold)"></i></div><span class="g num" data-nkey="gold-total" data-n="${total.earned}">${fmt(total.earned)} G</span></div></div>` : ""}
+    ${cookieStrip()}
     ${expWeeklyCard()}
     <div class="cards">${cards || emptyRoster()}</div>
   </section>`;
@@ -3788,6 +3818,8 @@ document.addEventListener("click", e=>{
     case "setting": S.settings[b.dataset.k]=!S.settings[b.dataset.k]; commit(); break;
     case "life-use": { const now=Date.now(), st=lifeStatus(now); S.life={energy:Math.max(0, Math.round((st.exact-LIFE_USE)*1000)/1000), ts:now}; flash("use"); commit(); break; }
     case "life-save": lifeSave(); break;
+    case "cookie-max": S.cookie = {energy:COOKIE_MAX, ts:Date.now()}; flash("ck"); commit(); break;
+    case "cookie-save": cookieSave(); break;
     case "add": { const id2="c"+Date.now().toString(36); const next=Math.max(0,...S.roster.map(c=>c.chaNum))+1; S.roster.push({id:id2,name:"새 캐릭터",job:"",level:1710,chaNum:next}); commit(); setTimeout(()=>{ const el=document.getElementById("r-name-"+id2); el&&el.select(); },0); break; }
     case "del": if(ui.armDel!==id){ ui.armDel=id; render(); } else { S.roster=S.roster.filter(c=>c.id!==id); delete S.progress[id]; ui.armDel=null; commit(); } break;
   }
@@ -4111,8 +4143,27 @@ document.addEventListener("focusout", e=>{
   ui.lifeEditing = false; ui.lifeInput = "";      // 저장 안 하고 나가면 원래 값으로
   e.target.value = fmt(lifeStatus().cur); e.target.closest(".life-top")?.classList.remove("editing");
 });
+// 쿠키 공방 의욕 숫자 직접 고치기 (생활의 기운과 같은 방식)
+function cookieSave(){
+  const v = parseInt(ui.ckInput, 10);
+  ui.ckEditing = false; ui.ckInput = "";
+  if(Number.isFinite(v)) S.cookie = {energy:Math.max(0,Math.min(COOKIE_MAX,v)), ts:Date.now()};
+  document.getElementById("cookie-cur")?.blur();
+  commit();
+}
+document.addEventListener("focusin", e=>{
+  if(rendering || e.target.id!=="cookie-cur" || ui.ckEditing) return;
+  ui.ckEditing = true; ui.ckInput = String(cookieStatus().cur);
+  e.target.value = ui.ckInput; e.target.closest(".life-top")?.classList.add("editing");
+  setTimeout(()=>{ try{ e.target.select(); }catch(err){} }, 0);
+});
+document.addEventListener("focusout", e=>{
+  if(rendering || e.target.id!=="cookie-cur" || !ui.ckEditing) return;
+  ui.ckEditing = false; ui.ckInput = "";
+  e.target.value = fmt(cookieStatus().cur); e.target.closest(".life-top")?.classList.remove("editing");
+});
 // 저장 버튼을 눌러도 입력칸 포커스가 먼저 빠지지 않게
-document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save")) e.preventDefault(); });
+document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save,#cookie-save")) e.preventDefault(); });
 // 아크그리드 레벨 칸: 자리수만큼만 넓혀서 'Lv.숫자' 전체가 항상 가운데 (빈칸은 '-' 한 칸)
 const arkW = v => `${Math.max(1, String(v??"").length) + 0.1}ch`;
 // 비어 있으면 흐린 원래 값(placeholder) 길이만큼, 입력 중이면 친 글자 수만큼
@@ -4166,6 +4217,11 @@ document.addEventListener("input", e=>{
     const b=document.getElementById("login-submit"); if(b && !ui.busy) b.disabled = !(ui.loginEmail.includes("@") && ui.loginPw.length>=6);
     return;
   }
+  if(e.target.id==="cookie-cur"){
+    const v = e.target.value.replace(/\D/g,"").slice(0,6);
+    if(v!==e.target.value) e.target.value=v;
+    ui.ckInput = v;
+  }
   if(e.target.id==="life-cur"){
     const v = e.target.value.replace(/\D/g,"").slice(0,5);
     if(v!==e.target.value) e.target.value=v;
@@ -4179,6 +4235,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter" && (e.target.id==="login-email" || e.target.id==="login-pw")){ doLogin(); return; }
   if(e.key==="Enter" && e.target.id==="api-name" && S.apiKey && !ui.apiBusy){ apiSearch(); return; }
   if(e.target.id==="life-cur"){ if(e.key==="Enter"){ e.preventDefault(); lifeSave(); } else if(e.key==="Escape"){ e.target.blur(); } }
+  if(e.target.id==="cookie-cur"){ if(e.key==="Enter"){ e.preventDefault(); cookieSave(); } else if(e.key==="Escape"){ e.target.blur(); } }
   if(e.key==="Enter" && e.target.dataset?.field){ e.target.blur(); }
   if(e.key==="Enter" && (e.target.dataset?.invCnt != null || e.target.dataset?.invName != null)){ e.target.blur(); }
   if(e.key==="Escape" && ui.s2Grade){ ui.s2Grade = null; render(); return; }
