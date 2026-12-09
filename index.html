@@ -1414,6 +1414,15 @@ function settle(o, target, hold){
   if(!hold){ clearTimeout(o.timer); o.timer=setTimeout(()=>{ o.timer=null; o.order=null; render(); }, 400); }
   return o.order;
 }
+// 원정대 카드(일일·주간)의 위/아래 자리도 캐릭터 카드처럼 0.4초 늦게 옮김 → 다시 그릴 때 카드 이동 애니메이션이 보임
+const eDone={v:null,want:null,timer:null}, weDone={v:null,want:null,timer:null};
+function settleFlag(o, val){
+  o.want = val;
+  if(o.v===null){ o.v = val; return val; }
+  if(o.v===val){ clearTimeout(o.timer); o.timer=null; return val; }
+  if(!o.timer) o.timer=setTimeout(()=>{ o.timer=null; o.v=o.want; render(); }, 400);
+  return o.v;
+}
 function weeklyTarget(){
   // 관문 하나 깰 때마다 움직이지 않도록, 레이드 완료/주간 완료가 바뀔 때만 다시 계산
   const key = (ui.sortSlot?"s":"g") + (ui.pin||"") + JSON.stringify(S.settings) + S.roster.map(c=>c.id+":"+raidsOf(c).map(r=>+r.full).join("")+(+weeklyDone(c))).join("|");
@@ -1653,7 +1662,7 @@ function dailyPanel(){
   const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
   const cards = order.map(id=>byId[id]).filter(Boolean).map(dailyCard).join("");
   // 원정대 일일 숙제를 다 끝내면 카드를 캐릭터 카드들 맨 아래로 내림
-  const exp = expCard(), expDone = exp.includes('class="card expd done"');
+  const exp = expCard(), expDone = settleFlag(eDone, exp.includes('class="card expd done"'));
 
   return `<section class="panel panel-daily">
     <div class="panel-head"><div class="ph-l"><h2>일일 숙제</h2><button class="gear-btn ${ui.dhEdit?"on":""}" data-act="dh-edit" aria-pressed="${!!ui.dhEdit}" aria-label="캐릭터별 일일 숙제 숨기기 설정" title="캐릭터별 일일 숙제 숨기기">${ICON.gear}</button></div><span class="num">${dayLabel(today)}</span></div>
@@ -1798,7 +1807,7 @@ function weeklyPanel(){
   const cards = order.map(id=>byId[id]).filter(Boolean).map(weeklyCard).join("");
   const start = weekStart(loaDay());
   // 원정대 주간 숙제를 다 끝내면 카드를 캐릭터 카드들 맨 아래로 내림
-  const wexp = expWeeklyCard(), wexpDone = wexp.includes('class="card expd done"');
+  const wexp = expWeeklyCard(), wexpDone = settleFlag(weDone, wexp.includes('class="card expd done"'));
   return `<section class="panel panel-weekly">
     <div class="panel-head"><h2>주간 숙제</h2><span class="num">${dayLabel(start).replace(/ \(.\)/,"")} 수요일부터</span></div>
     ${cookieStrip()}
@@ -2644,7 +2653,7 @@ function s2Norm(d){
     return out;
   };
   return { ilv: d.ilv===null ? null : num(d.ilv, b.ilv), power: d.power===null ? null : num(d.power, b.power),
-    engr: Array.from({length:5}, (_,i)=>{ const v = Array.isArray(d.engr) ? d.engr[i] : b.engr[i]; return fin(v) ? Math.max(0, Math.min(4, v|0)) : 0; }),
+    engr: Array.from({length:5}, (_,i)=>{ const v = Array.isArray(d.engr) ? d.engr[i] : b.engr[i]; return fin(v) ? Math.max(0, Math.min(7, v|0)) : 0; }),
     eq: Object.fromEntries(S2_EQ.map(([k])=>[k, fixItem(d.eq?.[k], b.eq[k], FX_EQ, S2_EQ_ROWS, true)])),
     ac: Object.fromEntries(S2_AC.map(([k])=>[k, fixItem(d.ac?.[k], b.ac[k], FX_AC, S2_AC_ROWS, false)])) };
 }
@@ -2779,8 +2788,8 @@ function s2Dock(){
   };
   return `<div class="s2-dock ${ui.s2Side==="ac"?"ac-open":""}">${pane("eq","장비")}${pane("ac","장신구")}</div>`;
 }
-/* 캐릭터별 각인 레벨 5개 (원 하나 = 각인 하나, 누를 때마다 Lv.0→1→2→3→4→0) — 2026-12-09 */
-const S2_ENGR_SLOTS = 5, S2_ENGR_MAX = 4;
+/* 캐릭터별 각인 레벨 5개 (원 하나 = 각인 하나, 누를 때마다 Lv.0→1→…→7→0, 최대 7) — 2026-12-09 */
+const S2_ENGR_SLOTS = 5, S2_ENGR_MAX = 7;
 function s2EngrRow(){
   const lv = S2.engr || [];
   return `<section class="s2-engr"><h3>각인</h3><div class="s2-elist">${Array.from({length:S2_ENGR_SLOTS},(_,i)=>{ const v = lv[i]|0;
