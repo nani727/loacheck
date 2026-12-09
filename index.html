@@ -321,9 +321,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .raid{position:relative;border:0;background:none;border-radius:10px;padding:2px;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer}
 .raid .rn{font-weight:700;font-size:14px}
 /* 레이드 관문 카드 (2026-12-09): 1관문이 앞장(왼쪽 아래), 다음 관문이 뒷장(오른쪽 위, 어둡게) */
-.rstack{position:relative;width:100%;aspect-ratio:1;max-width:150px}
-.rcard{position:absolute;width:76%;aspect-ratio:1;border-radius:12px;overflow:hidden;left:calc(var(--p) * var(--d));top:calc((var(--n) - 1 - var(--p)) * var(--d));
-  background:#1E2433;box-shadow:0 2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);transition:filter .35s ease}
+.rstack{position:relative;width:100%;aspect-ratio:100/88;max-width:150px;container-type:inline-size}
+/* 뒷장은 오른쪽으로 24%, 위로 12% 비켜 놓음 (세로로 보이는 폭은 가로의 절반) */
+.rcard{position:absolute;width:76cqw;aspect-ratio:1;border-radius:12px;overflow:hidden;left:calc(var(--p) * var(--d) * 1cqw);top:calc((var(--n) - 1 - var(--p)) * var(--d) * .5cqw);
+  background:#1E2433;box-shadow:0 2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);transition:filter .45s ease}
 .rcard.bk{filter:brightness(.42) saturate(.8)}
 .rcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .rcard .rc{opacity:0;transition:opacity .12s ease}
@@ -1397,14 +1398,14 @@ function cookieStatus(now=Date.now()){
 }
 // 관문 카드 겹치기: 앞장 = 다음에 깰 관문 (다 깨면 1관문). 깬 관문은 클리어 그림
 function raidStack(r){
-  const n = r.gates.length, front = r.cleared % n, d = n>1 ? 24/(n-1) : 0;
+  const n = r.gates.length, front = r.cleared % n, d = n>1 ? 24/(n-1) : 0;   // d = 한 장씩 비켜 놓는 거리(가로 %)
   const cards = r.gates.map((_,i)=>{
     const pos = (i - front + n) % n, art = raidArt(r.title, i);
     const img = art ? `<img src="raid/${art}.webp" alt=""><img class="rc" src="raid/${art}_c.webp" alt="">`
       : `<img src="raid/base.webp" alt=""><img class="rc" src="raid/base_c.webp" alt=""><b class="rlbl">${esc(r.title)}<i>${i+1}관문</i></b>`;
     return `<span class="rcard ${pos?"bk":""} ${i<r.cleared?"clr":""}" data-g="${i}" style="--p:${pos};z-index:${n-pos}">${img}</span>`;
   }).join("");
-  return `<span class="rstack" style="--n:${n};--d:${d}%">${cards}</span>`;
+  return `<span class="rstack" style="--n:${n};--d:${d}">${cards}</span>`;
 }
 // 관문 클릭 애니메이션: 앞장이 살짝 눌림 → 클리어 그림 → 원래 크기 → 잠깐 뒤 뒷장과 자리 바꿈. 끝나는 시각(ms)을 돌려줌
 function raidPlay(st, n){
@@ -1420,14 +1421,10 @@ function raidPlay(st, n){
       el.style.setProperty("--p", p); el.style.zIndex = n-p; el.classList.toggle("bk", p>0); });
     cards.forEach(el=>{
       const a = before.get(el), b = el.getBoundingClientRect(), dx = a.left-b.left, dy = a.top-b.top;
-      if(el===f){
-        // 앞장은 왼쪽 아래로 빠졌다가 맨 뒤로 들어감
-        const w = b.width;
-        el.animate([{transform:`translate(${dx}px,${dy}px)`, zIndex:n+1},
-          {transform:`translate(${dx-w*.32}px,${dy+w*.16}px)`, zIndex:n+1, offset:.45},
-          {transform:`translate(${dx-w*.32}px,${dy+w*.16}px)`, zIndex:0, offset:.5},
-          {transform:"translate(0,0)", zIndex:0}], {duration:480, easing:"ease-in-out"});
-      } else el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}], {duration:480, easing:"cubic-bezier(.4,0,.2,1)"});
+      // 앞장이 뒤로 가는 것과 동시에 뒷장이 앞으로 옴 (서로 엇갈리는 중간에 앞뒤 순서가 바뀜)
+      const t = {duration:460, easing:"cubic-bezier(.4,0,.2,1)"};
+      if(el===f) el.animate([{transform:`translate(${dx}px,${dy}px)`, zIndex:n+1}, {zIndex:n+1, offset:.5}, {zIndex:0, offset:.5}, {transform:"translate(0,0)", zIndex:0}], t);
+      else el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}], t);
     });
   }, 520);
   return 1000;
