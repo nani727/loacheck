@@ -994,6 +994,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-mgrid{display:flex;flex-direction:column;gap:10px}
 .s2-mgrid span{height:34px;display:grid;place-items:center}
 .s2-mgrid i{width:22px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+/* 연마 횟수 아이콘 (2026-12-09): 테두리 = 등급 색, 연마 1번마다 왼쪽 위부터 시계방향으로 1/4씩 채움 */
+.s2-mgrid i.pol{display:block;width:24px;height:24px;box-sizing:border-box;border:3px solid var(--g);border-radius:6px;box-shadow:none;background:conic-gradient(from -90deg,var(--g) 0 calc(var(--n)*25%),transparent 0)}
+/* 캐릭터 각인 레벨 5개 (장비·장신구 칸 아래) */
+.s2-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.s2-engr{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);min-width:0}
+.s2-engr h3{margin:0;padding:10px 20px;font-size:24px;font-weight:800;border-right:1px solid var(--line);align-self:stretch;display:flex;align-items:center;white-space:nowrap}
+.s2-elist{flex:1;display:flex;justify-content:space-around;gap:6px;padding:10px 12px}
+.s2-elv{width:40px;height:40px;border-radius:50%;border:2.5px solid #F67500;background:transparent;color:var(--fg);font:inherit;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.s2-elv:hover{background:var(--surface-done)}
+.s2-elv.zero{border-color:var(--fx-lock);color:var(--muted)}
+@media (max-width:480px){.s2-engr h3{font-size:18px;padding:8px 12px}.s2-elv{width:34px;height:34px;font-size:10.5px}}
 /* 접힌 쪽: 내용은 벽에 가려지며 흐려지고, 네모 요약이 나타남 */
 .s2-dock:not(.ac-open) .s2-pane.ac .s2-full,.s2-dock.ac-open .s2-pane.eq .s2-full{opacity:0;transition:opacity .2s .3s}
 .s2-dock:not(.ac-open) .s2-pane.ac .s2-mini,.s2-dock.ac-open .s2-pane.eq .s2-mini{opacity:1;pointer-events:auto;transition:opacity .3s .3s,background .15s}
@@ -2609,7 +2620,7 @@ function s2Default(){
   const F = (k,v) => ({k,v});
   // 장신구 = 연마(pol, 장비 세부효과를 그대로 빌려 씀) + 마력주입(fx, 3줄)
   const ac = (grade, gems, lv, exp, fx) => ({grade, gems, lv, exp, fx, pol:[F("stat",15800),F("brk",0.37),F("ext",75)].slice(0, Math.max(1, gems))});
-  return { ilv:1734.16, power:2857.31,
+  return { ilv:1734.16, power:2857.31, engr:[1,1,1,1,1],
     eq:{ helmet:eq("hero",2,11,9.53,[F("stat",15800),F("brk",0.37)]), shoulder:eq("uncommon",3,12,0,[F("brk",0.37),F("ext",75),F("stat",15800)]),
          chest:eq("legend",3,12,0,[F("ext",75),F("brk",0.37),F("ext",75),F("stat",15800)]), belt:eq("uncommon",2,11,9.53,[F("stat",15800),F("brk",0.37)]),
          pants:eq("rare",3,12,0,[F("ext",75),F("brk",0.37),F("stat",15800)]), gloves:eq("relic",3,12,0,[F("ext",75),F("stat",15800),F("brk",0.37)]),
@@ -2633,6 +2644,7 @@ function s2Norm(d){
     return out;
   };
   return { ilv: d.ilv===null ? null : num(d.ilv, b.ilv), power: d.power===null ? null : num(d.power, b.power),
+    engr: Array.from({length:5}, (_,i)=>{ const v = Array.isArray(d.engr) ? d.engr[i] : b.engr[i]; return fin(v) ? Math.max(0, Math.min(4, v|0)) : 0; }),
     eq: Object.fromEntries(S2_EQ.map(([k])=>[k, fixItem(d.eq?.[k], b.eq[k], FX_EQ, S2_EQ_ROWS, true)])),
     ac: Object.fromEntries(S2_AC.map(([k])=>[k, fixItem(d.ac?.[k], b.ac[k], FX_AC, S2_AC_ROWS, false)])) };
 }
@@ -2758,13 +2770,21 @@ function s2Panel(){
 function s2Dock(){
   const pane = (side, title) => {
     const open = ui.s2Side===side;
-    const mini = s2Names(side).map(([k,n])=>`<span><i style="background:${S2_GRADE[S2[side][k].grade].line}" title="${n}"></i></span>`).join("");
+    const mini = s2Names(side).map(([k,n])=>{ const it = S2[side][k];
+      return `<span><i class="pol" style="--g:${S2_GRADE[it.grade].line};--n:${it.gems|0}" title="${n} · 연마 ${it.gems|0}회"></i></span>`; }).join("");
     return `<div class="s2-pane ${side}">
       <div class="s2-full" ${open?"":"inert"}><h3 class="s2-h">${title}</h3><div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div></div>
       <button class="s2-mini" data-act="s2-side" data-side="${side}" aria-label="${title} 펼치기" ${open?'tabindex="-1"':""}><span class="s2-h ghost" aria-hidden="true">${title}</span><span class="s2-mgrid">${mini}</span></button>
     </div>`;
   };
   return `<div class="s2-dock ${ui.s2Side==="ac"?"ac-open":""}">${pane("eq","장비")}${pane("ac","장신구")}</div>`;
+}
+/* 캐릭터별 각인 레벨 5개 (원 하나 = 각인 하나, 누를 때마다 Lv.0→1→2→3→4→0) — 2026-12-09 */
+const S2_ENGR_SLOTS = 5, S2_ENGR_MAX = 4;
+function s2EngrRow(){
+  const lv = S2.engr || [];
+  return `<section class="s2-engr"><h3>각인</h3><div class="s2-elist">${Array.from({length:S2_ENGR_SLOTS},(_,i)=>{ const v = lv[i]|0;
+    return `<button class="s2-elv ${v?"":"zero"}" data-act="s2-engr" data-i="${i}" aria-label="각인 ${i+1} 레벨 ${v} (누르면 올림)">Lv.${v}</button>`; }).join("")}</div></section>`;
 }
 function s2GradePopup(){
   const g = ui.s2Grade; if(!g) return "";
@@ -2794,7 +2814,7 @@ function spec2Page(){
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황(신) <small>캐릭터마다 따로 저장 (이 기기에만) · 처음엔 모두 같은 예시 값</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
     ${s2ExpBlock()}
     <div class="spec-grid one" role="group" aria-label="캐릭터 고르기">${cards}</div>
-    <div class="s2-cols">${s2Dock()}${s2Panel()}</div>
+    <div class="s2-cols"><div class="s2-left">${s2Dock()}${s2EngrRow()}</div>${s2Panel()}</div>
   </main>`;
 }
 // 광휘의 보석 아이콘: 게임 공식 이미지 서버의 그림을 레벨에 맞춰 바로 씀 (1레벨 = use_13_46 … 10레벨 = use_13_55,
@@ -3728,6 +3748,7 @@ document.addEventListener("click", e=>{
     case "s2-grade-pick": { const g = ui.s2Grade; if(g){ S2[g.side][g.k].grade = b.dataset.g; s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
     case "s2-gem": { const it = S2[b.dataset.side][b.dataset.k], i = Number(b.dataset.i); /* 누른 보석까지 파랑. 첫 번째만 파란 상태에서 첫 번째를 다시 누르면 전부 검정 */ it.gems = (i===1 && it.gems===1) ? 0 : i; s2Save(); render(); break; }
+    case "s2-engr": { const i = Number(b.dataset.i); S2.engr ||= [0,0,0,0,0]; S2.engr[i] = ((S2.engr[i]|0) + 1) % (S2_ENGR_MAX + 1); s2Save(); render(); break; }
     case "s2-sel": ui.s2Sel[b.dataset.side] = b.dataset.k; render(); break;
     case "s2-pick": ui.s2Pick = {side:b.dataset.side, k:b.dataset.k}; render(); break;
     case "s2-grade-set": { const pk = ui.s2Pick; S2[pk.side][pk.k].grade = b.dataset.g; s2Save(); render(); break; }
