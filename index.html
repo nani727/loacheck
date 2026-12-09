@@ -318,9 +318,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 /* ── 주간 ── */
 .raids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.raid{position:relative;border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:9px 10px 8px;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0}
-.raid:hover{border-color:var(--accent)}
+.raid{position:relative;border:0;background:none;border-radius:10px;padding:2px;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer}
 .raid .rn{font-weight:700;font-size:14px}
+/* 레이드 관문 카드 (2026-12-09): 1관문이 앞장(왼쪽 아래), 다음 관문이 뒷장(오른쪽 위, 어둡게) */
+.rstack{position:relative;width:100%;aspect-ratio:1;max-width:150px}
+.rcard{position:absolute;width:76%;aspect-ratio:1;border-radius:12px;overflow:hidden;left:calc(var(--p) * var(--d));top:calc((var(--n) - 1 - var(--p)) * var(--d));
+  background:#1E2433;box-shadow:0 2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);transition:filter .35s ease}
+.rcard.bk{filter:brightness(.42) saturate(.8)}
+.rcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.rcard .rc{opacity:0;transition:opacity .12s ease}
+.rcard.clr .rc{opacity:1}
+.rcard .rlbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;line-height:1.15}
+.rcard .rlbl i{font-style:normal;font-weight:600;font-size:12px;opacity:.85}
+@media (hover:hover){.raid:hover .rcard:not(.bk){box-shadow:0 0 0 2px var(--accent),0 2px 8px rgba(0,0,0,.35)}}
 .pips{display:flex;gap:3px}
 .pips i{flex:1;height:5px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat,var(--gauge-empty);transition:background-size .3s ease}
 .pips i.on{background-size:100% 100%}
@@ -1142,6 +1152,10 @@ const RAIDS = {
 };
 // 1750 이상: 종막 · 세르카 · 벨가르딘 (2026-12-07 순서 변경)
 const BELGARDIN_LV = 1750;
+// 레이드 관문 카드 그림 (index.html 옆 raid 폴더). 그림이 없는 레이드·관문은 기본 그림(base) + 이름 글자
+const RAID_ART = {"4막":"act4", "종막":"final", "세르카":"serka", "벨가르딘":"belgardin"};
+const RAID_ART_GATES = 2;   // 그림이 있는 관문 수 (1·2관문)
+const raidArt = (t, i) => RAID_ART[t] && i < RAID_ART_GATES ? `${RAID_ART[t]}_${i+1}` : null;
 const raidTitlesFor = lv => lv >= BELGARDIN_LV ? ["종막","세르카","벨가르딘"] : lv >= 1710 ? ["4막","종막","세르카"] : ["2막","3막","4막"];
 const DEFAULT_ROSTER = [
   {id:"c1",name:"라바샥",job:"소울이터",level:1710,chaNum:1},
@@ -1380,6 +1394,43 @@ function cookieStatus(now=Date.now()){
   const cur = Math.max(0, Math.min(COOKIE_MAX, Math.floor(S.cookie.energy) - steps * COOKIE_DROP));
   const mins = cur<=0 ? 0 : Math.ceil(cur / COOKIE_DROP) * 10 - Math.floor((Math.max(0, now - S.cookie.ts) % TICK_MS) / 60000);
   return {cur, mins};
+}
+// 관문 카드 겹치기: 앞장 = 다음에 깰 관문 (다 깨면 1관문). 깬 관문은 클리어 그림
+function raidStack(r){
+  const n = r.gates.length, front = r.cleared % n, d = n>1 ? 24/(n-1) : 0;
+  const cards = r.gates.map((_,i)=>{
+    const pos = (i - front + n) % n, art = raidArt(r.title, i);
+    const img = art ? `<img src="raid/${art}.webp" alt=""><img class="rc" src="raid/${art}_c.webp" alt="">`
+      : `<img src="raid/base.webp" alt=""><img class="rc" src="raid/base_c.webp" alt=""><b class="rlbl">${esc(r.title)}<i>${i+1}관문</i></b>`;
+    return `<span class="rcard ${pos?"bk":""} ${i<r.cleared?"clr":""}" data-g="${i}" style="--p:${pos};z-index:${n-pos}">${img}</span>`;
+  }).join("");
+  return `<span class="rstack" style="--n:${n};--d:${d}%">${cards}</span>`;
+}
+// 관문 클릭 애니메이션: 앞장이 살짝 눌림 → 클리어 그림 → 원래 크기 → 잠깐 뒤 뒷장과 자리 바꿈. 끝나는 시각(ms)을 돌려줌
+function raidPlay(st, n){
+  const cards = [...st.querySelectorAll(".rcard")], f = cards.find(el=>el.style.getPropertyValue("--p").trim()==="0");
+  if(!f) return 0;
+  f.animate([{transform:"scale(1)"},{transform:"scale(.88)"}], {duration:110, easing:"ease-out", fill:"forwards"});
+  setTimeout(()=>{ f.classList.add("clr"); f.animate([{transform:"scale(.88)"},{transform:"scale(1)"}], {duration:180, easing:"cubic-bezier(.3,1.6,.5,1)", fill:"forwards"}); }, 110);
+  if(n < 2) return 320;
+  setTimeout(()=>{
+    f.getAnimations().forEach(a=>a.cancel());
+    const before = new Map(cards.map(el=>[el, el.getBoundingClientRect()]));
+    cards.forEach(el=>{ const p = (+el.style.getPropertyValue("--p") + n - 1) % n;
+      el.style.setProperty("--p", p); el.style.zIndex = n-p; el.classList.toggle("bk", p>0); });
+    cards.forEach(el=>{
+      const a = before.get(el), b = el.getBoundingClientRect(), dx = a.left-b.left, dy = a.top-b.top;
+      if(el===f){
+        // 앞장은 왼쪽 아래로 빠졌다가 맨 뒤로 들어감
+        const w = b.width;
+        el.animate([{transform:`translate(${dx}px,${dy}px)`, zIndex:n+1},
+          {transform:`translate(${dx-w*.32}px,${dy+w*.16}px)`, zIndex:n+1, offset:.45},
+          {transform:`translate(${dx-w*.32}px,${dy+w*.16}px)`, zIndex:0, offset:.5},
+          {transform:"translate(0,0)", zIndex:0}], {duration:480, easing:"ease-in-out"});
+      } else el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}], {duration:480, easing:"cubic-bezier(.4,0,.2,1)"});
+    });
+  }, 520);
+  return 1000;
 }
 function raidsOf(c){
   const p = P(c.id);
@@ -1852,10 +1903,9 @@ function weeklyCard(c){
   const clearedCount = (raidsOn ? raids.filter(r=>r.full).length : 0) + (S.settings.paradise && paraDone ? 1 : 0) + (S.settings.medal && p.medal ? 1 : 0) + (S.settings.sign && signDone ? 1 : 0)
     + (honorOn && honorDone ? 1 : 0) + (glassOn && p.hourglass ? 1 : 0) + (bloodOn && p.blood ? 1 : 0);
 
-  const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}"
+  const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" title="${esc(r.title)}"
       aria-label="${esc(c.name)} ${esc(r.title)} ${r.cleared}/${r.gates.length}관문. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
-      <span class="rn">${esc(r.title)}</span>
-      <span class="pips">${r.gates.map((_,i)=>`<i data-pkey="${c.id}-${esc(r.title)}-${i}" class="${i<r.cleared?"on":""}"></i>`).join("")}</span>
+      ${raidStack(r)}
       <span class="rg num">${r.full ? "완료 · 누르면 되돌림" : `${r.cleared+1}관 +${fmt(r.gates[r.cleared])}`}</span>
     </button>`).join("");
   const extras = [];
@@ -3845,18 +3895,20 @@ document.addEventListener("click", e=>{
     case "show-cleared-daily": if(ui.showClearedDaily.has(id)) ui.showClearedDaily.delete(id); else ui.showClearedDaily.add(id); render(); break;
     case "show-cleared": if(ui.showCleared.has(id)) ui.showCleared.delete(id); else ui.showCleared.add(id); render(); break;
     case "raid": { const p=P(id), t=b.dataset.r, n=(RAIDS[t]||[0]).length, cur=Math.min(p.raids[t]||0,n), next = cur>=n ? 0 : cur+1;
-      // 마지막 관문을 깨서 레이드가 숨겨질 때: 보라색 칸이 다 채워진 뒤 사라짐
-      if(next===n && !ui.showCleared.has(id) && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      // 관문을 깰 때: 카드가 눌렸다가 클리어 그림으로 바뀌고 → 잠깐 뒤 뒷장과 자리 바꿈 (raidPlay)
+      // 마지막 관문을 깨서 레이드가 숨겨질 때는 자리를 바꾼 뒤 사라짐
+      const st = b.querySelector(".rstack");
+      if(next>cur && st && !matchMedia("(prefers-reduced-motion: reduce)").matches){
         b.style.pointerEvents="none";
-        const pip = b.querySelectorAll(".pips i")[cur];
-        if(pip){ pip.classList.add("on"); pip.animate([{backgroundSize:"0% 100%, auto"},{backgroundSize:"100% 100%, auto"}],{duration:320,easing:"ease"}); }
-        // 관문 칸이 차는 동안 골드 게이지(캐릭터·원정대)도 같이 오름 → 다 오른 뒤 레이드 버튼이 사라짐
+        const hide = next===n && !ui.showCleared.has(id);
+        // 골드 게이지(캐릭터·원정대)는 누르자마자 오름
         const gain = (RAIDS[t]||[0])[cur] || 0, c = byIdS(id), g = goldOf(c);
         const total = S.roster.reduce((a,x)=>{ const y=goldOf(x); return {earned:a.earned+y.earned, max:a.max+y.max}; }, {earned:0,max:0});
         growGold(`gold-${id}`, g.max ? (g.earned+gain)/g.max : 0, g.max-g.earned-gain);
         growGold("gold-total", total.max ? (total.earned+gain)/total.max : 0, total.earned+gain);
-        setTimeout(()=>{ b.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.92)"}],{duration:200,easing:"ease-in",fill:"forwards"}); }, 330);
-        delayedApply(()=>{ p.raids[t]=next; }, 540);
+        const end = raidPlay(st, n);
+        if(hide) setTimeout(()=>{ b.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.92)"}],{duration:200,easing:"ease-in",fill:"forwards"}); }, end);
+        delayedApply(()=>{ p.raids[t]=next; }, end + (hide ? 220 : 20));
       } else { p.raids[t]=next; commit(); }
       break; }
     case "para": { const p=P(id), v = b.dataset.v!=null ? 0 : Math.max(0,Math.min(PARADISE_MAX,p.paradise+Number(b.dataset.d))); setWeekly(b, id, "para", v); break; }
