@@ -1002,8 +1002,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-engr h3{margin:0;padding:10px 20px;font-size:24px;font-weight:800;border-right:1px solid var(--line);align-self:stretch;display:flex;align-items:center;white-space:nowrap}
 .s2-elist{flex:1;display:flex;justify-content:space-around;gap:6px;padding:10px 12px}
 .s2-elv{width:40px;height:40px;border-radius:50%;border:2.5px solid #F67500;background:transparent;color:var(--fg);font:inherit;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
-.s2-elv:hover{background:var(--surface-done)}
-.s2-elv.zero{border-color:var(--fx-lock);color:var(--muted)}
+.s2-elv:hover{filter:brightness(1.15)}
+/* 각인 레벨이 오를수록 색이 진화 (B안, 2026-12-09): 회색 → 초록 → 하늘 → 보라 → 노랑 → 주황 → 고대색 → Lv.7 무지개빛, 테두리도 점점 두꺼워짐 */
+.s2-elv{--c:#7F7F7F;border-color:var(--c);color:var(--c);border-width:calc(2px + var(--l,0) * .35px);background:radial-gradient(circle,color-mix(in srgb,var(--c) calc(12% + var(--l,0) * 5%),transparent),transparent 72%)}
+.s2-elv.zero{color:var(--muted)}
+.s2-elv[data-lv="1"]{--l:1;--c:#9CF006}.s2-elv[data-lv="2"]{--l:2;--c:#69CAEC}.s2-elv[data-lv="3"]{--l:3;--c:#CF93E2}
+.s2-elv[data-lv="4"]{--l:4;--c:#F6BB00}.s2-elv[data-lv="5"]{--l:5;--c:#F67500}.s2-elv[data-lv="6"]{--l:6;--c:#C2A866}
+.s2-elv[data-lv="7"]{--l:7;--c:#F67500;color:#FFE08A;border-color:transparent;background:radial-gradient(circle,rgba(246,117,0,.45),rgba(20,24,34,.9) 72%) padding-box,linear-gradient(135deg,#FFE08A,#F67500 35%,#E0559B 65%,#7C6CFF) border-box;box-shadow:0 0 0 5px rgba(246,117,0,.18)}
 @media (max-width:480px){.s2-engr h3{font-size:18px;padding:8px 12px}.s2-elv{width:34px;height:34px;font-size:10.5px}}
 /* 접힌 쪽: 내용은 벽에 가려지며 흐려지고, 네모 요약이 나타남 */
 .s2-dock:not(.ac-open) .s2-pane.ac .s2-full,.s2-dock.ac-open .s2-pane.eq .s2-full{opacity:0;transition:opacity .2s .3s}
@@ -2793,7 +2798,7 @@ const S2_ENGR_SLOTS = 5, S2_ENGR_MAX = 7;
 function s2EngrRow(){
   const lv = S2.engr || [];
   return `<section class="s2-engr"><h3>각인</h3><div class="s2-elist">${Array.from({length:S2_ENGR_SLOTS},(_,i)=>{ const v = lv[i]|0;
-    return `<button class="s2-elv ${v?"":"zero"}" data-act="s2-engr" data-i="${i}" aria-label="각인 ${i+1} 레벨 ${v} (누르면 올림)">Lv.${v}</button>`; }).join("")}</div></section>`;
+    return `<button class="s2-elv ${v?"":"zero"}" data-lv="${v}" data-act="s2-engr" data-i="${i}" aria-label="각인 ${i+1} 레벨 ${v} (누르면 올림)">Lv.${v}</button>`; }).join("")}</div></section>`;
 }
 function s2GradePopup(){
   const g = ui.s2Grade; if(!g) return "";
@@ -3717,7 +3722,16 @@ function render(){
     app.querySelectorAll("[data-card]").forEach(el=>{
       const f = first.get(el.dataset.card); if(f==null) return;
       const dy = f - el.getBoundingClientRect().top;
-      if(Math.abs(dy) > 1) el.animate([{transform:`translateY(${dy}px)`},{transform:"none"}], {duration:400, easing:"cubic-bezier(.2,.8,.2,1)"});
+      if(Math.abs(dy) <= 1) return;
+      // 캐릭터 카드는 보통 한두 칸만 움직이지만, 원정대 카드는 목록 맨 위↔맨 아래로 멀리 움직임.
+      // 같은 0.4초면 훨씬 빨라 보이므로, 원정대 카드는 '캐릭터 카드 한 칸 = 0.4초' 빠르기에 맞춰 시간을 늘림 (최대 1.2초)
+      let dur = 400;
+      if(el.dataset.card==="expd" || el.dataset.card==="wexpd"){
+        const ref = el.closest(".panel")?.querySelector(".cards [data-card]:not(.expd)");
+        const step = ref ? ref.offsetHeight + 10 : 200;
+        dur = Math.max(400, Math.min(1200, Math.round(400 * Math.abs(dy) / step)));
+      }
+      el.animate([{transform:`translateY(${dy}px)`},{transform:"none"}], {duration:dur, easing:"cubic-bezier(.2,.8,.2,1)"});
     });
   }
 }
