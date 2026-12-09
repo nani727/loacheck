@@ -1001,14 +1001,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-engr{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);min-width:0}
 .s2-engr h3{margin:0;padding:10px 20px;font-size:24px;font-weight:800;border-right:1px solid var(--line);align-self:stretch;display:flex;align-items:center;white-space:nowrap}
 .s2-elist{flex:1;display:flex;justify-content:space-around;gap:6px;padding:10px 12px}
-.s2-elv{width:40px;height:40px;border-radius:50%;border:2.5px solid #F67500;background:transparent;color:var(--fg);font:inherit;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.s2-elv{width:42px;height:42px;border-radius:50%;border:2.5px solid #F67500;background:transparent;color:var(--fg);font:inherit;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
 .s2-elv:hover{filter:brightness(1.15)}
 /* 각인 레벨이 오를수록 색이 진화 (B안, 2026-12-09): 회색 → 초록 → 하늘 → 보라 → 노랑 → 주황 → 고대색 → Lv.7 무지개빛, 테두리도 점점 두꺼워짐 */
-.s2-elv{--c:#7F7F7F;border-color:var(--c);color:var(--c);border-width:calc(2px + var(--l,0) * .35px);background:radial-gradient(circle,color-mix(in srgb,var(--c) calc(12% + var(--l,0) * 5%),transparent),transparent 72%)}
-.s2-elv.zero{color:var(--muted)}
+/* 글자가 뿌옇지 않게 (2026-12-09): 원 안을 진한 남색으로 채우고, 글자는 흰색에 레벨 색을 살짝 섞어 크고 굵게 + 어두운 그림자 */
+.s2-elv{--c:#7F7F7F;border-color:var(--c);color:color-mix(in srgb,var(--c) 30%,#fff);font-size:13px;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 1px rgba(0,0,0,.9);border-width:calc(2px + var(--l,0) * .35px);background:radial-gradient(circle,color-mix(in srgb,var(--c) calc(14% + var(--l,0) * 4%),#121826) 0%,#121826 75%)}
+.s2-elv.zero{color:#C9CDD4}
 .s2-elv[data-lv="1"]{--l:1;--c:#9CF006}.s2-elv[data-lv="2"]{--l:2;--c:#69CAEC}.s2-elv[data-lv="3"]{--l:3;--c:#CF93E2}
 .s2-elv[data-lv="4"]{--l:4;--c:#F6BB00}.s2-elv[data-lv="5"]{--l:5;--c:#F67500}.s2-elv[data-lv="6"]{--l:6;--c:#C2A866}
-.s2-elv[data-lv="7"]{--l:7;--c:#F67500;color:#FFE08A;border-color:transparent;background:radial-gradient(circle,rgba(246,117,0,.45),rgba(20,24,34,.9) 72%) padding-box,linear-gradient(135deg,#FFE08A,#F67500 35%,#E0559B 65%,#7C6CFF) border-box;box-shadow:0 0 0 5px rgba(246,117,0,.18)}
+.s2-elv[data-lv="7"]{--l:7;--c:#F67500;color:#FFF1C9;border-color:transparent;background:radial-gradient(circle,#5a2a10,#121826 75%) padding-box,linear-gradient(135deg,#FFE08A,#F67500 35%,#E0559B 65%,#7C6CFF) border-box;box-shadow:0 0 0 5px rgba(246,117,0,.18)}
 @media (max-width:480px){.s2-engr h3{font-size:18px;padding:8px 12px}.s2-elv{width:34px;height:34px;font-size:10.5px}}
 /* 접힌 쪽: 내용은 벽에 가려지며 흐려지고, 네모 요약이 나타남 */
 .s2-dock:not(.ac-open) .s2-pane.ac .s2-full,.s2-dock.ac-open .s2-pane.eq .s2-full{opacity:0;transition:opacity .2s .3s}
