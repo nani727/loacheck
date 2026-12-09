@@ -1641,6 +1641,8 @@ function dailyPanel(){
   const order = settle(dOrd, [...S.roster].sort(dailyCmp).map(c=>c.id), ui.edit || ui.dhEdit);
   const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
   const cards = order.map(id=>byId[id]).filter(Boolean).map(dailyCard).join("");
+  // 원정대 일일 숙제를 다 끝내면 카드를 캐릭터 카드들 맨 아래로 내림
+  const exp = expCard(), expDone = exp.includes('class="card expd done"');
 
   return `<section class="panel panel-daily">
     <div class="panel-head"><div class="ph-l"><h2>일일 숙제</h2><button class="gear-btn ${ui.dhEdit?"on":""}" data-act="dh-edit" aria-pressed="${!!ui.dhEdit}" aria-label="캐릭터별 일일 숙제 숨기기 설정" title="캐릭터별 일일 숙제 숨기기">${ICON.gear}</button></div><span class="num">${dayLabel(today)}</span></div>
@@ -1653,8 +1655,8 @@ function dailyPanel(){
         <span class="eta">${eta}</span></div>
       <div class="bar"><i data-bkey="life" style="width:${life.cur/MAX_LIFE*100}%"></i></div>
     </div>
-    ${expCard()}
-    <div class="cards">${cards || emptyRoster()}</div>
+    ${expDone ? "" : exp}
+    <div class="cards">${cards || emptyRoster()}${expDone ? exp : ""}</div>
   </section>`;
 }
 
@@ -1784,13 +1786,15 @@ function weeklyPanel(){
   const total = S.roster.reduce((a,c)=>{ const g=goldOf(c); return {earned:a.earned+g.earned, max:a.max+g.max}; }, {earned:0,max:0});
   const cards = order.map(id=>byId[id]).filter(Boolean).map(weeklyCard).join("");
   const start = weekStart(loaDay());
+  // 원정대 주간 숙제를 다 끝내면 카드를 캐릭터 카드들 맨 아래로 내림
+  const wexp = expWeeklyCard(), wexpDone = wexp.includes('class="card expd done"');
   return `<section class="panel panel-weekly">
     <div class="panel-head"><h2>주간 숙제</h2><span class="num">${dayLabel(start).replace(/ \(.\)/,"")} 수요일부터</span></div>
     ${cookieStrip()}
-    ${expWeeklyCard()}
+    ${wexpDone ? "" : wexp}
     ${S.settings.raids!==false ? `<div class="total"><div class="total-top"><span>원정대 획득 골드</span><span class="num">${fmt(total.max)} G 중</span></div>
       <div class="goldrow"><div class="bar"><i data-bkey="gold-total" style="width:${total.max?total.earned/total.max*100:0}%;--c:var(--gold)"></i></div><span class="g num" data-nkey="gold-total" data-n="${total.earned}">${fmt(total.earned)} G</span></div></div>` : ""}
-    <div class="cards">${cards || emptyRoster()}</div>
+    <div class="cards">${cards || emptyRoster()}${wexpDone ? wexp : ""}</div>
   </section>`;
 }
 
