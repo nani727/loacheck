@@ -317,7 +317,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .note{color:var(--muted);font-size:13px}
 
 /* ── 주간 ── */
-.raids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* 레이드 칸: 카드 왼쪽 여백(카드 안쪽 16px + 버튼 2px) = 칸 사이(14px + 버튼 2px×2)가 같도록 space-evenly. 깬 레이드가 사라져도 자리(grid-column) 고정 */
+.raids{display:grid;grid-template-columns:repeat(3,minmax(0,154px));justify-content:space-evenly;gap:8px 14px}
 .raid{position:relative;border:0;background:none;border-radius:10px;padding:2px;width:100%;max-width:154px;justify-self:center;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer}
 .raid .rn{font-weight:700;font-size:14px}
 /* 레이드 관문 카드 (2026-12-09): 1관문이 앞장(왼쪽 아래), 다음 관문이 뒷장(오른쪽 위, 어둡게) */
@@ -1901,7 +1902,7 @@ function weeklyCard(c){
   const clearedCount = (raidsOn ? raids.filter(r=>r.full).length : 0) + (S.settings.paradise && paraDone ? 1 : 0) + (S.settings.medal && p.medal ? 1 : 0) + (S.settings.sign && signDone ? 1 : 0)
     + (honorOn && honorDone ? 1 : 0) + (glassOn && p.hourglass ? 1 : 0) + (bloodOn && p.blood ? 1 : 0);
 
-  const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" title="${esc(r.title)}"
+  const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" title="${esc(r.title)}" style="grid-column:${raids.indexOf(r)%3+1}"
       aria-label="${esc(c.name)} ${esc(r.title)} ${r.cleared}/${r.gates.length}관문. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
       ${raidStack(r)}
       <span class="rg num">${r.full ? "완료 · 누르면 되돌림" : `${r.cleared+1}관 +${fmt(r.gates[r.cleared])}`}</span>
