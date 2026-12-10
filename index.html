@@ -318,12 +318,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 /* ── 주간 ── */
 .raids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.raid{position:relative;border:0;background:none;border-radius:10px;padding:2px;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer}
+.raid{position:relative;border:0;background:none;border-radius:10px;padding:2px;width:100%;max-width:154px;justify-self:center;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer}
 .raid .rn{font-weight:700;font-size:14px}
 /* 레이드 관문 카드 (2026-12-09): 1관문이 앞장(왼쪽 아래), 다음 관문이 뒷장(오른쪽 위, 어둡게) */
-.rstack{position:relative;width:100%;aspect-ratio:100/94;max-width:150px;container-type:inline-size}
-/* 뒷장은 오른쪽으로 12%, 위로 6% 비켜 놓음 (2026-12-09 사용자 요청으로 겹침을 늘림) */
-.rcard{position:absolute;width:88cqw;aspect-ratio:1;border-radius:12px;overflow:hidden;left:calc(var(--p) * var(--d) * 1cqw);top:calc((var(--n) - 1 - var(--p)) * var(--d) * .5cqw);
+.rstack{position:relative;width:100%;aspect-ratio:1;container-type:inline-size}
+/* 뒷장은 오른쪽으로 12%, 위로 12% 비켜 놓음 (위·오른쪽으로 보이는 폭이 같게, 2026-12-10) */
+.rcard{position:absolute;width:88cqw;aspect-ratio:1;border-radius:12px;overflow:hidden;left:calc(var(--p) * var(--d) * 1cqw);top:calc((var(--n) - 1 - var(--p)) * var(--d) * 1cqw);
   background:#1E2433;box-shadow:0 2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);transition:filter .45s ease}
 .rcard.bk{filter:brightness(.42) saturate(.8)}
 .rcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -335,7 +335,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pips{display:flex;gap:3px}
 .pips i{flex:1;height:5px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat,var(--gauge-empty);transition:background-size .3s ease}
 .pips i.on{background-size:100% 100%}
-.raid .rg{font-size:12px;color:var(--gold-fg);font-weight:600;width:88%;max-width:132px;text-align:center;word-break:keep-all}   /* 앞장 그림 가운데 아래 */
+.raid .rg{font-size:12px;color:var(--gold-fg);font-weight:600;width:88%;text-align:center;word-break:keep-all}   /* 앞장 그림 가운데 아래 */
 .goldrow{display:flex;align-items:center;gap:12px}
 .cleared-toggle{display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--muted);font-size:12.5px;padding:2px 0 0;margin-bottom:-4px}
 .cleared-toggle svg{width:16px;height:16px;transition:transform .2s}
@@ -346,7 +346,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .sub{border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:2px}
 .total{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 .total .goldrow .bar{height:11px}
-.total-top{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+.total-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--muted);font-size:13px}
+.total-top>span:first-child{color:var(--fg);font-size:14px}   /* '원정대 획득 골드' 글자는 기본 색·기본 크기 */
 
 .cards{display:flex;flex-direction:column;gap:10px}
 .empty{border:1px dashed var(--line-strong);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
