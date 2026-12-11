@@ -1030,6 +1030,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-mgrid i.pol{display:block;width:24px;height:24px;box-sizing:border-box;border:3px solid var(--g);border-radius:6px;box-shadow:none;background:conic-gradient(from -90deg,var(--g) 0 calc(var(--n)*25%),transparent 0)}
 /* 캐릭터 각인 레벨 5개 (장비·장신구 칸 아래) */
 .s2-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.s2-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* 스펙 현황(신) 아크그리드: 질서(붉은 계열)·혼돈(푸른 계열) 연한 게이지 */
+:root{--ark-ord:#C2452F;--ark-ord-a:#F6B3A4;--ark-ord-b:#FAD0C6;--ark-ord-fg:#4A160C;--ark-cha:#2E6FD8;--ark-cha-a:#A9C6FF;--ark-cha-b:#CADCFF;--ark-cha-fg:#0E2552}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ark-ord:#F07F67;--ark-cha:#6FA6FF}}
+:root[data-theme="dark"]{--ark-ord:#F07F67;--ark-cha:#6FA6FF}
+.s2-ark{--sec:var(--sec-grid);gap:12px}
+.s2-ag{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+.s2-ag-col{text-align:center;font-size:15px;font-weight:800;padding-bottom:2px;border-bottom:2px solid currentColor}
+.s2-ag-col.ord{color:var(--ark-ord)}.s2-ag-col.cha{color:var(--ark-cha)}
+.s2-ag-lbl{text-align:center;color:var(--muted);font-weight:800;font-size:16px}
+.s2-ag .gcell.gbar{height:32px}.s2-ag .glbls span{font-size:13px}
+.s2-ag .ord .gfill{background:linear-gradient(90deg,var(--ark-ord-a),var(--ark-ord-b))}
+.s2-ag .cha .gfill{background:linear-gradient(90deg,var(--ark-cha-a),var(--ark-cha-b))}
+.s2-ag .ord .gfill .glbls span{color:var(--ark-ord-fg)}.s2-ag .cha .gfill .glbls span{color:var(--ark-cha-fg)}
+.s2-ag .ord .gfill::after{background:color-mix(in srgb,var(--ark-ord-fg) 45%,transparent)}
+.s2-ag .cha .gfill::after{background:color-mix(in srgb,var(--ark-cha-fg) 45%,transparent)}
+.s2-ag .ord .ghit:hover{background:color-mix(in srgb,var(--ark-ord-a) 22%,transparent)}
+.s2-ag .cha .ghit:hover{background:color-mix(in srgb,var(--ark-cha-a) 22%,transparent)}
+.s2-ark .ark-lv{margin-top:6px}
 .s2-engr{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);min-width:0}
 .s2-engr h3{margin:0;padding:10px 20px;font-size:24px;font-weight:800;border-right:1px solid var(--line);align-self:stretch;display:flex;align-items:center;white-space:nowrap}
 .s2-elist{flex:1;display:flex;justify-content:space-around;gap:6px;padding:10px 12px}
@@ -2535,22 +2554,31 @@ function specListPage(){
 }
 
 const draftVal = (id, v) => ui.drafts[id] != null ? ui.drafts[id] : v;
+// 아크그리드 게이지 한 칸 (스펙 현황(구)·(신) 같이 씀): 게이지 하나(채움 막대) + 위에 6칸 누르는 자리(10·14·17·18·19·20).
+// 17을 누르면 막대가 이전 길이에서 17 끝까지 한 번에 부드럽게 차오름/줄어듦 (render 뒤 data-to로 이어서 움직임). cls = 추가 class (신: ord/cha)
+function arkCell(sp, id, k, cls=""){
+  const n = GRID_VALUES.length, ci = GRID_VALUES.indexOf(sp.grid[k]), ak = id + ":" + k, pi = ui.gridAnim?.[ak];
+  if(pi !== undefined) delete ui.gridAnim[ak];
+  const to = (ci + 1) / n * 100, from = pi !== undefined ? (pi + 1) / n * 100 : to;
+  const dur = Math.round(140 + Math.abs(ci - (pi ?? ci)) * 70);
+  const lbls = `<span class="glbls" aria-hidden="true">${GRID_VALUES.map(v=>`<span>${v}</span>`).join("")}</span>`;
+  return `<div class="gcell gbar ${cls}">${lbls}
+    <span class="gfill" style="width:${from}%;--dur:${dur}ms" ${from!==to?`data-to="${to}"`:""}>${lbls}</span>
+    <span class="ghits">${GRID_VALUES.map(v=>`<button class="ghit" data-act="grid" data-id="${id}" data-k="${k}" data-v="${v}" aria-pressed="${sp.grid[k]===v}" aria-label="${v}${sp.grid[k]===v?" (누르면 해제)":""}"></button>`).join("")}</span></div>`;
+}
+// 아크그리드 레벨 칸 3개 (공격력·보스 피해·추가 피해, 'Lv. 숫자')
+function arkLvRow(sp, id){
+  return `<div class="ark-lv">${ARK_LV.map(([k,name])=>{ const fid = `sp-ark-${id}-${k}`, v = draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k]));
+    return `<label class="ark-item" for="${fid}"><span class="ark-name">${name}</span>
+      <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(v)}" style="width:${arkW(v)}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>`;
+}
 function specDetailPage(embed){
   const c = embed || byIdS(ui.specId);
   if(!c){ ui.page="specs"; return specListPage(); }
   const sp = SPEC(c.id), id = c.id, il = specItemLevel(sp);
   // 아크그리드: 게이지 하나(채움 막대) + 위에 6칸 누르는 자리(10·14·17·18·19·20).
   // 17을 누르면 막대가 이전 길이에서 17 끝까지 한 번에 부드럽게 차오름/줄어듦 (render 뒤 data-to로 이어서 움직임)
-  const cell = k => {
-    const n = GRID_VALUES.length, ci = GRID_VALUES.indexOf(sp.grid[k]), ak = id + ":" + k, pi = ui.gridAnim?.[ak];
-    if(pi !== undefined) delete ui.gridAnim[ak];
-    const to = (ci + 1) / n * 100, from = pi !== undefined ? (pi + 1) / n * 100 : to;
-    const dur = Math.round(140 + Math.abs(ci - (pi ?? ci)) * 70);
-    const lbls = `<span class="glbls" aria-hidden="true">${GRID_VALUES.map(v=>`<span>${v}</span>`).join("")}</span>`;
-    return `<div class="gcell gbar">${lbls}
-      <span class="gfill" style="width:${from}%;--dur:${dur}ms" ${from!==to?`data-to="${to}"`:""}>${lbls}</span>
-      <span class="ghits">${GRID_VALUES.map(v=>`<button class="ghit" data-act="grid" data-id="${id}" data-k="${k}" data-v="${v}" aria-pressed="${sp.grid[k]===v}" aria-label="${v}${sp.grid[k]===v?" (누르면 해제)":""}"></button>`).join("")}</span></div>`;
-  };
+  const cell = k => arkCell(sp, id, k);
   const gridRows = [["oSun","cSun","해"],["oMoon","cMoon","달"],["oStar","cStar","별"]].map(([a,b,l])=>
     `<div class="grid-row">${cell(a)}<div class="grid-lbl">${l}</div>${cell(b)}</div>`).join("");
   // 재련 & 상급 재련: 부위마다 두 줄 (윗줄 재련 단계 + 장인의 기운, 아랫줄 상급재련)
@@ -2591,8 +2619,7 @@ function specDetailPage(embed){
     <section class="sec" style="--sec:var(--sec-grid)">
       <div class="sec-title"><h3>아크그리드</h3></div>
       <div class="grid-wrap"><div class="grid-col">질서</div><div></div><div class="grid-col">혼돈</div>${gridRows}</div>
-      <div class="ark-lv">${ARK_LV.map(([k,name])=>{ const fid = `sp-ark-${id}-${k}`; return `<label class="ark-item" for="${fid}"><span class="ark-name">${name}</span>
-        <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" style="width:${arkW(draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k])))}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>
+      ${arkLvRow(sp, id)}
       <p class="hint">누르면 선택, 선택된 걸 다시 누르면 해제돼요. 아래 레벨은 숫자를 입력하고 2초 뒤 저장돼요.</p>
     </section>
   ${embed ? "" : "</main>"}`;
@@ -2876,6 +2903,18 @@ function s2GradePopup(){
     ${S2_GRADES.map(x=>`<button class="s2-badge big ${x.k===cur?"cur":""}" ${s2Gcls(x.k)} data-act="s2-grade-pick" data-g="${x.k}">${x.name}</button>`).join("")}
   </div></div>`;
 }
+/* 아크그리드 (스펙 현황(구)와 같은 값 specs[id].grid / arkLv 를 같이 씀 → 한쪽에서 바꾸면 다른 쪽도 바뀜).
+   오른쪽 상세 칸 아래 작은 카드: 질서 = 붉은 계열, 혼돈 = 푸른 계열 게이지 (2026-12-11 D안) */
+function s2ArkGrid(c){
+  if(!c) return "";
+  const sp = SPEC(c.id), id = c.id;
+  const rows = [["oSun","cSun","해"],["oMoon","cMoon","달"],["oStar","cStar","별"]].map(([a,b,l])=>
+    `<div class="s2-ag-lbl">${l}</div>${arkCell(sp, id, a, "ord")}${arkCell(sp, id, b, "cha")}`).join("");
+  return `<section class="s2-col s2-info s2-ark"><h3 class="s2-h">아크그리드</h3>
+    <div class="s2-ag"><div></div><div class="s2-ag-col ord">질서</div><div class="s2-ag-col cha">혼돈</div>${rows}</div>
+    ${arkLvRow(sp, id)}
+  </section>`;
+}
 function spec2Page(){
   // 위: 캐릭터 3열 격자 (스펙 현황(구)와 같은 모양), 아래: 고른 캐릭터의 스펙
   const list = [...S.roster].sort(bySlot);
@@ -2897,7 +2936,7 @@ function spec2Page(){
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황(신) <small>캐릭터마다 따로 저장 (이 기기에만) · 처음엔 모두 같은 예시 값</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
     ${s2ExpBlock()}
     <div class="spec-grid one" role="group" aria-label="캐릭터 고르기">${cards}</div>
-    <div class="s2-cols"><div class="s2-left">${s2Dock()}${s2EngrRow()}</div>${s2Panel()}</div>
+    <div class="s2-cols"><div class="s2-left">${s2Dock()}${s2EngrRow()}</div><div class="s2-right">${s2Panel()}${s2ArkGrid(sel)}</div></div>
   </main>`;
 }
 // 광휘의 보석 아이콘: 게임 공식 이미지 서버의 그림을 레벨에 맞춰 바로 씀 (1레벨 = use_13_46 … 10레벨 = use_13_55,
