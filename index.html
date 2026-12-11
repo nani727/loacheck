@@ -453,6 +453,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .spec-grid .spec-card .nums{justify-content:space-between;text-align:left;gap:8px}
 .spec-grid .spec-card .nums b{font-size:14px}
 .spec-card.on{border:1.5px solid var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+/* 스펙 현황(구)·(신) 캐릭터 고르기도 숙제 바로가기와 같은 강조 (2026-12-11): 밝은 테두리 + 은은한 빛, 나머지는 반쯤 흐리게 */
+.spec-grid .spec-card{transition:border-color .15s,background .15s,opacity .15s,box-shadow .15s}
+.spec-grid .spec-card.on{border-color:var(--accent-fg);box-shadow:0 0 0 1px var(--accent-fg),0 0 16px color-mix(in srgb,var(--accent-fg) 45%,transparent)}
+.spec-grid:has(.spec-card.on) .spec-card:not(.on){opacity:.5}
+.spec-grid:has(.spec-card.on) .spec-card:not(.on):is(:hover,:focus-visible){opacity:.85}
 .spec-body{display:flex;flex-direction:column;gap:inherit;margin-top:6px}
 .spec-sel-head h3{margin:0;font-size:17px}
 .spec-sel-head small{color:var(--muted);font-size:13px;font-weight:400;margin-left:4px}
@@ -2762,21 +2767,21 @@ function s2Norm(d){
 // (예전 한 벌짜리 저장값이 있으면 그걸 예시로 씀). S2 = 지금 고른 캐릭터의 스펙
 const S2_KEY = "loacheck-spec2";
 let S2ALL = {}, S2TPL = null, s2Cur = null;
-// 원정대 스펙 (캐릭터 공통): 각인 22칸 {name, v} + 보석 11칸 레벨 (각인은 22가지 — 2026-12-05 사용자 확인)
-const S2_ENGR_N = 22, S2_GEM_N = 11;
-// 각인 22가지 (2026-12-06 게임 화면 확인)
-const S2_ENGR_NAMES = ["안정된 상태","바리케이드","원한","아드레날린","달인의 저력","부러진 뼈","에테르 포식자","마나 효율 증가","저주받은 인형","추진력",
-  "속전속결","약자 무시","기습의 대가","돌격대장","결투의 대가","시선 집중","슈퍼 차지","예리한 둔기","각성","질량 증가","타격의 대가","정밀 단도"];
-/* 각인 아이콘: 공식 CDN 아이콘 이름 (Lost Ark Codex 각인 목록에서 확인, 2026-12-07) */
-const ENGR_ICON = {"각성":"buff_113","결투의 대가":"ability_224","기습의 대가":"buff_148","달인의 저력":"buff_147","돌격대장":"buff_210","마나 효율 증가":"buff_166","바리케이드":"buff_170","부러진 뼈":"buff_94","속전속결":"ability_236","슈퍼 차지":"achieve_06_14","시선 집중":"ability_234","아드레날린":"ability_235","안정된 상태":"buff_105","약자 무시":"achieve_04_30","에테르 포식자":"buff_74","예리한 둔기":"achieve_03_40","원한":"buff_71","저주받은 인형":"buff_237","정밀 단도":"ability_239","질량 증가":"ability_231","추진력":"ability_232","타격의 대가":"ability_233"};
+// 원정대 스펙 (캐릭터 공통): 각인 43칸 {name, v} + 보석 11칸 레벨 (각인은 43가지 — 2026-12-11 게임 화면 스크린샷으로 확인, 예전엔 22가지)
+const S2_ENGR_N = 43, S2_GEM_N = 11;
+// 각인 43가지, 가나다순 (2026-12-11 게임 각인 목록 화면 확인)
+const S2_ENGR_NAMES = ["각성","강령술","강화 방패","결투의 대가","구슬동자","굳은 의지","급소 타격","기습의 대가","긴급구조","달인의 저력","돌격대장","마나 효율 증가","마나의 흐름","바리케이드","번개의 분노","부러진 뼈","분쇄의 주먹","불굴","선수필승","속전속결",
+  "슈퍼 차지","승부사","시선 집중","실드관통","아드레날린","안정된 상태","약자 무시","에테르 포식자","여신의 가호","예리한 둔기","원한","위기 모면","저주받은 인형","전문의","정기 흡수","정밀 단도","중갑 착용","질량 증가","최대 마나 증가","추진력","타격의 대가","탈출의 명수","폭발물 전문가"];
+/* 각인 아이콘: 공식 CDN 아이콘 이름 (22가지는 Lost Ark Codex 각인 목록에서 확인 2026-12-07, 나머지 21가지는 2026-12-11 게임 화면 아이콘과 공식 서버 그림을 맞춰 봐서 확인) */
+const ENGR_ICON = {"각성":"buff_113","강령술":"buff_385","강화 방패":"buff_239","결투의 대가":"ability_224","구슬동자":"buff_18","굳은 의지":"buff_44","급소 타격":"buff_368","기습의 대가":"buff_148","긴급구조":"ability_238","달인의 저력":"buff_147","돌격대장":"buff_210","마나 효율 증가":"buff_166","마나의 흐름":"buff_63","바리케이드":"buff_170","번개의 분노":"buff_191","부러진 뼈":"buff_94","분쇄의 주먹":"buff_83","불굴":"buff_66","선수필승":"achieve_08_62","속전속결":"ability_236","슈퍼 차지":"achieve_06_14","승부사":"buff_136","시선 집중":"ability_234","실드관통":"buff_89","아드레날린":"ability_235","안정된 상태":"buff_105","약자 무시":"achieve_04_30","에테르 포식자":"buff_74","여신의 가호":"buff_229","예리한 둔기":"achieve_03_40","원한":"buff_71","위기 모면":"buff_162","저주받은 인형":"buff_237","전문의":"ability_237","정기 흡수":"buff_65","정밀 단도":"ability_239","중갑 착용":"buff_46","질량 증가":"ability_231","최대 마나 증가":"buff_122","추진력":"ability_232","타격의 대가":"ability_233","탈출의 명수":"buff_10","폭발물 전문가":"buff_121"};
 const engrPic = name => { const n = ENGR_ICON[String(name||"").trim()]; if(!n) return `<span class="s2x-eic none"></span>`;
   return `<img class="s2x-eic" src="https://cdn-lostark.game.onstove.com/efui_iconatlas/${n.split("_")[0]}/${n}.png" alt="" loading="lazy" onerror="this.classList.add('none');this.removeAttribute('src')">`; };
 const s2ExpNorm = x => {
-  // 이름 있는 각인을 앞으로 모은 뒤 22칸으로 (예전 28칸 저장값에서 이름 없는 칸이 잘려 나감)
+  // 이름 있는 각인을 앞으로 모은 뒤 43칸으로 (예전 28칸 저장값에서 이름 없는 칸이 잘려 나감)
   const src = (Array.isArray(x?.engr) ? x.engr : []).map(e=>({name: typeof e?.name==="string" ? e.name.slice(0,20) : "", v: fin(e?.v) ? e.v : null}));
   const list = [...src.filter(e=>e.name.trim()), ...src.filter(e=>!e.name.trim())].slice(0, S2_ENGR_N);
   while(list.length < S2_ENGR_N) list.push({name:"", v:null});
-  // 게임의 각인 22가지 이름을 빈 칸에 채움 (이미 있는 이름은 건너뜀, 값은 비워 둠)
+  // 게임의 각인 43가지 이름을 빈 칸에 채움 (예전 22칸 저장값이면 새 21가지가 뒤에 붙음) (이미 있는 이름은 건너뜀, 값은 비워 둠)
   const have = new Set(list.map(e=>e.name.trim()).filter(Boolean));
   for(const n of S2_ENGR_NAMES){ if(have.has(n)) continue; const e = list.find(x=>!x.name.trim()); if(!e) break; e.name = n; have.add(n); }
   return { engr: list,
@@ -2957,15 +2962,16 @@ function s2ExpBlock(){
   // 각인: 이름 가나다순 (빈 칸은 뒤로). 정렬은 다시 그릴 때만 — 입력 중엔 자리 안 바뀜
   const order = E.engr.map((e,i)=>({e,i})).sort((a,b)=>{ const x=a.e.name.trim(), y=b.e.name.trim(); if(!x!==!y) return x ? -1 : 1; return x.localeCompare(y,"ko") || a.i-b.i; });
   const engr = order.map(({e,i})=>`<div class="s2x-eng">${engrPic(e.name)}
-      <input class="s2x-en" id="s2x-en-${i}" data-spec="s2" data-f="xen" data-i="${i}" value="${esc(draftVal(`s2x-en-${i}`, e.name))}" placeholder="각인 이름" maxlength="20" aria-label="각인 ${i+1} 이름">
+      <input class="s2x-en" id="s2x-en-${i}" data-spec="s2" data-f="xen" data-i="${i}" value="${esc(draftVal(`s2x-en-${i}`, e.name))}" list="s2x-engr-names" placeholder="각인 이름" maxlength="20" aria-label="각인 ${i+1} 이름">
       <input class="s2x-ev" id="s2x-ev-${i}" data-spec="s2" data-f="xev" data-i="${i}" inputmode="decimal" value="${esc(draftVal(`s2x-ev-${i}`, e.v==null?"":String(e.v)))}" placeholder="-" maxlength="5" aria-label="각인 ${i+1} 값"></div>`).join("");
   const gem = i => `<label class="s2x-gem" for="s2x-g-${i}">${gemPic(E.gems[i])}
       <span>Lv.<input id="s2x-g-${i}" data-spec="s2" data-f="xg" data-i="${i}" inputmode="numeric" maxlength="2" value="${esc(draftVal(`s2x-g-${i}`, E.gems[i]==null?"":String(E.gems[i])))}" placeholder="-" aria-label="보석 ${i+1} 레벨"></span></label>`;
   const gRow = (a, b, mid) => `<div class="s2x-grow ${mid?"mid":""}">${mid ? [a,a+1,a+2].map(gem).join("") : `<span class="s2x-gpair">${gem(a)}${gem(a+1)}</span><span class="s2x-gpair">${gem(b)}${gem(b+1)}</span>`}</div>`;
   return `<section class="s2x open">${head}
     <div class="s2x-body">
-      <h4>각인 <small>22칸 · 이름과 값을 넣으면 이름순으로 정렬돼요</small></h4>
+      <h4>각인 <small>${S2_ENGR_N}가지 · 이름은 목록에서 고르거나 직접 써요, 이름순으로 정렬돼요</small></h4>
       <div class="s2x-engs">${engr}</div>
+      <datalist id="s2x-engr-names">${S2_ENGR_NAMES.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
       <h4>보석 <small>레벨 1~10</small></h4>
       <div class="s2x-gems">${gRow(0,2)}${gRow(4,0,true)}${gRow(7,9)}</div>
     </div></section>`;
