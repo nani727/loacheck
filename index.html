@@ -138,6 +138,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (prefers-color-scheme: dark){:root[data-scene="ginkgo"]:not([data-theme="light"]){--surface:rgba(34,26,14,.70);--surface-done:rgba(26,20,10,.56);--surface-warn:rgba(18,30,48,.70);--line:rgba(255,225,150,.18);--glass-tint:rgba(30,22,10,.72);--glass-rim:rgba(255,230,160,.40)}}
 :root[data-scene="ginkgo"][data-theme="dark"] #bg-par img{filter:brightness(.52)}
 @media (prefers-color-scheme: dark){:root[data-scene="ginkgo"]:not([data-theme="light"]) #bg-par img{filter:brightness(.52)}}
+/* 자개 매화: 검은 옻칠 바탕 + 알록달록한 자개 달 → 옻칠 검정 유리 0.65(달 위에서 글씨가 흔들리지 않게), 다크 모드 그림 밝기 80% · 그림 파일 najeon.webp */
+:root[data-scene="najeon"] #bg-par{background:#141216}
+:root[data-scene="najeon"][data-theme="dark"]{--surface:rgba(18,15,20,.65);--surface-done:rgba(14,12,16,.54);--surface-warn:rgba(14,26,32,.68);--line:rgba(220,215,255,.18);--glass-tint:rgba(14,12,18,.64);--glass-rim:rgba(225,220,255,.40)}
+@media (prefers-color-scheme: dark){:root[data-scene="najeon"]:not([data-theme="light"]){--surface:rgba(18,15,20,.65);--surface-done:rgba(14,12,16,.54);--surface-warn:rgba(14,26,32,.68);--line:rgba(220,215,255,.18);--glass-tint:rgba(14,12,18,.64);--glass-rim:rgba(225,220,255,.40)}}
+:root[data-scene="najeon"][data-theme="dark"] #bg-par img{filter:brightness(.80)}
+@media (prefers-color-scheme: dark){:root[data-scene="najeon"]:not([data-theme="light"]) #bg-par img{filter:brightness(.80)}}
 @media (prefers-color-scheme: dark){:root[data-scene="desert"]:not([data-theme="light"]) #bg-par img{filter:brightness(.85)}}
 :root[data-bg="reef"] :is(.card,.strip,.pick,.fz-panel,.page-head,.panel-head,.hist-week){-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 :root[data-bg="reef"] :is(.panel-head,.page-head){background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
@@ -636,6 +642,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-pal="k3"],[data-pv="k3"]{--p-sub:#CC9A7E;--p-text:#FFE0CC;--p-pin:#FFD8A0;--p-warn:#FF8C6A;--p-accent:#FFAA70;--p-g1:#F28A4A;--p-g2:#E8C04E;--p-g3:#D9606A;--p-g4:#6FB8C8;--p-gold-solid:#A86CE8;--p-gold:linear-gradient(90deg,#8354B5,#CFAEF2 55%,#9761D1);--p-gold-fg:#C298EF;--p-chk:#D9703C;--p-card:rgba(44,24,16,.68);--p-line:rgba(255,180,130,.16);--p-seg:#3A2016}
 :root[data-pal="k4"],[data-pv="k4"]{--p-sub:#9EB88E;--p-text:#E0F2D4;--p-pin:#F2E2A0;--p-warn:#9FD8A0;--p-accent:#B8E08A;--p-g1:#8CC86A;--p-g2:#C9A060;--p-g3:#6FB8A8;--p-g4:#D98A7A;--p-gold-solid:#4F86F0;--p-gold:linear-gradient(90deg,#3E69BB,#9EBCF7 55%,#4779D8);--p-gold-fg:#84AAF4;--p-chk:#6E9A48;--p-card:rgba(30,26,20,.70);--p-line:rgba(200,220,160,.16);--p-seg:#2A2418}
 :root[data-pal="k5"],[data-pv="k5"]{--p-sub:#B0A2CC;--p-text:#EEE2FF;--p-pin:#FFF4D0;--p-warn:#C8B4FF;--p-accent:#E6DCFF;--p-g1:#B49CF0;--p-g2:#F0A8C8;--p-g3:#9CD8E8;--p-g4:#E8D890;--p-gold-solid:#F28C30;--p-gold:linear-gradient(90deg,#BD6D25,#F8C08D 55%,#DA7E2B);--p-gold-fg:#F6AE6E;--p-chk:#8C7CC8;--p-card:rgba(30,26,44,.68);--p-line:rgba(220,210,255,.18);--p-seg:#26223A}
+:root[data-pal="n1"],[data-pv="n1"]{--p-sub:#A8A2C4;--p-text:#E8E4FF;--p-pin:#F6EEC8;--p-warn:#B8A8FF;--p-accent:#9CF0D8;--p-g1:#7FD8C0;--p-g2:#F0A0C8;--p-g3:#9CC0F8;--p-g4:#F6C890;--p-gold-solid:#A86CE8;--p-gold:linear-gradient(90deg,#8354B5,#CFAEF2 55%,#9761D1);--p-gold-fg:#C298EF;--p-chk:#5FB8A8;--p-card:rgba(16,14,20,.62);--p-line:rgba(210,220,255,.16);--p-seg:#1E1C26}
+:root[data-pal="n2"],[data-pv="n2"]{--p-sub:#C89CB0;--p-text:#FFE0EC;--p-pin:#FFE8C8;--p-warn:#8FE0D0;--p-accent:#FFA8C8;--p-g1:#F07AA8;--p-g2:#C8A0F0;--p-g3:#8FD8C8;--p-g4:#F6D080;--p-gold-solid:#4F86F0;--p-gold:linear-gradient(90deg,#3E69BB,#9EBCF7 55%,#4779D8);--p-gold-fg:#84AAF4;--p-chk:#C8507E;--p-card:rgba(26,14,20,.62);--p-line:rgba(255,180,210,.16);--p-seg:#2A1822}
+:root[data-pal="n3"],[data-pv="n3"]{--p-sub:#B8907C;--p-text:#FFD8C4;--p-pin:#F2D8A8;--p-warn:#FF9A7A;--p-accent:#FF8A6A;--p-g1:#E8604E;--p-g2:#E8B860;--p-g3:#8FA8E0;--p-g4:#B890D0;--p-gold-solid:#2FC283;--p-gold:linear-gradient(90deg,#259766,#8DDDBB 55%,#2AAF76);--p-gold-fg:#6DD4A8;--p-chk:#C8483A;--p-card:rgba(24,14,12,.62);--p-line:rgba(255,190,160,.16);--p-seg:#2A1A16}
+:root[data-pal="n4"],[data-pv="n4"]{--p-sub:#88AEB8;--p-text:#D8F4FA;--p-pin:#E8F6D0;--p-warn:#A8C0FF;--p-accent:#7FE0F0;--p-g1:#4FC8D8;--p-g2:#6FA0F0;--p-g3:#9CE0A0;--p-g4:#E8A0C0;--p-gold-solid:#E5486A;--p-gold:linear-gradient(90deg,#B33853,#F19AAD 55%,#CE415F);--p-gold-fg:#ED7F97;--p-chk:#2F98A8;--p-card:rgba(10,20,26,.62);--p-line:rgba(150,220,240,.16);--p-seg:#14242C}
+:root[data-pal="n5"],[data-pv="n5"]{--p-sub:#B8AC78;--p-text:#F6F0B8;--p-pin:#FFF0C8;--p-warn:#F0A890;--p-accent:#F6D890;--p-g1:#E8B860;--p-g2:#E89A80;--p-g3:#A8C8F0;--p-g4:#B8E0A0;--p-gold-solid:#33C4BC;--p-gold:linear-gradient(90deg,#289993,#8FDFDA 55%,#2EB0A9);--p-gold-fg:#70D6D0;--p-chk:#B88A3A;--p-card:rgba(22,18,14,.62);--p-line:rgba(255,225,170,.16);--p-seg:#2A2218}
 :root[data-pal]{--guardian:var(--p-g1);--kurzan:var(--p-g2);--dispatch:var(--p-g3);--honor:var(--p-g4);--gold:var(--p-gold-solid);
   --accent:var(--p-chk);--accent-soft:color-mix(in srgb,var(--p-chk) 20%,transparent);
   --accent-fg:color-mix(in srgb,var(--p-chk) 70%,#0A2228);
@@ -686,6 +697,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-scene="forest"] .pal-pv{background:#5FA868 url(forest.webp) center 70%/cover}
 :root[data-scene="tekapo"] .pal-pv{background:#8C7EB8 url(tekapo.webp) center 55%/cover}
 :root[data-scene="ginkgo"] .pal-pv{background:#C9A22A url(ginkgo.webp) center 60%/cover}
+:root[data-scene="najeon"] .pal-pv{background:#141216 url(najeon.webp) center 40%/cover}
+:root[data-scene="najeon"][data-pal="6"],:root[data-scene="najeon"] [data-pv="6"]{--p-card:rgba(16,14,20,.62);--p-line:rgba(210,220,255,.16);--p-seg:#1E1C26}
 :root[data-scene="ginkgo"][data-pal="6"],:root[data-scene="ginkgo"] [data-pv="6"]{--p-card:rgba(36,28,14,.68);--p-line:rgba(255,220,120,.16);--p-seg:#30260F}
 :root[data-scene="tekapo"][data-pal="6"],:root[data-scene="tekapo"] [data-pv="6"]{--p-card:rgba(34,20,48,.64);--p-line:rgba(230,190,255,.16);--p-seg:#2A1E3C}
 :root[data-scene="forest"][data-pal="6"],:root[data-scene="forest"] [data-pv="6"]{--p-card:rgba(16,34,22,.66);--p-line:rgba(200,240,160,.16);--p-seg:#1E3424}
@@ -3506,8 +3519,8 @@ function settingsSheet(){
       <div class="opt"><div><b>${esc(ui.user?.email||"")}</b><small>${SYNC_TEXT[syncState]}</small></div><button class="tool" data-act="logout">로그아웃</button></div>
     </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">화면 테마 <span style="color:var(--muted);font-weight:400">(이 기기에만 저장)</span></h3><div class="group">
-      <div class="opt pal-opt"><div><b>배경</b><small>산호초 바다 · 사막의 밤 · 크리스마스 · 숲속 시냇물 · 테카포 호수 · 은행나무 길: 그림이 스크롤을 따라 천천히 움직이고, 카드와 메뉴 탭이 유리처럼 비쳐요. 색상표 1~5는 고른 배경에 맞는 색으로 바뀌어요</small></div>
-        <div class="look-btns">${[["plain","기본"],["reef","산호초 바다"],["desert","사막의 밤"],["xmas","크리스마스"],["forest","숲속 시냇물"],["tekapo","테카포 호수"],["ginkgo","은행나무 길"]].map(([v,n])=>`<button class="tool ${LOOK.bg===v?"on":""}" data-act="look-bg" data-v="${v}" aria-pressed="${LOOK.bg===v}">${n}</button>`).join("")}</div></div>
+      <div class="opt pal-opt"><div><b>배경</b><small>산호초 바다 · 사막의 밤 · 크리스마스 · 숲속 시냇물 · 테카포 호수 · 은행나무 길 · 자개 매화: 그림이 스크롤을 따라 천천히 움직이고, 카드와 메뉴 탭이 유리처럼 비쳐요. 색상표 1~5는 고른 배경에 맞는 색으로 바뀌어요</small></div>
+        <div class="look-btns">${[["plain","기본"],["reef","산호초 바다"],["desert","사막의 밤"],["xmas","크리스마스"],["forest","숲속 시냇물"],["tekapo","테카포 호수"],["ginkgo","은행나무 길"],["najeon","자개 매화"]].map(([v,n])=>`<button class="tool ${LOOK.bg===v?"on":""}" data-act="look-bg" data-v="${v}" aria-pressed="${LOOK.bg===v}">${n}</button>`).join("")}</div></div>
       <div class="opt pal-opt"><div><b>색상표</b><small>강조색 · 게이지 · 골드 · 체크박스 색 묶음 (지금: ${palName(LOOK.pal)})</small></div>
         <div class="look-btns">${sceneOf(LOOK.bg).names.map((n,i)=>`<button class="tool ${LOOK.pal===i?"on":""}" data-act="look-pal" data-v="${i}" aria-pressed="${LOOK.pal===i}" title="${n}">${i===0?"기본":i===6?"사용자 지정":i}</button>`).join("")}</div></div>
       ${palPreview(LOOK.pal)}${LOOK.pal===6 ? palCustomPanel() : ""}
@@ -3598,11 +3611,12 @@ const PAL_NAMES_D = ["기본", "은하수 밤", "모닥불", "쌍둥이 달", "�
 const PAL_NAMES_T = ["기본", "루핀 꽃밭", "테카포 호수", "설산", "황금 초원", "노을 능선", "사용자 지정"];   // 테카포 호수 배경일 때 1~5
 const PAL_NAMES_F = ["기본", "햇살 숲길", "시냇물", "이끼와 나무", "블루벨", "새벽 안개", "사용자 지정"];   // 숲속 시냇물 배경일 때 1~5
 const PAL_NAMES_K = ["기본", "노란 터널", "가을 하늘", "늦가을 노을", "나무 기둥", "길 끝의 빛", "사용자 지정"];   // 은행나무 길 배경일 때 1~5
+const PAL_NAMES_N = ["기본", "자개 보름달", "매화", "칠흑 옻칠", "전복 물결", "황동 장식", "사용자 지정"];   // 자개 매화 배경일 때 1~5
 const PAL_NAMES_X = ["기본", "전나무 숲", "오너먼트", "눈 내리는 창", "진저브레드", "촛불과 리본", "사용자 지정"];   // 크리스마스 배경일 때 1~5
 /* 배경 → 색상표 묶음 (이름표, CSS 앞글자). 기본 배경은 산호초 묶음을 씀. 색 값(PAL_SET*)은 아래에서 채움 */
-const BG_LIST = ["plain","reef","desert","xmas","forest","tekapo","ginkgo"];
+const BG_LIST = ["plain","reef","desert","xmas","forest","tekapo","ginkgo","najeon"];
 const SCENE = {plain:{names:PAL_NAMES, key:"", label:"바다"}, reef:{names:PAL_NAMES, key:"", label:"바다"},
-  desert:{names:PAL_NAMES_D, key:"d", label:"사막"}, xmas:{names:PAL_NAMES_X, key:"x", label:"성탄"}, forest:{names:PAL_NAMES_F, key:"f", label:"숲"}, tekapo:{names:PAL_NAMES_T, key:"t", label:"테카포"}, ginkgo:{names:PAL_NAMES_K, key:"k", label:"은행"}};
+  desert:{names:PAL_NAMES_D, key:"d", label:"사막"}, xmas:{names:PAL_NAMES_X, key:"x", label:"성탄"}, forest:{names:PAL_NAMES_F, key:"f", label:"숲"}, tekapo:{names:PAL_NAMES_T, key:"t", label:"테카포"}, ginkgo:{names:PAL_NAMES_K, key:"k", label:"은행"}, najeon:{names:PAL_NAMES_N, key:"n", label:"자개"}};
 const sceneOf = bg => SCENE[bg] || SCENE.plain;
 const isDesert = () => LOOK.bg==="desert";
 const palName = i => sceneOf(LOOK.bg).names[i];
@@ -3652,6 +3666,13 @@ const PAL_SET_K = [null,
   {accent:"#B8E08A",text:"#E0F2D4",sub:"#9EB88E",g1:"#8CC86A",g2:"#C9A060",g3:"#6FB8A8",g4:"#D98A7A",gold:"#4F86F0",chk:"#6E9A48",pin:"#F2E2A0",warn:"#9FD8A0"},
   {accent:"#E6DCFF",text:"#EEE2FF",sub:"#B0A2CC",g1:"#B49CF0",g2:"#F0A8C8",g3:"#9CD8E8",g4:"#E8D890",gold:"#F28C30",chk:"#8C7CC8",pin:"#FFF4D0",warn:"#C8B4FF"}];
 SCENE.ginkgo.set = PAL_SET_K;
+const PAL_SET_N = [null,
+  {accent:"#9CF0D8",text:"#E8E4FF",sub:"#A8A2C4",g1:"#7FD8C0",g2:"#F0A0C8",g3:"#9CC0F8",g4:"#F6C890",gold:"#A86CE8",chk:"#5FB8A8",pin:"#F6EEC8",warn:"#B8A8FF"},
+  {accent:"#FFA8C8",text:"#FFE0EC",sub:"#C89CB0",g1:"#F07AA8",g2:"#C8A0F0",g3:"#8FD8C8",g4:"#F6D080",gold:"#4F86F0",chk:"#C8507E",pin:"#FFE8C8",warn:"#8FE0D0"},
+  {accent:"#FF8A6A",text:"#FFD8C4",sub:"#B8907C",g1:"#E8604E",g2:"#E8B860",g3:"#8FA8E0",g4:"#B890D0",gold:"#2FC283",chk:"#C8483A",pin:"#F2D8A8",warn:"#FF9A7A"},
+  {accent:"#7FE0F0",text:"#D8F4FA",sub:"#88AEB8",g1:"#4FC8D8",g2:"#6FA0F0",g3:"#9CE0A0",g4:"#E8A0C0",gold:"#E5486A",chk:"#2F98A8",pin:"#E8F6D0",warn:"#A8C0FF"},
+  {accent:"#F6D890",text:"#F6F0B8",sub:"#B8AC78",g1:"#E8B860",g2:"#E89A80",g3:"#A8C8F0",g4:"#B8E0A0",gold:"#33C4BC",chk:"#B88A3A",pin:"#FFF0C8",warn:"#F0A890"}];
+SCENE.najeon.set = PAL_SET_N;
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 let LOOK = {bg:"plain", edge:1, pal:0, custom:null, own:"#8FE3D6", palBy:{}, customBy:{}};   // palBy/customBy = 배경별로 기억한 색상표 번호·사용자 지정 색
 try{ Object.assign(LOOK, JSON.parse(localStorage.getItem(LOOK_KEY)||"{}")); }catch(e){}
@@ -3694,7 +3715,7 @@ function applyLook(){
   setVars(root, LOOK.pal===6 ? customVars(LOOK.custom) : null);
   if(LOOK.bg!=="plain"){
     root.dataset.bg = "reef"; root.dataset.edge = String(LOOK.edge);   // "reef" = 유리 효과 켜기 (산호초·사막 공통)
-    if(LOOK.bg==="desert" || LOOK.bg==="xmas" || LOOK.bg==="forest" || LOOK.bg==="tekapo" || LOOK.bg==="ginkgo") root.dataset.scene = LOOK.bg; else delete root.dataset.scene;
+    if(LOOK.bg==="desert" || LOOK.bg==="xmas" || LOOK.bg==="forest" || LOOK.bg==="tekapo" || LOOK.bg==="ginkgo" || LOOK.bg==="najeon") root.dataset.scene = LOOK.bg; else delete root.dataset.scene;
     if(!bgEl){ bgEl = document.createElement("div"); bgEl.id = "bg-par"; bgEl.setAttribute("aria-hidden","true");
       bgEl.innerHTML = `<img src="${LOOK.bg}.webp" alt="" decoding="async">`; document.body.prepend(bgEl);
       bgEl.firstChild.addEventListener("load", moveBg); }
@@ -3730,7 +3751,7 @@ function palCustomPanel(){
     </tbody></table></div>
     <div class="pal-own"><span class="spacer"></span><button class="tool" data-act="pal-reset" style="height:30px">1번(${palName(1)}) 색으로 되돌리기</button></div>`;
 }
-const palSceneLabel = () => ({plain:"기본", reef:"산호초 바다", desert:"사막의 밤", xmas:"크리스마스", forest:"숲속 시냇물", tekapo:"테카포 호수", ginkgo:"은행나무 길"})[LOOK.bg];
+const palSceneLabel = () => ({plain:"기본", reef:"산호초 바다", desert:"사막의 밤", xmas:"크리스마스", forest:"숲속 시냇물", tekapo:"테카포 호수", ginkgo:"은행나무 길", najeon:"자개 매화"})[LOOK.bg];
 function palTableRows(){
   // 기본 색 + 지금 배경의 1~5번만 (다른 배경의 색은 안 나옴)
   const sc = sceneOf(LOOK.bg);
