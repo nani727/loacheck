@@ -224,7 +224,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pick-txt b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick-txt small{font-size:11.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
-.pick[aria-pressed="true"] b{color:var(--accent-fg)}
+/* 고른 바로가기의 캐릭터 이름은 기본 글자색 (2026-12-12, 강조색 → 기본색) */
 /* 고른 캐릭터 강조 (2026-12-11): 밝은 테두리 + 은은한 빛, 나머지 바로가기는 반쯤 흐리게 */
 .pick{transition:border-color .15s,background .15s,transform .1s,opacity .15s,box-shadow .15s}
 .pick[aria-pressed="true"]{border-color:var(--accent-fg);box-shadow:0 0 0 1px var(--accent-fg),0 0 16px color-mix(in srgb,var(--accent-fg) 45%,transparent)}
@@ -1156,6 +1156,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-ref .small{width:4.6ch;font-size:11.5px;text-align:left}
 .s2-det{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 .s2-dh{display:block;width:100%;min-height:36px;border-radius:7px;border:2px solid var(--g-line,#C2A866);background:var(--s2-box);color:var(--g-ink,#DAD2BC);font-weight:700;font-size:15px;text-align:center;padding:6px 10px}
+.s2-dh .s2-plv{font-size:12px;font-weight:600;opacity:.8;margin-left:4px;font-variant-numeric:tabular-nums}
+.spec-card.edit .s2-ilv-auto{display:inline;font-size:14px;font-weight:700;color:var(--fg)}
 .s2-dh.empty{border-color:#2F91C7;color:#9FB7FF;font-weight:600}
 .s2-pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:420px;width:100%;margin:0 auto}
 .s2-pick .s2-badge{grid-column:span 2;max-width:none}
@@ -2737,6 +2739,18 @@ const S2_GRADES = [
   {k:"ancient",  name:"고대", line:"#C2A866", ink:"#DAD2BC"},
 ];
 const S2_GRADE = Object.fromEntries(S2_GRADES.map(g=>[g.k,g]));
+/* 부위 아이템 레벨 = 등급 기본값 + 연마 1회당 5 (2026-12-12, 2부 공지 13608의 '기존 장비 아이템 레벨별 신규 장비 이관 기준' 표에서 뽑음:
+   고급 0연마 1675 … 전설 4연마 1770, 유물 2~4연마 1785~1795, 고대 0·2·3연마 1800·1810·1815.
+   표에 없는 유물 0·1연마(1775·1780), 고대 1·4연마(1805·1820)는 같은 규칙으로 채움).
+   캐릭터 아이템 레벨 = 장비 8 + 장신구 8, 16부위 평균 (소수 둘째 자리까지 버림, 게임 표시 방식) */
+const S2_ILV_BASE = {uncommon:1675, rare:1700, hero:1725, legend:1750, relic:1775, ancient:1800}, S2_ILV_STEP = 5;
+const s2PartIlv = it => (S2_ILV_BASE[it?.grade] ?? 1675) + S2_ILV_STEP * Math.max(0, Math.min(4, (it?.gems|0)));
+function s2Ilv(d){
+  if(!d?.eq || !d?.ac) return null;
+  const all = [...S2_EQ.map(([k])=>d.eq[k]), ...S2_AC.map(([k])=>d.ac[k])];
+  const sum = all.reduce((a,it)=>a + s2PartIlv(it), 0);
+  return Math.floor(sum / all.length * 100 + 1e-6) / 100;
+}
 // 세부효과: fmt = int(정수) / dec(소수 2자리) / pct(소수 2자리 + %)
 const FX_EQ = { brk:{name:"무력화 피해", fmt:"dec", c:"--fx-green"}, ext:{name:"극대화", fmt:"int", c:"--fx-orange"}, stat:{name:"힘 / 민첩 / 지능", fmt:"int", c:"--fx-purple"} };
 const FX_AC = { mana:{name:"최대 마나", fmt:"int", c:"--fx-orange"}, skill:{name:"스킬 위력", fmt:"pct", c:"--fx-green"}, atk:{name:"기본 공격력", fmt:"int", c:"--fx-blue"} };
@@ -2807,7 +2821,7 @@ try{ const raw = JSON.parse(localStorage.getItem(S2_KEY));
 const s2For = id => (S2ALL[id] ||= (S2TPL ? JSON.parse(JSON.stringify(S2TPL)) : s2Default()));
 let S2 = s2Default();
 function s2Use(id){ if(s2Cur===id && S2ALL[id]===S2) return; s2Cur = id; S2 = s2For(id); ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null; }
-const s2Save = () => { if(s2Cur) S2ALL[s2Cur] = S2; try{ localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL, exp:S2EXP})); }catch(e){} };
+const s2Save = () => { S2.ilv = s2Ilv(S2); if(s2Cur) S2ALL[s2Cur] = S2; try{ localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL, exp:S2EXP})); }catch(e){} };
 ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null;
 ui.s2Pick = {side:"eq", k:"weapon"}; ui.s2Side = "eq";
 
@@ -2890,7 +2904,7 @@ function s2Panel(){
   }
   return `<section class="s2-col s2-info">
     <div class="s2-grades" role="group" aria-label="${name} 등급">${S2_GRADES.map(x=>`<button class="s2-badge ${x.k===it.grade?"cur":""}" ${s2Gcls(x.k)} data-act="s2-grade-set" data-g="${x.k}" aria-pressed="${x.k===it.grade}">${x.name}</button>`).join("")}</div>
-    <div class="s2-dh" ${s2Gcls(it.grade)}>${name}</div>
+    <div class="s2-dh" ${s2Gcls(it.grade)}>${name} <small class="s2-plv">Lv.${s2PartIlv(it)}</small></div>
     <div class="s2-groups">${rows}</div>
   </section>`;
 }
@@ -2943,10 +2957,10 @@ function spec2Page(){
     /* 고른 캐릭터 칸은 레벨·전투력을 바로 고치는 입력칸 (아래 중복 줄 대신, 2026-12-07) */
     if(on) return `<div class="spec-card on edit" role="group" aria-label="${esc(c.name)} 레벨·전투력">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums lp"><input class="num" id="s2-ilv" data-spec="s2" data-f="ilv" inputmode="decimal" value="${esc(draftVal("s2-ilv", d.ilv==null?"":f2(d.ilv)))}" placeholder="-" aria-label="아이템 레벨"><i>/</i><input class="num" id="s2-power" data-spec="s2" data-f="power" inputmode="numeric" value="${esc(draftVal("s2-power", d.power==null?"":f2(d.power)))}" placeholder="-" aria-label="전투력"></span></div>`;
+      <span class="nums lp"><b class="num s2-ilv-auto" id="s2-ilv" title="장비 16부위 아이템 레벨 평균 (등급·연마로 자동 계산)">${f2(s2Ilv(d))}</b><i>/</i><input class="num" id="s2-power" data-spec="s2" data-f="power" inputmode="numeric" value="${esc(draftVal("s2-power", d.power==null?"":f2(d.power)))}" placeholder="-" aria-label="전투력"></span></div>`;
     return `<button class="spec-card ${on?"on":""}" data-act="pick-spec2" data-id="${c.id}" aria-pressed="${on}">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums lp" title="아이템 레벨 / 전투력"><b class="num">${d.ilv==null?"-":f2(d.ilv)}</b><i>/</i><b class="num">${d.power==null?"-":f2(d.power)}</b></span></button>`; }).join("");
+      <span class="nums lp" title="아이템 레벨(16부위 평균, 자동) / 전투력"><b class="num">${f2(s2Ilv(d))}</b><i>/</i><b class="num">${d.power==null?"-":f2(d.power)}</b></span></button>`; }).join("");
   const sel = byIdS(ui.spec2Id);
   const col = (side, title) => `<section class="s2-col"><h3 class="s2-h">${title}</h3>
     <div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div>${s2Detail(side)}</section>`;
