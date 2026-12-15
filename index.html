@@ -1094,6 +1094,46 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-elv[data-lv="4"]{--l:4;--c:#F6BB00}.s2-elv[data-lv="5"]{--l:5;--c:#F67500}.s2-elv[data-lv="6"]{--l:6;--c:#C2A866}
 .s2-elv[data-lv="7"]{--l:7;--c:#F67500;color:#FFF1C9;border-color:transparent;background:radial-gradient(circle,#5a2a10,#121826 75%) padding-box,linear-gradient(135deg,#FFE08A,#F67500 35%,#E0559B 65%,#7C6CFF) border-box;box-shadow:0 0 0 5px rgba(246,117,0,.18)}
 @media (max-width:480px){.s2-engr h3{font-size:18px;padding:8px 12px}.s2-elv{width:34px;height:34px;font-size:10.5px}}
+/* 캐릭터 각인 5칸 — A안 (2026-12-15): 유리구슬 원 + 은은한 레벨 후광, 레벨 글자도 같은 색. 유리 반사광은 게임처럼 작고 덜 퍼지게 */
+.s2-engr{flex-direction:column;align-items:stretch}
+.s2-erow{display:flex;align-items:stretch;min-width:0}
+.s2-engr h3{cursor:pointer;user-select:none}
+.s2-engr h3:hover{color:var(--accent-fg)}
+.s2-engr .s2-elist{padding:10px 8px 7px}
+.s2-eslot{--c:#7F7F7F;--l:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;padding:2px}
+.s2-eslot[data-lv="1"]{--l:1;--c:#9CF006}.s2-eslot[data-lv="2"]{--l:2;--c:#69CAEC}.s2-eslot[data-lv="3"]{--l:3;--c:#CF93E2}
+.s2-eslot[data-lv="4"]{--l:4;--c:#F6BB00}.s2-eslot[data-lv="5"]{--l:5;--c:#F67500}.s2-eslot[data-lv="6"]{--l:6;--c:#C2A866}.s2-eslot[data-lv="7"]{--l:7;--c:#F67500}
+.s2-eslot.over{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.s2-eorb{position:relative;width:42px;height:42px;border-radius:50%;padding:0;border:0;background:#0d121c;cursor:pointer;
+  box-shadow:0 0 0 1.5px var(--c),0 0 calc(3px + var(--l)*1.3px) calc(var(--l)*.3px) color-mix(in srgb,var(--c) 70%,transparent)}
+.s2-eorb img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;pointer-events:none}
+/* 유리질감: 가장자리는 어둡게, 위쪽에 작은 반사광 한 점 (덜 퍼지게) */
+.s2-eorb:not(.blank)::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse 22% 13% at 40% 17%,rgba(255,255,255,.98),rgba(255,255,255,.9) 35%,rgba(255,255,255,0) 100%),   /* 반사광: 작지만 거의 흰 점처럼 진하게 (2026-12-15) */
+             
+             radial-gradient(circle at 50% 46%,transparent 58%,rgba(0,0,0,.55) 100%);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.28)}
+.s2-eorb:hover{filter:brightness(1.12)}
+.s2-eorb.blank{background:transparent;border:2px dashed var(--line-strong,rgba(255,255,255,.3));box-shadow:none;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center}
+.s2-elab{font-size:12px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--c);text-shadow:0 1px 2px rgba(0,0,0,.85);line-height:1.1}
+.s2-elab.blank{color:var(--muted);font-weight:600;text-shadow:none}
+.s2-eslot[data-lv="0"] .s2-elab{color:#9AA0AA}
+.s2-eslot[data-lv="7"] .s2-eorb{box-shadow:0 0 0 1.5px #FFE08A,0 0 8px 2px #F67500,0 0 13px 3px rgba(224,85,155,.5)}
+.s2-eslot[data-lv="7"] .s2-elab{color:#FFE7A0;text-shadow:0 0 5px #F67500,0 0 9px rgba(224,85,155,.7),0 1px 2px #000}
+.s2-etab{border-top:1px solid var(--line);padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.s2-etab-h{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+.s2-etab-h span{flex:1;min-width:0}
+.s2-etab-x{border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12px;border-radius:7px;padding:2px 9px;cursor:pointer}
+.s2-etab-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:3px}
+.s2-ecell{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:7px;border:1px solid var(--line);font-size:11.5px;white-space:nowrap;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.s2-ecell:hover{border-color:var(--accent)}
+.s2-ecell .s2x-eic{width:20px;height:20px;border-radius:50%}
+.s2-ecell span{overflow:hidden;text-overflow:ellipsis}
+.s2-ecell.on{border-color:var(--sec-spec);box-shadow:0 0 0 .5px var(--sec-spec),0 0 10px color-mix(in srgb,var(--sec-spec) 45%,transparent);color:var(--fg);font-weight:700}   /* 장착한 각인: 흐리게 대신 강조색 윤곽선 + 빛 번짐 (2026-12-15) */
+.s2-elist.full{animation:s2Shake .3s}
+@keyframes s2Shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (max-width:480px){.s2-eorb{width:34px;height:34px}.s2-elab{font-size:10.5px}}
+
 /* 접힌 쪽: 내용은 벽에 가려지며 흐려지고, 네모 요약이 나타남 */
 .s2-dock:not(.ac-open) .s2-pane.ac .s2-full,.s2-dock.ac-open .s2-pane.eq .s2-full{opacity:0;transition:opacity .2s .3s}
 .s2-dock:not(.ac-open) .s2-pane.ac .s2-mini,.s2-dock.ac-open .s2-pane.eq .s2-mini{opacity:1;pointer-events:auto;transition:opacity .3s .3s,background .15s}
@@ -2736,6 +2776,45 @@ const endHistDrag = ()=>{ if(!histDrag) return; const d = histDrag; histDrag = n
 document.addEventListener("pointerup", endHistDrag);
 document.addEventListener("pointercancel", endHistDrag);
 
+// 캐릭터 각인 장착 (스펙 현황(신), 2026-12-15)
+function s2EngrEquip(name){
+  S2.engrN ||= [null,null,null,null,null];
+  if(S2.engrN.includes(name)) return;
+  const i = S2.engrN.findIndex(x=>!x); if(i<0){ const r = document.querySelector(".s2-engr .s2-elist"); r?.classList.remove("full"); void r?.offsetWidth; r?.classList.add("full"); return; }   // 빈 칸이 없으면 원 줄을 살짝 흔듦
+  S2.engrN[i] = name; s2Save(); render();
+}
+function s2EngrDrop(src, to){
+  S2.engrN ||= [null,null,null,null,null]; const N = S2.engrN;
+  if(src.slot!=null){ if(to==null){ N[src.slot] = null; } else { const a = N[src.slot]; N[src.slot] = N[to]; N[to] = a;
+      if(S2.engr){ const l = S2.engr[src.slot]; S2.engr[src.slot] = S2.engr[to]; S2.engr[to] = l; } } }
+  else if(src.name && to!=null){ const j = N.indexOf(src.name); if(j===to) return;
+    if(j>=0){ N[j] = N[to]; if(S2.engr){ const l = S2.engr[j]; S2.engr[j] = S2.engr[to]; S2.engr[to] = l; } }   // 이미 장착한 각인이면 자리 바꾸기 (레벨도 같이)
+    N[to] = src.name; }
+  else return;
+  s2Save(); render();
+}
+let s2Drag = null;
+document.addEventListener("contextmenu", e=>{ const c = e.target.closest?.(".s2-ecell"); if(!c) return; e.preventDefault(); s2EngrEquip(c.dataset.ename); });
+document.addEventListener("dragstart", e=>{
+  const c = e.target.closest?.(".s2-ecell"), sl = e.target.closest?.(".s2-eslot[draggable]");
+  if(!c && !sl) return;
+  s2Drag = c ? {name:c.dataset.ename} : {slot:Number(sl.dataset.eslot)};
+  try{ e.dataTransfer.setData("text/plain", c ? c.dataset.ename : "slot"); e.dataTransfer.effectAllowed = "move"; }catch(err){}
+});
+document.addEventListener("dragover", e=>{ if(!s2Drag) return; const t = e.target.closest?.(".s2-eslot,.s2-etab"); if(!t) return;
+  e.preventDefault(); document.querySelectorAll(".s2-eslot.over").forEach(x=>x!==t && x.classList.remove("over")); if(t.classList.contains("s2-eslot")) t.classList.add("over"); });
+document.addEventListener("drop", e=>{ if(!s2Drag) return; const sl = e.target.closest?.(".s2-eslot"), tab = e.target.closest?.(".s2-etab");
+  if(!sl && !tab) return; e.preventDefault(); const src = s2Drag; s2Drag = null;
+  if(sl) s2EngrDrop(src, Number(sl.dataset.eslot)); else if(src.slot!=null) s2EngrDrop(src, null); });
+document.addEventListener("dragend", ()=>{ s2Drag = null; document.querySelectorAll(".s2-eslot.over").forEach(x=>x.classList.remove("over")); });
+// 휴대폰: 표의 각인을 길게 누르면 장착 (우클릭 대신)
+let s2Press = null;
+document.addEventListener("pointerdown", e=>{ const c = e.target.closest?.(".s2-ecell"); if(!c || e.pointerType==="mouse") return;
+  s2Press = {x:e.clientX, y:e.clientY, t:setTimeout(()=>{ s2Press = null; s2EngrEquip(c.dataset.ename); }, 500)}; });
+const s2PressEnd = ()=>{ if(s2Press){ clearTimeout(s2Press.t); s2Press = null; } };
+document.addEventListener("pointermove", e=>{ if(s2Press && Math.hypot(e.clientX-s2Press.x, e.clientY-s2Press.y) > 10) s2PressEnd(); });
+document.addEventListener("pointerup", s2PressEnd); document.addEventListener("pointercancel", s2PressEnd);
+
 // 스펙 숫자 입력 적용 (입력을 멈추고 2초 뒤, 또는 Enter)
 const specTimers = {};
 function applySpecInput(el){
@@ -2793,7 +2872,7 @@ function s2Default(){
   const F = (k,v) => ({k,v});
   // 장신구 = 연마(pol, 장비 세부효과를 그대로 빌려 씀) + 마력주입(fx, 3줄)
   const ac = (grade, gems, lv, exp, fx) => ({grade, gems, lv, exp, fx, pol:[F("stat",15800),F("brk",0.37),F("ext",75)].slice(0, Math.max(1, gems))});
-  return { ilv:1734.16, power:2857.31, engr:[1,1,1,1,1],
+  return { ilv:1734.16, power:2857.31, engr:[1,1,1,1,1], engrN:[null,null,null,null,null],
     eq:{ helmet:eq("hero",2,11,9.53,[F("stat",15800),F("brk",0.37)]), shoulder:eq("uncommon",3,12,0,[F("brk",0.37),F("ext",75),F("stat",15800)]),
          chest:eq("legend",3,12,0,[F("ext",75),F("brk",0.37),F("ext",75),F("stat",15800)]), belt:eq("uncommon",2,0,0,[F("stat",15800),F("brk",0.37)]),
          pants:eq("rare",3,12,0,[F("ext",75),F("brk",0.37),F("stat",15800)]), gloves:eq("relic",3,12,0,[F("ext",75),F("stat",15800),F("brk",0.37)]),
@@ -2818,6 +2897,9 @@ function s2Norm(d){
   };
   return { ilv: d.ilv===null ? null : num(d.ilv, b.ilv), power: d.power===null ? null : num(d.power, b.power),
     engr: Array.from({length:5}, (_,i)=>{ const v = Array.isArray(d.engr) ? d.engr[i] : b.engr[i]; return fin(v) ? Math.max(0, Math.min(7, v|0)) : 0; }),
+    // 칸마다 장착한 각인 이름 (2026-12-15 추가, 비어 있으면 null). 같은 각인은 한 칸에만
+    engrN: (()=>{ const seen = new Set(); return Array.from({length:5}, (_,i)=>{ const n = Array.isArray(d.engrN) ? d.engrN[i] : null;
+      if(typeof n!=="string" || !S2_ENGR_NAMES.includes(n) || seen.has(n)) return null; seen.add(n); return n; }); })(),
     eq: Object.fromEntries(S2_EQ.map(([k])=>[k, fixItem(d.eq?.[k], b.eq[k], FX_EQ, S2_EQ_ROWS, true)])),
     ac: Object.fromEntries(S2_AC.map(([k])=>[k, fixItem(d.ac?.[k], b.ac[k], FX_AC, S2_AC_ROWS, false)])) };
 }
@@ -2968,9 +3050,21 @@ function s2Dock(){
 /* 캐릭터별 각인 레벨 5개 (원 하나 = 각인 하나, 누를 때마다 Lv.0→1→…→7→0, 최대 7) — 2026-12-09 */
 const S2_ENGR_SLOTS = 5, S2_ENGR_MAX = 7;
 function s2EngrRow(){
-  const lv = S2.engr || [];
-  return `<section class="s2-engr"><h3>각인</h3><div class="s2-elist">${Array.from({length:S2_ENGR_SLOTS},(_,i)=>{ const v = lv[i]|0;
-    return `<button class="s2-elv ${v?"":"zero"}" data-lv="${v}" data-act="s2-engr" data-i="${i}" aria-label="각인 ${i+1} 레벨 ${v} (누르면 올림)">Lv.${v}</button>`; }).join("")}</div></section>`;
+  // 캐릭터 각인 5칸 (2026-12-15 A안): 유리구슬 원 안에 각인 그림, 아래 레벨 — 원 테두리 후광과 레벨 글자가 레벨 색을 따라감
+  // 빈 원(또는 '각인' 제목)을 누르면 각인 표가 열림: 표에서 우클릭(휴대폰은 길게 누르기) = 빈 칸에 장착,
+  // 표의 각인을 원에 끌어다 놓기 = 그 칸 바꾸기, 원끼리 끌어다 놓기 = 자리 바꾸기, 원을 표로 끌어다 놓기 = 빼기. 장착한 원을 누르면 레벨 +1
+  const lv = S2.engr || [], nm = S2.engrN || [], edit = !!ui.s2EngrEdit;
+  const slots = Array.from({length:S2_ENGR_SLOTS},(_,i)=>{ const v = lv[i]|0, n = nm[i];
+    if(!n) return `<div class="s2-eslot" data-eslot="${i}"><button class="s2-eorb blank" data-act="s2-engr-edit" aria-label="각인 ${i+1} 빈 칸 (누르면 각인 표)">+</button><span class="s2-elab blank">빈 칸</span></div>`;
+    const ic = ENGR_ICON[n];
+    return `<div class="s2-eslot" data-eslot="${i}" data-lv="${v}" draggable="true" title="${esc(n)} Lv.${v} · 누르면 레벨 올림, 끌어서 옮기기">
+      <button class="s2-eorb" data-act="s2-engr" data-i="${i}" aria-label="${esc(n)} 레벨 ${v} (누르면 올림)">${ic ? `<img src="https://cdn-lostark.game.onstove.com/efui_iconatlas/${ic.split("_")[0]}/${ic}.png" alt="" draggable="false">` : ""}</button>
+      <span class="s2-elab">Lv.${v}</span></div>`; }).join("");
+  const used = new Set(nm.filter(Boolean));
+  const table = !edit ? "" : `<div class="s2-etab" data-etab="1">
+    <div class="s2-etab-h"><span>우클릭(폰은 길게 누르기) = 빈 칸에 장착 · 원에 끌어다 놓기 = 바꾸기 · 원을 여기로 끌기 = 빼기</span><button class="s2-etab-x" data-act="s2-engr-edit" aria-label="각인 표 닫기">닫기</button></div>
+    <div class="s2-etab-g">${S2_ENGR_NAMES.map(n=>`<div class="s2-ecell ${used.has(n)?"on":""}" data-ename="${esc(n)}" draggable="true">${engrPic(n)}<span>${esc(n)}</span></div>`).join("")}</div></div>`;
+  return `<section class="s2-engr ${edit?"edit":""}"><div class="s2-erow"><h3 data-act="s2-engr-edit" title="누르면 각인 표 열기/닫기">각인</h3><div class="s2-elist">${slots}</div></div>${table}</section>`;
 }
 function s2GradePopup(){
   const g = ui.s2Grade; if(!g) return "";
@@ -3972,6 +4066,7 @@ document.addEventListener("click", e=>{
     case "s2-grade-pick": { const g = ui.s2Grade; if(g){ S2[g.side][g.k].grade = b.dataset.g; s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
     case "s2-gem": { const it = S2[b.dataset.side][b.dataset.k], i = Number(b.dataset.i); /* 누른 보석까지 파랑. 첫 번째만 파란 상태에서 첫 번째를 다시 누르면 전부 검정 */ it.gems = (i===1 && it.gems===1) ? 0 : i; s2Save(); render(); break; }
+    case "s2-engr-edit": ui.s2EngrEdit = !ui.s2EngrEdit; render(); break;
     case "s2-engr": { const i = Number(b.dataset.i); S2.engr ||= [0,0,0,0,0]; S2.engr[i] = ((S2.engr[i]|0) + 1) % (S2_ENGR_MAX + 1); s2Save(); render(); break; }
     case "s2-sel": ui.s2Sel[b.dataset.side] = b.dataset.k; render(); break;
     case "s2-pick": ui.s2Pick = {side:b.dataset.side, k:b.dataset.k}; render(); break;
