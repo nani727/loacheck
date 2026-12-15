@@ -1911,7 +1911,7 @@ const EXP_WEEKLY = [
   {k:"rapport", name:"호감도 교환", ico:"호감", cls:"rapport"},   // 대륙마다 버튼 하나 (RAPPORT_LANDS)
 ];
 // 호감도 교환 NPC '나다'가 있는 대륙 (인연의 돌 → 호감도 상자, 주간). 대륙을 넣고 빼려면 이 목록만 고치면 됨
-const RAPPORT_LANDS = ["루테란","애니츠","아르데타인","베른","슈샤이어","로헨델","욘","페이튼","파푸니카"];
+const RAPPORT_LANDS = ["루테란","토토이크","애니츠","아르데타인","베른","슈샤이어","로헨델","욘","페이튼","파푸니카","로웬","엘가시아","볼다이크","쿠르잔","림레이크"];
 const rapportDoneList = () => (S.expedition.rapport || []).filter(n=>RAPPORT_LANDS.includes(n));
 const expWDone = k => k==="rapport" ? rapportDoneList().length >= RAPPORT_LANDS.length : !!S.expedition[k];
 // 호감도 교환 줄: 대륙 이름 버튼을 누르면 그 버튼이 사라짐(숨김). '완료한 숙제 보기' 중에는 숨긴 버튼도 흐리게 보이고, 누르면 되살아남
