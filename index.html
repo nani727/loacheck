@@ -250,8 +250,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-pal]{--rec-line:color-mix(in srgb,var(--p-pin,#FFEA8A) 75%,#5A4A10)}
 :root[data-pal][data-theme="dark"]{--rec-line:var(--p-pin,#FFEA8A)}
 @media (prefers-color-scheme: dark){:root[data-pal]:not([data-theme="light"]){--rec-line:var(--p-pin,#FFEA8A)}}
-.card.pinned{border-color:var(--pin-line);box-shadow:0 0 0 .5px var(--pin-line),var(--shadow)}
-.card.pinned.done{box-shadow:0 0 0 .5px var(--pin-line)}
+/* 2026-12-15: 바로가기 버튼처럼 은은한 빛 번짐도 같이 */
+.card.pinned{border-color:var(--pin-line);box-shadow:0 0 0 .5px var(--pin-line),0 0 16px color-mix(in srgb,var(--pin-line) 45%,transparent),var(--shadow)}
+.card.pinned.done{box-shadow:0 0 0 .5px var(--pin-line),0 0 16px color-mix(in srgb,var(--pin-line) 45%,transparent)}
 .chead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
 .cname{font-size:16px;font-weight:700}
 .cmeta{color:var(--muted);font-size:12.5px}
