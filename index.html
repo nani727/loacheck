@@ -2794,7 +2794,11 @@ function s2EngrDrop(src, to){
   s2Save(); render();
 }
 let s2Drag = null;
+// 표의 각인: 좌클릭·우클릭(휴대폰은 톡 누르기) 모두 빈 칸에 장착 (2026-12-15 좌클릭 추가)
 document.addEventListener("contextmenu", e=>{ const c = e.target.closest?.(".s2-ecell"); if(!c) return; e.preventDefault(); s2EngrEquip(c.dataset.ename); });
+document.addEventListener("click", e=>{ const c = e.target.closest?.(".s2-ecell"); if(c){ s2EngrEquip(c.dataset.ename); return; }
+  // 각인 표가 열려 있을 때 각인 상자 바깥을 누르면 닫힘
+  if(ui.s2EngrEdit && !e.target.closest?.(".s2-engr")){ ui.s2EngrEdit = false; render(); } });
 document.addEventListener("dragstart", e=>{
   const c = e.target.closest?.(".s2-ecell"), sl = e.target.closest?.(".s2-eslot[draggable]");
   if(!c && !sl) return;
@@ -2807,13 +2811,6 @@ document.addEventListener("drop", e=>{ if(!s2Drag) return; const sl = e.target.c
   if(!sl && !tab) return; e.preventDefault(); const src = s2Drag; s2Drag = null;
   if(sl) s2EngrDrop(src, Number(sl.dataset.eslot)); else if(src.slot!=null) s2EngrDrop(src, null); });
 document.addEventListener("dragend", ()=>{ s2Drag = null; document.querySelectorAll(".s2-eslot.over").forEach(x=>x.classList.remove("over")); });
-// 휴대폰: 표의 각인을 길게 누르면 장착 (우클릭 대신)
-let s2Press = null;
-document.addEventListener("pointerdown", e=>{ const c = e.target.closest?.(".s2-ecell"); if(!c || e.pointerType==="mouse") return;
-  s2Press = {x:e.clientX, y:e.clientY, t:setTimeout(()=>{ s2Press = null; s2EngrEquip(c.dataset.ename); }, 500)}; });
-const s2PressEnd = ()=>{ if(s2Press){ clearTimeout(s2Press.t); s2Press = null; } };
-document.addEventListener("pointermove", e=>{ if(s2Press && Math.hypot(e.clientX-s2Press.x, e.clientY-s2Press.y) > 10) s2PressEnd(); });
-document.addEventListener("pointerup", s2PressEnd); document.addEventListener("pointercancel", s2PressEnd);
 
 // 스펙 숫자 입력 적용 (입력을 멈추고 2초 뒤, 또는 Enter)
 const specTimers = {};
@@ -3051,7 +3048,7 @@ function s2Dock(){
 const S2_ENGR_SLOTS = 5, S2_ENGR_MAX = 7;
 function s2EngrRow(){
   // 캐릭터 각인 5칸 (2026-12-15 A안): 유리구슬 원 안에 각인 그림, 아래 레벨 — 원 테두리 후광과 레벨 글자가 레벨 색을 따라감
-  // 빈 원(또는 '각인' 제목)을 누르면 각인 표가 열림: 표에서 우클릭(휴대폰은 길게 누르기) = 빈 칸에 장착,
+  // 빈 원(또는 '각인' 제목)을 누르면 각인 표가 열림(상자 바깥을 누르면 닫힘): 표에서 좌클릭·우클릭 = 빈 칸에 장착,
   // 표의 각인을 원에 끌어다 놓기 = 그 칸 바꾸기, 원끼리 끌어다 놓기 = 자리 바꾸기, 원을 표로 끌어다 놓기 = 빼기. 장착한 원을 누르면 레벨 +1
   const lv = S2.engr || [], nm = S2.engrN || [], edit = !!ui.s2EngrEdit;
   const slots = Array.from({length:S2_ENGR_SLOTS},(_,i)=>{ const v = lv[i]|0, n = nm[i];
@@ -3062,7 +3059,7 @@ function s2EngrRow(){
       <span class="s2-elab">Lv.${v}</span></div>`; }).join("");
   const used = new Set(nm.filter(Boolean));
   const table = !edit ? "" : `<div class="s2-etab" data-etab="1">
-    <div class="s2-etab-h"><span>우클릭(폰은 길게 누르기) = 빈 칸에 장착 · 원에 끌어다 놓기 = 바꾸기 · 원을 여기로 끌기 = 빼기</span><button class="s2-etab-x" data-act="s2-engr-edit" aria-label="각인 표 닫기">닫기</button></div>
+    <div class="s2-etab-h"><span>누르면 빈 칸에 장착 · 원에 끌어다 놓기 = 바꾸기 · 원을 여기로 끌기 = 빼기 · 바깥을 누르면 닫힘</span><button class="s2-etab-x" data-act="s2-engr-edit" aria-label="각인 표 닫기">닫기</button></div>
     <div class="s2-etab-g">${S2_ENGR_NAMES.map(n=>`<div class="s2-ecell ${used.has(n)?"on":""}" data-ename="${esc(n)}" draggable="true">${engrPic(n)}<span>${esc(n)}</span></div>`).join("")}</div></div>`;
   return `<section class="s2-engr ${edit?"edit":""}"><div class="s2-erow"><h3 data-act="s2-engr-edit" title="누르면 각인 표 열기/닫기">각인</h3><div class="s2-elist">${slots}</div></div>${table}</section>`;
 }
