@@ -241,10 +241,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .card.done{background:var(--surface-done);box-shadow:none}
 .card.done .cname{color:var(--muted)}
 .card.warn{background:var(--surface-warn);border-color:var(--line-warn)}
-/* 바로가기로 고른 캐릭터의 일일·주간 카드: 밝은 연노랑 윤곽선 */
-:root{--pin-line:#F2D65C}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pin-line:#FFEA8A}}
-:root[data-theme="dark"]{--pin-line:#FFEA8A}
+/* 바로가기로 고른 캐릭터의 일일·주간 카드 윤곽선: 색상표의 '강조색'(--sec-spec)을 따라감 (2026-12-15, 예전 '고른 캐릭터' 색 자리는 없앰) */
+:root{--pin-line:var(--sec-spec)}
+/* 융화재료 계산기의 '추천' 표시는 예전 노란색 그대로 (--rec-line) */
+:root{--rec-line:#F2D65C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rec-line:#FFEA8A}}
+:root[data-theme="dark"]{--rec-line:#FFEA8A}
+:root[data-pal]{--rec-line:color-mix(in srgb,var(--p-pin,#FFEA8A) 75%,#5A4A10)}
+:root[data-pal][data-theme="dark"]{--rec-line:var(--p-pin,#FFEA8A)}
+@media (prefers-color-scheme: dark){:root[data-pal]:not([data-theme="light"]){--rec-line:var(--p-pin,#FFEA8A)}}
 .card.pinned{border-color:var(--pin-line);box-shadow:0 0 0 .5px var(--pin-line),var(--shadow)}
 .card.pinned.done{box-shadow:0 0 0 .5px var(--pin-line)}
 .chead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
@@ -651,9 +656,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   --accent:var(--p-chk);--accent-soft:color-mix(in srgb,var(--p-chk) 20%,transparent);
   --accent-fg:color-mix(in srgb,var(--p-chk) 70%,#0A2228);
   --fg:color-mix(in srgb,var(--p-text) 22%,#161A23);--muted:color-mix(in srgb,var(--p-sub) 30%,#687083);
-  --pin-line:color-mix(in srgb,var(--p-pin) 75%,#5A4A10);--line-warn:color-mix(in srgb,var(--p-warn) 75%,#0A2228);--sec-spec:color-mix(in srgb,var(--p-accent) 50%,#10303A)}
-:root[data-pal][data-theme="dark"]{--fg:var(--p-text);--muted:var(--p-sub);--pin-line:var(--p-pin);--line-warn:var(--p-warn);--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}
-@media (prefers-color-scheme: dark){:root[data-pal]:not([data-theme="light"]){--fg:var(--p-text);--muted:var(--p-sub);--pin-line:var(--p-pin);--line-warn:var(--p-warn);--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}}
+  --line-warn:color-mix(in srgb,var(--p-warn) 75%,#0A2228);--sec-spec:color-mix(in srgb,var(--p-accent) 50%,#10303A)}
+:root[data-pal][data-theme="dark"]{--fg:var(--p-text);--muted:var(--p-sub);--line-warn:var(--p-warn);--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}
+@media (prefers-color-scheme: dark){:root[data-pal]:not([data-theme="light"]){--fg:var(--p-text);--muted:var(--p-sub);--line-warn:var(--p-warn);--accent-fg:var(--p-accent);--sec-spec:var(--p-accent);--gold-fg:var(--p-gold-fg);--gauge-empty:rgba(255,255,255,.10)}}
 :root[data-pal][data-bg="reef"][data-theme="dark"]{--surface:var(--p-card);--surface-done:color-mix(in srgb,var(--p-card) 80%,transparent);--line:var(--p-line);--seg-gap:var(--p-seg)}
 @media (prefers-color-scheme: dark){:root[data-pal][data-bg="reef"]:not([data-theme="light"]){--surface:var(--p-card);--surface-done:color-mix(in srgb,var(--p-card) 80%,transparent);--line:var(--p-line);--seg-gap:var(--p-seg)}}
 :root[data-pal] .pick-spec{background:color-mix(in srgb,var(--sec-spec) 10%,transparent);border-color:color-mix(in srgb,var(--sec-spec) 45%,transparent)}
@@ -715,7 +720,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pal-pv .pv-bar i{display:block;height:100%;border-radius:4px}
 .pal-pv .pv-chk{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--p-chk);color:#fff;font-size:14px;font-weight:700}
 .pal-pv .pv-tag{font-size:11px;font-weight:600;color:var(--p-accent);border:1px solid var(--p-warn);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
-.pal-pv .pv-pin{margin-top:8px;background:var(--p-card);border:1px solid var(--p-pin);box-shadow:0 0 0 .5px var(--p-pin);border-radius:10px;padding:8px 12px;font-size:12px;color:#CFE3E2;display:flex;justify-content:space-between;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pal-pv .pv-pin{margin-top:8px;background:var(--p-card);border:1px solid var(--p-accent);box-shadow:0 0 0 .5px var(--p-accent);border-radius:10px;padding:8px 12px;font-size:12px;color:#CFE3E2;display:flex;justify-content:space-between;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .pal-pv .pv-pin b{color:var(--p-text);font-size:13px}
 .pal-pv .pv-chk.off{background:transparent;border:1.5px solid rgba(255,255,255,.3)}
 .strip .row.dispatch{min-height:34px}
@@ -751,15 +756,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .f2-sub{margin:14px 0 0;font-size:14px}
 .f2-empty{color:var(--muted);font-size:14px;line-height:1.6}
 .f2-res{display:flex;flex-direction:column;gap:14px}
-.f2-verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--pin-line) 20%,transparent);border:1.5px solid var(--pin-line)}
+.f2-verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--rec-line) 20%,transparent);border:1.5px solid var(--rec-line)}
 .f2-verdict>b{font-size:17px}
 .f2-ways{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
 .f2-way{position:relative;border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
 .f2-way h4{margin:0;font-size:13.5px;color:var(--muted)}
 .f2-way b{font-size:22px}
 .f2-way small{color:var(--muted);font-size:12px}
-.f2-way.win{border:2px solid var(--pin-line);box-shadow:0 0 0 3px color-mix(in srgb,var(--pin-line) 22%,transparent)}
-.f2-badge{position:absolute;top:10px;right:12px;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--pin-line);color:#2b2400}
+.f2-way.win{border:2px solid var(--rec-line);box-shadow:0 0 0 3px color-mix(in srgb,var(--rec-line) 22%,transparent)}
+.f2-badge{position:absolute;top:10px;right:12px;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--rec-line);color:#2b2400}
 .f2-vs{align-self:center;color:var(--muted);font-weight:700;font-size:13px}
 .f2-even{font-size:14px}
 .f2-plan h4{margin:0 0 8px;font-size:14px}
@@ -834,8 +839,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .fz-need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
 .fz-need-col{display:flex;flex-direction:column;gap:10px;min-width:0;border:2px solid transparent;border-radius:12px;padding:10px 12px}
 /* 융화재료: 필요 골드가 더 적은(추천) 경로 칸 강조 */
-.fz-need-col.rec{border-color:var(--pin-line);background:color-mix(in srgb,var(--pin-line) 10%,transparent)}
-.fz-rec{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--pin-line);color:#3b3000;font-size:11.5px;font-weight:700;vertical-align:1px}
+.fz-need-col.rec{border-color:var(--rec-line);background:color-mix(in srgb,var(--rec-line) 10%,transparent)}
+.fz-rec{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--rec-line);color:#3b3000;font-size:11.5px;font-weight:700;vertical-align:1px}
 .fz-need-col h4{margin:0;font-size:13.5px}
 .fz-tabs{display:flex;background:var(--surface-done);border:1px solid var(--line);border-radius:999px;padding:3px}
 .fz-tabs button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:700;color:var(--muted);font-size:14px}
@@ -3676,9 +3681,9 @@ const palName = i => sceneOf(LOOK.bg).names[i];
 const pvKey = n => (n>=1 && n<=5) ? sceneOf(LOOK.bg).key + n : String(n);   // CSS data-pal / data-pv 값
 /* 색 자리 (사용자 지정에서 바꿀 수 있는 곳) — CSS의 --p-* 와 같은 값 */
 const PAL_SLOTS = [
-  ["accent","강조색","스펙 현황·전투력·휴게 가득 글씨"], ["text","기본색","제목·캐릭터 이름 등 기본 글씨 (다크 모드)"], ["sub","보조색","레벨·날짜 등 흐린 글씨 (다크 모드)"], ["g1","게이지 1","가디언·낙원"], ["g2","게이지 2","카던·이정표·생활의 기운"],
+  ["accent","강조색","스펙 현황·전투력·휴게 가득 글씨, 고른 캐릭터 윤곽선"], ["text","기본색","제목·캐릭터 이름 등 기본 글씨 (다크 모드)"], ["sub","보조색","레벨·날짜 등 흐린 글씨 (다크 모드)"], ["g1","게이지 1","가디언·낙원"], ["g2","게이지 2","카던·이정표·생활의 기운"],
   ["g3","게이지 3","특수 파견"], ["g4","게이지 4","명예 부여"], ["gold","골드","골드 막대·골드 글씨"],
-  ["chk","체크박스","체크박스·선택 표시"], ["pin","고른 캐릭터","바로가기로 고른 캐릭터 윤곽선"], ["warn","휴게 가득","휴게 가득 윤곽선"]];
+  ["chk","체크박스","체크박스·선택 표시"], ["warn","휴게 가득","휴게 가득 윤곽선"]];
 const PAL_SET = [
   {accent:"#5AD10F",text:"#DCD7D1",sub:"#97A3B6",g1:"#33ABDE",g2:"#1DAB51",g3:"#C52982",g4:"#AF29C5",gold:"#CC7A00",chk:"#5466CC",pin:"#FFEA8A",warn:"#00D9E6"},
   {accent:"#8FE3D6",text:"#D6F5EE",sub:"#7FB8AE",g1:"#5EC8D8",g2:"#86B4E8",g3:"#B49FE0",g4:"#E39AB4",gold:"#A8D23E",chk:"#3E9E9A",pin:"#F2DFA6",warn:"#6FD6C9"},
@@ -3788,7 +3793,7 @@ function palPreview(n){
       <div class="pv-head"><b><span ${slotAttr("text")}>라바샤</span><span class="pv-tag" ${slotAttr("accent")}>휴게 가득</span></b><small><span ${slotAttr("sub")}>소울이터 · 1741.66</span> · <i ${slotAttr("accent")}>전투력 2,924.75</i></small></div><span class="pv-spec" ${slotAttr("accent")}>스펙 현황</span>
       ${row("가디언", 90, "--p-g1", true)}${row("카던", 40, "--p-g2", false)}${row("파견", 66, "--p-g3")}${row("명예", 66, "--p-g4")}${row("골드", 80, "--p-gold")}
     </div>
-    <div class="pv-pin" ${slotAttr("pin")}><span><b ${slotAttr("text")}>베샤멜</b> <span ${slotAttr("sub")} style="color:var(--p-sub)">데모닉 · Lv.1726.67</span></span><span>바로가기로 고른 캐릭터</span></div></div>`;
+    <div class="pv-pin" ${slotAttr("accent")}><span><b ${slotAttr("text")}>베샤멜</b> <span ${slotAttr("sub")} style="color:var(--p-sub)">데모닉 · Lv.1726.67</span></span><span>바로가기로 고른 캐릭터</span></div></div>`;
 }
 /* 사용자 지정: 지금 배경에서 쓸 수 있는 색 표 (기본 + 그 배경의 1~5번). 열 = 색 자리.
    칸을 누르면 그 자리에 바로 적용, 지금 적용된 칸은 흰 윤곽선, 마우스를 올리면 미리보기에 먼저 보여줌 */
