@@ -2779,7 +2779,7 @@ document.addEventListener("pointercancel", endHistDrag);
 // 캐릭터 각인 장착 (스펙 현황(신), 2026-12-15)
 function s2EngrEquip(name){
   S2.engrN ||= [null,null,null,null,null];
-  if(S2.engrN.includes(name)) return;
+  const k = S2.engrN.indexOf(name); if(k>=0){ S2.engrN[k] = null; s2Save(); render(); return; }   // 이미 장착한 각인을 다시 누르면 해제 (2026-12-15)
   const i = S2.engrN.findIndex(x=>!x); if(i<0){ const r = document.querySelector(".s2-engr .s2-elist"); r?.classList.remove("full"); void r?.offsetWidth; r?.classList.add("full"); return; }   // 빈 칸이 없으면 원 줄을 살짝 흔듦
   S2.engrN[i] = name; s2Save(); render();
 }
@@ -3059,7 +3059,7 @@ function s2EngrRow(){
       <span class="s2-elab">Lv.${v}</span></div>`; }).join("");
   const used = new Set(nm.filter(Boolean));
   const table = !edit ? "" : `<div class="s2-etab" data-etab="1">
-    <div class="s2-etab-h"><span>누르면 빈 칸에 장착 · 원에 끌어다 놓기 = 바꾸기 · 원을 여기로 끌기 = 빼기 · 바깥을 누르면 닫힘</span><button class="s2-etab-x" data-act="s2-engr-edit" aria-label="각인 표 닫기">닫기</button></div>
+    <div class="s2-etab-h"><span>누르면 빈 칸에 장착 (다시 누르면 해제) · 원에 끌어다 놓기 = 바꾸기 · 원을 여기로 끌기 = 빼기 · 바깥을 누르면 닫힘</span><button class="s2-etab-x" data-act="s2-engr-edit" aria-label="각인 표 닫기">닫기</button></div>
     <div class="s2-etab-g">${S2_ENGR_NAMES.map(n=>`<div class="s2-ecell ${used.has(n)?"on":""}" data-ename="${esc(n)}" draggable="true">${engrPic(n)}<span>${esc(n)}</span></div>`).join("")}</div></div>`;
   return `<section class="s2-engr ${edit?"edit":""}"><div class="s2-erow"><h3 data-act="s2-engr-edit" title="누르면 각인 표 열기/닫기">각인</h3><div class="s2-elist">${slots}</div></div>${table}</section>`;
 }
