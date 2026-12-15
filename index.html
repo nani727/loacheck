@@ -1129,7 +1129,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2x-engs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .s2x-eng{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:3px 4px 3px 4px;background:var(--bg);min-width:0}
 .s2x-eng input{border:0;background:transparent;color:var(--fg);font:inherit;padding:4px 0;min-width:0}
-.s2x-en{flex:1;font-size:13px}
+.s2x-en{flex:1;font-size:13px;padding:4px 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none} /* 각인 이름은 고정 (2026-12-15 사용자 요청) */
 .s2x-eic{flex:none;width:26px;height:26px;border-radius:6px;object-fit:cover;background:#111;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .s2x-eic.none{background:var(--line);box-shadow:none;opacity:.5}
 .s2x-ev{width:3.2em;text-align:right;font-weight:700;color:var(--accent-fg);font-variant-numeric:tabular-nums}
@@ -3033,16 +3033,15 @@ function s2ExpBlock(){
   // 각인: 이름 가나다순 (빈 칸은 뒤로). 정렬은 다시 그릴 때만 — 입력 중엔 자리 안 바뀜
   const order = E.engr.map((e,i)=>({e,i})).sort((a,b)=>{ const x=a.e.name.trim(), y=b.e.name.trim(); if(!x!==!y) return x ? -1 : 1; return x.localeCompare(y,"ko") || a.i-b.i; });
   const engr = order.map(({e,i})=>`<div class="s2x-eng">${engrPic(e.name)}
-      <input class="s2x-en" id="s2x-en-${i}" data-spec="s2" data-f="xen" data-i="${i}" value="${esc(draftVal(`s2x-en-${i}`, e.name))}" list="s2x-engr-names" placeholder="각인 이름" maxlength="20" aria-label="각인 ${i+1} 이름">
+      <span class="s2x-en" title="${esc(e.name)}">${esc(e.name)||"-"}</span>
       <input class="s2x-ev" id="s2x-ev-${i}" data-spec="s2" data-f="xev" data-i="${i}" inputmode="decimal" value="${esc(draftVal(`s2x-ev-${i}`, e.v==null?"":String(e.v)))}" placeholder="-" maxlength="5" aria-label="각인 ${i+1} 값"></div>`).join("");
   const gem = i => `<label class="s2x-gem" for="s2x-g-${i}">${gemPic(E.gems[i])}
       <span>Lv.<input id="s2x-g-${i}" data-spec="s2" data-f="xg" data-i="${i}" inputmode="numeric" maxlength="2" value="${esc(draftVal(`s2x-g-${i}`, E.gems[i]==null?"":String(E.gems[i])))}" placeholder="-" aria-label="보석 ${i+1} 레벨"></span></label>`;
   const gRow = (a, b, mid) => `<div class="s2x-grow ${mid?"mid":""}">${mid ? [a,a+1,a+2].map(gem).join("") : `<span class="s2x-gpair">${gem(a)}${gem(a+1)}</span><span class="s2x-gpair">${gem(b)}${gem(b+1)}</span>`}</div>`;
   return `<section class="s2x open">${head}
     <div class="s2x-body">
-      <h4>각인 <small>${S2_ENGR_N}가지 · 이름은 목록에서 고르거나 직접 써요, 이름순으로 정렬돼요</small></h4>
+      <h4>각인 <small>${S2_ENGR_N}가지 · 이름은 고정, 값만 넣어요</small></h4>
       <div class="s2x-engs">${engr}</div>
-      <datalist id="s2x-engr-names">${S2_ENGR_NAMES.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
       <h4>보석 <small>레벨 1~10</small></h4>
       <div class="s2x-gems">${gRow(0,2)}${gRow(4,0,true)}${gRow(7,9)}</div>
     </div></section>`;
