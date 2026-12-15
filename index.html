@@ -974,6 +974,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .row.xr.on .ico.glass .in{opacity:.55;filter:grayscale(.4)}
 .ico.glass .in.xr-txt{color:#fff;font-size:11px;font-weight:700}
 .ico.glass .in.xr-txt.estate{background:linear-gradient(160deg,#3E9A5A,#174A2A)}
+.ico.glass .in.xr-txt.rapport{background:linear-gradient(160deg,#E0679A,#6E1F45)}
+.rp-list{display:flex;flex-wrap:wrap;gap:6px}
+.rp-btn{height:28px;padding:0 10px;border-radius:8px;border:1.5px solid #E0679A;background:transparent;color:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:opacity .22s,transform .22s}
+.rp-btn:hover{background:rgba(224,103,154,.15)}
+.rp-btn.on{opacity:.45;border-color:var(--line);text-decoration:line-through}
+.rp-btn.gone{opacity:0;transform:scale(.7)}
+.rp-undo{margin-left:auto;height:24px;min-width:24px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
+.row.xr.rapport{align-items:flex-start}
 .ico.glass .in.xr-txt.serka{background:linear-gradient(160deg,#C9A23A,#5C4410);font-size:9.5px;letter-spacing:-.03em}
 .xr-name.wide{width:auto;flex:1 1 auto;min-width:0;white-space:normal}
 .ico.glass .in.xr-txt.voyage{background:linear-gradient(160deg,#2B9DB0,#0D4250)}
@@ -1244,9 +1252,9 @@ function dayLabel(d){ const x=new Date(d*86400e3); return `${x.getUTCMonth()+1}�
 const INV_DEFAULT = [{id:"r1", name:"지옥 열쇠"}, {id:"r2", name:"큐브 입장권"}];
 function freshState(){
   return { v:1,
-    settings:{guardian:true, kurzan:true, guild:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, serka:true, dispatch:true, island:true, voyage:true, sortOnlyAll:false},
+    settings:{guardian:true, kurzan:true, guild:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, serka:true, rapport:true, dispatch:true, island:true, voyage:true, sortOnlyAll:false},
     roster: DEFAULT_ROSTER.map(c=>({...c})), progress:{},
-    expedition:{chaos:false, field:false, estateBox:false, serka:false, dispatch:0, island:false, voyage:false},
+    expedition:{chaos:false, field:false, estateBox:false, serka:false, rapport:[], dispatch:0, island:false, voyage:false},
     life:{energy:MAX_LIFE, ts:Date.now()},
     cookie:{energy:COOKIE_MAX, ts:Date.now()},
     lastDaily: loaDay(), lastWeekly: loaDay(), updatedAt: Date.now(), apiKey: "",
@@ -1259,7 +1267,7 @@ function normalize(d){
     settings:{...s.settings, ...(d.settings||{})},
     roster: Array.isArray(d.roster) ? d.roster.map(c=>({id:String(c.id), name:String(c.name??""), job:String(c.job??""), level:Number(c.level)||0, chaNum:Number(c.chaNum)||0})) : s.roster,
     progress: (d.progress && typeof d.progress==="object") ? d.progress : {},
-    expedition:{chaos:!!d.expedition?.chaos, field:!!d.expedition?.field, estateBox:!!d.expedition?.estateBox, serka:!!d.expedition?.serka, island:!!d.expedition?.island, voyage:!!d.expedition?.voyage, dispatch:Math.max(0,Math.min(DISPATCH_MAX,Number(d.expedition?.dispatch)||0))},
+    expedition:{chaos:!!d.expedition?.chaos, field:!!d.expedition?.field, estateBox:!!d.expedition?.estateBox, serka:!!d.expedition?.serka, rapport:Array.isArray(d.expedition?.rapport) ? d.expedition.rapport.filter(x=>typeof x==="string") : [], island:!!d.expedition?.island, voyage:!!d.expedition?.voyage, dispatch:Math.max(0,Math.min(DISPATCH_MAX,Number(d.expedition?.dispatch)||0))},
     life:{energy:Number(d.life?.energy ?? MAX_LIFE), ts:Number(d.life?.ts || Date.now())},
     cookie:{energy:Math.max(0, Math.min(COOKIE_MAX, Number(d.cookie?.energy ?? COOKIE_MAX) || 0)), ts:Number(d.cookie?.ts || Date.now())},
     lastDaily: Number.isFinite(d.lastDaily) ? d.lastDaily : loaDay(),
@@ -1329,7 +1337,7 @@ function applyResets(){
   } else if (passed < 0){ S.lastDaily = today; changed = true; }
   if (S.lastWeekly < weekStart(today)){
     for (const c of S.roster){ const p=P(c.id); p.raids={}; p.paradise=PARADISE_MAX; p.medal=false; p.sign=0; p.honor=HONOR_MAX; p.hourglass=false; p.blood=false; }
-    S.expedition.estateBox = false; S.expedition.serka = false;   // 주간 원정대 숙제
+    S.expedition.estateBox = false; S.expedition.serka = false; S.expedition.rapport = [];   // 주간 원정대 숙제
     S.lastWeekly = today; changed = true;
   }
   if (specRollover()) changed = true;
@@ -1900,7 +1908,22 @@ function dailyCard(c){
 const EXP_WEEKLY = [
   {k:"estateBox", name:"영지 활동 지원 상자 구입", ico:"영지", cls:"estate"},
   {k:"serka", name:"세르카 교환", ico:"세르카", cls:"serka"},
+  {k:"rapport", name:"호감도 교환", ico:"호감", cls:"rapport"},   // 대륙마다 버튼 하나 (RAPPORT_LANDS)
 ];
+// 호감도 교환 NPC '나다'가 있는 대륙 (인연의 돌 → 호감도 상자, 주간). 대륙을 넣고 빼려면 이 목록만 고치면 됨
+const RAPPORT_LANDS = ["루테란","애니츠","아르데타인","베른","슈샤이어","로헨델","욘","페이튼","파푸니카"];
+const rapportDoneList = () => (S.expedition.rapport || []).filter(n=>RAPPORT_LANDS.includes(n));
+const expWDone = k => k==="rapport" ? rapportDoneList().length >= RAPPORT_LANDS.length : !!S.expedition[k];
+// 호감도 교환 줄: 대륙 이름 버튼을 누르면 그 버튼이 사라짐(숨김). '완료한 숙제 보기' 중에는 숨긴 버튼도 흐리게 보이고, 누르면 되살아남
+function rapportRow(show){
+  const done = rapportDoneList(), all = done.length >= RAPPORT_LANDS.length;
+  const lands = RAPPORT_LANDS.filter(n=>show || !done.includes(n)).map(n=>{ const on = done.includes(n);
+    return `<button class="rp-btn ${on?"on":""}" data-act="rapport" data-v="${esc(n)}" aria-pressed="${on}" aria-label="${esc(n)} 호감도 교환 ${on?"취소":"완료"}">${esc(n)}</button>`; }).join("");
+  const undo = !show && done.length && !all ? `<button class="rp-undo" data-act="rapport-undo" title="마지막으로 숨긴 대륙 되돌리기" aria-label="마지막으로 숨긴 대륙 되돌리기">↺</button>` : "";
+  return `<div class="row xr rapport ${all?"on":""}"><span class="ico glass"><span class="in xr-txt rapport">호감</span></span>
+    <div class="isl-info"><div class="isl-top"><b>호감도 교환</b><span class="note num">${done.length}/${RAPPORT_LANDS.length}</span>${undo}</div>
+    <div class="rp-list">${lands}</div></div></div>`;
+}
 // 쿠키 공방: 생활의 기운과 같은 모양 (숫자 눌러 고치기 + 저장), 버튼은 '최대', 게이지 색 = 게이지 3
 function cookieStrip(){
   const ck = cookieStatus(), m = ck.mins;
@@ -1936,9 +1959,9 @@ function weeklyPanel(){
    일일 원정대 카드와 같음: 끝낸 줄은 숨기고 '완료한 숙제 N개 보기'로 한꺼번에 펼침 (ui.showWExpDone) */
 function expWeeklyCard(){
   const items = EXP_WEEKLY.filter(x=>S.settings[x.k]!==false); if(!items.length) return "";
-  const doneN = items.filter(x=>S.expedition[x.k]).length, all = doneN===items.length, show = !!ui.showWExpDone;
+  const doneN = items.filter(x=>expWDone(x.k)).length, all = doneN===items.length, show = !!ui.showWExpDone;
   if(!doneN) ui.showWExpDone = false;
-  const rows = items.filter(x=>show || !S.expedition[x.k]).map(x=>{ const on = !!S.expedition[x.k];
+  const rows = items.filter(x=>show || !expWDone(x.k)).map(x=>{ if(x.k==="rapport") return rapportRow(show); const on = !!S.expedition[x.k];
     return `<div class="row xr ${on?"on":""}"><span class="ico glass"><span class="in xr-txt ${x.cls}">${x.ico}</span></span><span class="xr-name wide">${x.name}</span><span class="spacer"></span>${chk(on,"exp",`data-k="${x.k}"`,`${x.name} 완료`)}</div>`; }).join("");
   return `<article class="card expd ${all?"done":""}" data-card="wexpd">
     <div class="chead"><span class="cname">원정대 주간 숙제</span>${all?`<span class="ctag">완료</span>`:""}</div>
@@ -3581,6 +3604,7 @@ function settingsSheet(){
       ${sw("voyage","항해 협동","일일 · 원정대 공통 (오늘 열리는 날만, 로스트아크 API로 불러옴)")}
       ${sw("estateBox","영지 활동 지원 상자 구입","주간 · 원정대 공통")}
       ${sw("serka","세르카 교환","주간 · 원정대 공통, 1번")}
+      ${sw("rapport","호감도 교환","주간 · 원정대 공통, 대륙마다 '나다'에게 1번")}
     </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">알림 (이 브라우저)</h3><div class="group">
       <div class="opt"><div><b>카오스 게이트 · 필드 보스 · 모험 섬 · 항해 협동 알림</b><small>안 한 날, 시작 2분 전에 알려줘요. 이 사이트를 (다른 탭이어도) 열어둬야 해요.</small></div><button class="sw" role="switch" aria-checked="${ui.alarm!==false}" aria-label="카오스 게이트 필드 보스 알림" data-act="alarm-toggle"></button></div>
@@ -4002,6 +4026,17 @@ document.addEventListener("click", e=>{
       if(k==="chaos" || k==="field"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
       if(EXP_WEEKLY.some(x=>x.k===k)){ const row = b.closest(".row"); finishRow(row, !S.expedition[k] && !ui.showWExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
       S.expedition[k]=!S.expedition[k]; commit(); break; }
+    case "rapport": { const n = b.dataset.v, list = rapportDoneList();
+      if(list.includes(n)){ S.expedition.rapport = list.filter(x=>x!==n); commit(); break; }   // 되살리기
+      // 빠르게 여러 개 눌러도 빠지지 않게: 저장할 때의 목록에 더하고, '마지막 버튼'은 화면에 남은 버튼 수로 판단
+      const allNow = list.length + 1 >= RAPPORT_LANDS.length || b.closest(".rp-list")?.querySelectorAll(".rp-btn:not(.gone):not(.on)").length === 1;
+      const apply = ()=>{ const l = rapportDoneList(); if(!l.includes(n)) S.expedition.rapport = [...l, n]; };
+      if(ui.showWExpDone || matchMedia("(prefers-reduced-motion: reduce)").matches){ apply(); commit(); break; }
+      b.classList.add("gone"); b.style.pointerEvents = "none";   // 버튼이 스르륵 사라진 뒤 저장
+      if(allNow) setTimeout(()=>finishRow(b.closest(".row"), true, apply), 220);
+      else delayedApply(apply, 240);
+      break; }
+    case "rapport-undo": { const list = rapportDoneList(); S.expedition.rapport = list.slice(0, -1); commit(); break; }
     case "show-wexp-done": ui.showWExpDone = !ui.showWExpDone; render(); break;
     case "dispatch": setDispatch(b, Math.max(0, Math.min(DISPATCH_MAX, (S.expedition.dispatch || 0) + Number(b.dataset.d)))); break;
     case "toast-close": closeToast(b.dataset.t); break;
