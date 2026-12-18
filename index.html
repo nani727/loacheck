@@ -1238,10 +1238,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pw-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;padding:16px;border:2px dashed var(--line-strong);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:center;color:var(--muted);transition:border-color .15s,background .15s}
 .pw-drop b{color:var(--fg);font-size:15px}
 .pw-drop:hover,.pw-drop:focus-visible,body.pw-over .pw-drop{border-color:var(--accent);background:var(--accent-soft)}
-.pw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.pw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+@media (max-width:600px){.pw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pw-item{position:relative;margin:0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface)}
 .pw-item img{display:block;width:100%;height:auto}
-.pw-del{position:absolute;top:8px;right:8px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
+.pw-del{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
 .pw-del:hover{background:#d33;transform:scale(1.08)}
 .pw-empty{text-align:center;color:var(--muted);padding:24px 0;margin:0}
 </style>
