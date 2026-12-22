@@ -2444,17 +2444,19 @@ function s2Panel(){
   let rows;
   /* 연마·마력주입 글자는 옵션 왼쪽에 세로로 (위→아래) */
   const grp = (t, inner) => `<div class="s2-grp"><span class="s2-vt">${t}</span><div class="s2-rows">${inner}</div></div>`;
-  if(side==="eq") rows = grp("연마", it.fx.map(row("fx", defs)).join("") + locked(it.fx.length));
+  // 연마 옵션은 고대 등급부터 (2026-12-22): 그 아래 등급은 연마 칸을 숨김. 저장된 옵션 값은 지우지 않음 → 고대로 바꾸면 다시 보임
+  const canPol = it.grade==="ancient";
+  if(side==="eq") rows = !canPol ? "" : grp("연마", it.fx.map(row("fx", defs)).join("") + locked(it.fx.length));
   else {
     const pct = Math.max(0, Math.min(1, (it.exp||0)/S2_PHASE_MAX));
-    rows = grp("연마", (it.pol||[]).map(row("pol", FX_EQ)).join("") + locked((it.pol||[]).length))
+    rows = (canPol ? grp("연마", (it.pol||[]).map(row("pol", FX_EQ)).join("") + locked((it.pol||[]).length)) : "")
       + grp("마력주입", it.fx.map(row("fx", defs)).join(""))
       + `<div class="s2-phase"><div class="s2-phase-top"><span>제 ${it.lv ?? 0}위상</span><span class="num">${it.exp||0}/${S2_PHASE_MAX}</span></div><div class="s2-pbar"><i style="width:${pct*100}%"></i></div></div>`;
   }
   return `<section class="s2-col s2-info">
     <div class="s2-grades" role="group" aria-label="${name} 등급">${S2_GRADES.map(x=>`<button class="s2-badge ${x.k===it.grade?"cur":""}" ${s2Gcls(x.k)} data-act="s2-grade-set" data-g="${x.k}" aria-pressed="${x.k===it.grade}">${x.name}</button>`).join("")}</div>
-    <div class="s2-dh" ${s2Gcls(it.grade)}>${name} <small class="s2-plv">Lv.${s2PartIlv(it)}</small></div>
-    <div class="s2-groups">${rows}</div>
+    ${rows ? `<div class="s2-dh" ${s2Gcls(it.grade)}>${name} <small class="s2-plv">Lv.${s2PartIlv(it)}</small></div>
+    <div class="s2-groups">${rows}</div>` : ""}
   </section>`;
 }
 /* 왼쪽 칸: 장비 | 장신구 두 칸 사이 벽이 좌우로 움직임. 접힌 쪽은 등급 색 네모만 (누르면 펼침) */
