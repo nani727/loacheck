@@ -1130,7 +1130,8 @@ function freshState(){
     life:{energy:MAX_LIFE, ts:Date.now()},
     cookie:{energy:COOKIE_MAX, ts:Date.now()},
     lastDaily: loaDay(), lastWeekly: loaDay(), updatedAt: Date.now(), apiKey: "",
-    specs: {}, specHistory: {weekStart: weekStart(loaDay()), base: {}, archive: []},
+    specs: {}, specHistory: {weekStart: weekStart(loaDay()), base: {}, archive: [], s2: null},
+    spec2: null,
     inv: {rows: INV_DEFAULT.map(r=>({...r})), counts: {}} };
 }
 function normalize(d){
@@ -1150,7 +1151,9 @@ function normalize(d){
     specHistory: {
       weekStart: Number.isFinite(d.specHistory?.weekStart) ? d.specHistory.weekStart : weekStart(loaDay()),
       base: (d.specHistory?.base && typeof d.specHistory.base==="object") ? d.specHistory.base : {},
-      archive: Array.isArray(d.specHistory?.archive) ? d.specHistory.archive : [] },
+      archive: Array.isArray(d.specHistory?.archive) ? d.specHistory.archive : [],
+      s2: (d.specHistory?.s2 && typeof d.specHistory.s2==="object") ? d.specHistory.s2 : null },   // 등급·연마·각인·보석의 이번 주 시작값
+    spec2: (d.spec2 && typeof d.spec2==="object") ? d.spec2 : null,   // 등급·연마·세부효과·각인·보석 (웹만) {chars:{id:{eq,ac,engr,engrN}}, exp:{engr,gems}}
     inv: normInv(d.inv) };
 }
 // 큐브&지옥 (화면은 2026-12-22 삭제. 예전 기록이 지워지지 않게 저장값만 그대로 보관): 행 이름은 원정대 공통(rows), 개수는 캐릭터별(counts[캐릭터 id][행 id])
@@ -1222,8 +1225,7 @@ const GRID_VALUES = [10,14,17,18,19,20];
 const PARTS = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["pants","하의"],["gloves","장갑"],["weapon","무기"]];   // 아이템 레벨 계산 6부위
 // 신규 장비 완갑: 재련은 기록(히스토리)에도 남김. 이 6부위 레벨 평균에는 안 넣음
 const PARTS_ALL = [...PARTS, ["armlet","완갑"]];
-const GEAR = {tremor:{name:"운명의 전율", base:1675}, fury:{name:"운명의 업화", base:1590}};
-const ADV_MAX = 4000, REFINE_MAX = 25;
+const REFINE_MAX = 25;
 // 아크그리드 레벨 3가지 (specs[id].arkLv)
 const ARK_LV = [["atk","공격력"],["boss","보스 피해"],["add","추가 피해"]], ARK_LV_MAX = 99;
 const fin = v => typeof v==="number" && Number.isFinite(v);
@@ -1248,24 +1250,12 @@ function normSpec(x){
   return b;
 }
 const SPEC = id => (S.specs[id] = normSpec(S.specs[id]));
-const advStage = v => Math.min(40, Math.floor((v||0)/100));
-// 아이템 레벨 = 6부위 평균 (소수 셋째 자리부터 버림), 부위 = 기본값(전율 1675/업화 1590) + 재련×5 (+ 업화만 상급재련 단계×1). 재련이 하나라도 비면 계산 안 함.
-function specItemLevel(sp){
-  if(PARTS.some(([k])=>sp.refine[k].lv==null)) return null;
-  const gear = sp.gear||"tremor", base = GEAR[gear].base;
-  const avg = PARTS.reduce((a,[k])=>a + base + sp.refine[k].lv*5 + (gear==="fury" ? advStage(sp.adv[k]) : 0), 0) / 6;
-  return Math.floor(avg*100 + 1e-6) / 100;   // 게임처럼 버림 (1734.1666 → 1734.16)
-}
-// 스펙 현황에서 아이템 레벨이 바뀌면 원정대 캐릭터 레벨(바로가기·숙제 카드·레이드 목록)도 같은 값으로
-function specLevelToRoster(id, before){
-  const after = specItemLevel(SPEC(id)), c = S.roster.find(x=>x.id===id);
-  if(c && after!=null && after!==before && c.level!==after) c.level = after;
-}
 const f2 = v => (Math.round(v*100)/100).toFixed(2);
 const pad4 = v => String(v).padStart(4,"0");
 const refText = r => r.lv + (r.exp>0 ? `(${f2(r.exp)})` : "");
 // 주 시작 시점(base) → 지금(cur) 변화 기록. 처음 입력(빈칸→값)은 기록하지 않음.
-function specDiffLines(b, c){
+// mid = 등급·연마·각인·아이템 레벨 줄 (s2DiffLines) — 재련과 전투력 사이에 넣음
+function specDiffLines(b, c, mid=[]){
   const out = [];
   for(const [k,col,row] of GRID) if(b.grid[k]!=null && c.grid[k]!=null && c.grid[k]>b.grid[k]) out.push(`${col}의 ${row} ${b.grid[k]} -> ${c.grid[k]}`);
   for(const [k,name] of ARK_LV) if(b.arkLv[k]!=null && c.arkLv[k]!=null && b.arkLv[k]!==c.arkLv[k]) out.push(`아크그리드 ${name} Lv.${b.arkLv[k]} -> Lv.${c.arkLv[k]}`);
@@ -1274,8 +1264,7 @@ function specDiffLines(b, c){
     if(x.lv!=null && y.lv!=null && (x.lv!==y.lv || f2(x.exp)!==f2(y.exp))) out.push(`${name} 재련 ${refText(x)} -> ${refText(y)}`);
   }
   for(const [k,name] of PARTS_ALL) if(b.adv[k]!=null && c.adv[k]!=null && b.adv[k]!==c.adv[k]) out.push(`${name} 상급재련 ${pad4(b.adv[k])} -> ${pad4(c.adv[k])}`);
-  const li=specItemLevel(b), lc=specItemLevel(c);
-  if(li!=null && lc!=null && f2(li)!==f2(lc)) out.push(`아이템 레벨 ${f2(li)} -> ${f2(lc)}`);
+  out.push(...mid);
   if(b.power!=null && c.power!=null && f2(b.power)!==f2(c.power)) out.push(`전투력 ${f2(b.power)} -> ${f2(c.power)}`);
   if(b.brace!=null && c.brace!=null && b.brace!==c.brace) out.push(`팔찌 점수 ${fmt(b.brace)} -> ${fmt(c.brace)}`);
   return out;
@@ -1300,12 +1289,14 @@ function specRollover(){
   if(h.weekStart >= ws) return false;
   const chars = [];
   for(const c of [...S.roster].sort(bySlot)){
-    const lines = specDiffLines(normSpec(h.base[c.id]), SPEC(c.id));
+    const lines = specDiffLines(normSpec(h.base[c.id]), SPEC(c.id), s2DiffLines(c.id));
     if(lines.length) chars.push({name:c.name, lines});
   }
+  const expLines = s2ExpDiffLines(); if(expLines.length) chars.unshift({name:S2_EXP_NAME, lines:expLines});
   if(chars.length) h.archive.unshift({weekStart:h.weekStart, chars});
   h.archive = h.archive.slice(0, 26);
   h.base = Object.fromEntries(S.roster.map(c=>[c.id, JSON.parse(JSON.stringify(SPEC(c.id)))]));
+  h.s2 = null; s2EnsureBase();   // 등급·연마·각인·보석도 지금 값을 새 주의 시작값으로
   h.weekStart = ws;
   return true;
 }
@@ -1457,11 +1448,12 @@ function onSnap(snap){
   if(definitive) initialSynced = true;
   if(!snap.exists()){ if(first) flush(); else if(definitive) setSync("synced"); return; }   // 처음이면 이 브라우저 기록을 올림
   const data = snap.data(), key = keyOf(data);
-  if(key===lastSavedKey){ if(definitive) setSync("synced"); if(first && s2MovePower()) commit(); return; }
+  if(key===lastSavedKey){ if(definitive) setSync("synced"); if(first && s2Sync(true)) commit(); return; }
   if(!first && (dirty || saving)) return;   // 방금 여기서 바꾼 게 더 최신 → 곧 덮어씀
   S = normalize(data); lastSavedKey=key; dirty=false; clearTimeout(saveTimer);
   dOrd.order=wOrd.order=null; wMemo.key=null;
-  const reset = applyResets(), changed = (first && s2MovePower()) || reset; saveLocal(); render();
+  const moved = s2Sync(first), reset = applyResets(), changed = moved || reset;   // s2Sync가 먼저여야 주가 바뀔 때 최신 값으로 기록됨
+  saveLocal(); render();
   setSync(definitive ? "synced" : "connecting");
   if(changed) commit();
   calLoad(false);
@@ -2087,7 +2079,7 @@ function historyPage(){
     for(const l of lines){ const m = l.match(POWER_RE); if(m){ from=+m[1]; to=+m[2]; } else rest.push(l); }
     return {lines:rest, from, to}; };
   const col = (label, cur, rows) => {
-    const nGrow = rows.filter(r=>r.lines.length || (r.from!=null && r.to!=null && f2(r.from)!==f2(r.to))).length;
+    const nGrow = rows.filter(r=>r.name!==S2_EXP_NAME && (r.lines.length || (r.from!=null && r.to!=null && f2(r.from)!==f2(r.to)))).length;
     const sum = rows.reduce((a,r)=>a + ((r.from!=null && r.to!=null) ? r.to - r.from : 0), 0);
     return `<section class="hist-week ${cur?"cur":""}"><header><h3>${cur?`<span class="hw-now">이번 주</span>`:""}${label}</h3>
       <small>성장 ${nGrow}명${f2(sum)!=="0.00" ? ` · 전투력 <i class="hd ${sum<0?"neg":""}">${sign(sum)}</i>` : ""}</small></header>
@@ -2096,15 +2088,16 @@ function historyPage(){
   // 지난 주들 (archive는 최신이 앞 → 뒤집어서 옛날이 왼쪽). 기록은 이름으로 남아 있어서 이름으로 맞춤
   const past = [...h.archive].reverse().map(w=>{
     const by = Object.fromEntries((w.chars||[]).map(ch=>[ch.name, ch.lines||[]]));
-    const names = [...roster.map(c=>c.name), ...Object.keys(by).filter(n=>!roster.some(c=>c.name===n))];
+    const names = [...(by[S2_EXP_NAME] ? [S2_EXP_NAME] : []), ...roster.map(c=>c.name), ...Object.keys(by).filter(n=>n!==S2_EXP_NAME && !roster.some(c=>c.name===n))];
     return col(weekLabel(w.weekStart), false, names.map(n=>({name:n, ...split(by[n]||[])})));
   });
   // 이번 주: 시작값(base) → 지금
-  const now = col(weekLabel(h.weekStart), true, roster.map(c=>{
-    const b = normSpec(h.base[c.id]), sp = SPEC(c.id), r = split(specDiffLines(b, sp));
+  const expLines = s2ExpDiffLines();   // 원정대 각인·보석은 바뀐 게 있을 때만 맨 위에
+  const now = col(weekLabel(h.weekStart), true, [...(expLines.length ? [{name:S2_EXP_NAME, lines:expLines, from:null, to:null}] : []), ...roster.map(c=>{
+    const b = normSpec(h.base[c.id]), sp = SPEC(c.id), r = split(specDiffLines(b, sp, s2DiffLines(c.id)));
     if(r.to==null && sp.power!=null){ r.to = sp.power; r.from = b.power ?? sp.power; }   // 변화 없어도 지금 전투력은 보여줌
     return {name:c.name, ...r};
-  }));
+  })]);
   return `<main class="page hist">
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙업 히스토리 <small>왼쪽이 옛날, 오른쪽이 이번 주 · 마우스로 끌어서 좌우로 넘겨요</small></h2></div>
     <div class="hist-track" tabindex="0" aria-label="주별 스펙업 기록">${[...past, now].join("")}</div>
@@ -2172,17 +2165,17 @@ function applySpecInput(el){
   if(el.dataset.spec==="s2") return applyS2Input(el);   // 등급·세부효과 등 이 기기 저장값
   const id = el.dataset.id, k = el.dataset.k, kind = el.dataset.spec, raw = el.value.trim();
   delete ui.drafts[el.id]; clearTimeout(specTimers[el.id]);
-  const sp = SPEC(id), il0 = specItemLevel(sp);
+  const sp = SPEC(id);
   if(kind==="lv"){ const n=parseInt(raw,10); sp.refine[k].lv = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.min(REFINE_MAX,n)) : sp.refine[k].lv); }
   else if(kind==="exp"){ const n=parseFloat(raw); sp.refine[k].exp = raw==="" ? 0 : (Number.isFinite(n) ? Math.max(0,Math.min(99.99,Math.round(n*100)/100)) : sp.refine[k].exp); }
   else if(kind==="ark"){ const n=parseInt(raw,10); sp.arkLv[k] = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.min(ARK_LV_MAX,n)) : sp.arkLv[k]); }
   else if(kind==="power"){ const n=parseFloat(raw.replace(/,/g,"")); sp.power = raw==="" ? null : (Number.isFinite(n) ? Math.max(0,Math.round(n*100)/100) : sp.power); }
-  specLevelToRoster(id, il0); syncBase(id); commit();
+  syncBase(id); commit();
 }
 
 
 /* ───────────── 스펙 현황 ───────────── */
-// 저장: 재련·전투력·아크그리드 = 공유 문서 specs[id] (히스토리에 기록됨) / 나머지(등급·연마·세부효과·각인·보석) = 이 브라우저 localStorage "loacheck-spec2"
+// 저장: 재련·전투력·아크그리드 = 공유 문서 specs[id] / 등급·연마·세부효과·각인·보석 = 공유 문서 spec2 (localStorage "loacheck-spec2"는 이 기기 사본). 모두 히스토리에 기록 (세부효과 숫자·위상은 제외)
 const S2_EQ = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["belt","허리띠"],["pants","하의"],["gloves","장갑"],["weapon","무기"],["bracer","완갑"]];
 const S2_AC = [["neck","목걸이"],["ear1","귀걸이"],["ear2","귀걸이"],["ring1","반지"],["ring2","반지"],["brace","팔찌"],["seal","인장"],["relic","성물"]];
 // 장비 칸 → 공유 문서 specs[id].refine 이름 (허리띠는 없음, 완갑 bracer = armlet)
@@ -2280,7 +2273,7 @@ try{ const raw = JSON.parse(localStorage.getItem(S2_KEY));
   if(raw?.exp) S2EXP = s2ExpNorm(raw.exp);
   if(raw && raw.chars && typeof raw.chars==="object") for(const [id,v] of Object.entries(raw.chars)) S2ALL[id] = s2Norm(v);
   else if(raw && typeof raw==="object") S2TPL = s2Norm(raw); }catch(e){}
-// 2026-12-12 재련을 (구)와 맞추면서 허리띠 재련·장인의 기운을 한 번만 0으로 (그 뒤엔 직접 고칠 수 있음)
+// 2026-12-12 재련을 공유 값과 맞추면서 허리띠 재련·장인의 기운을 한 번만 0으로 (그 뒤엔 직접 고칠 수 있음)
 try{ if(!localStorage.getItem("loacheck-s2-belt0")){
   for(const d of [...Object.values(S2ALL), S2TPL].filter(Boolean)) if(d.eq?.belt){ d.eq.belt.lv = 0; d.eq.belt.exp = 0; }
   if(Object.keys(S2ALL).length) localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL, exp:S2EXP}));
@@ -2288,7 +2281,7 @@ try{ if(!localStorage.getItem("loacheck-s2-belt0")){
   localStorage.setItem("loacheck-s2-belt0", "1"); } }catch(e){}
 const s2For = id => (S2ALL[id] ||= (S2TPL ? JSON.parse(JSON.stringify(S2TPL)) : s2Default()));
 let S2 = s2Default();
-function s2Use(id){ if(s2Cur===id && S2ALL[id]===S2) return; s2Cur = id; S2 = s2For(id); ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null; }
+function s2Use(id){ if(s2Cur===id && S2ALL[id]===S2){ s2EnsureBase(); return; } s2Cur = id; S2 = s2For(id); S2.ilv = s2Ilv(S2); s2EnsureBase(); ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null; }
 /* 전투력을 공유 값(specs[id].power) 하나로 합침 (2026-12-22, 이 기기에서 한 번만).
    공유 값이 비어 있을 때만 이 기기에 넣어 둔 전투력을 옮김. 예시 값(여러 캐릭터가 똑같은 값 포함)은 안 옮김. 서버 기록을 받은 뒤에만 부름 */
 function s2MovePower(){
@@ -2301,7 +2294,77 @@ function s2MovePower(){
   try{ localStorage.setItem(KEY, "1"); }catch(e){}
   return moved;
 }
-const s2Save = () => { S2.ilv = s2Ilv(S2); if(s2Cur) S2ALL[s2Cur] = S2; try{ localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL, exp:S2EXP})); }catch(e){} };
+/* ── 공유 저장 + 히스토리 (2026-12-22) ── */
+const S2_EXP_NAME = "원정대 스펙";
+const s2Pack = d => ({eq:d.eq, ac:d.ac, engr:d.engr, engrN:d.engrN});
+const S2_PACK0 = keyOf(s2Pack(s2Default()));
+const s2Touched = d => keyOf(s2Pack(d)) !== S2_PACK0;                        // 예시 값에서 하나라도 바꾼 캐릭터만 공유 저장
+const s2ExpTouched = x => x.gems.some(g=>g!=null) || x.engr.some(e=>e.v!=null);
+const S2_PARTS = [...S2_EQ, ...S2_AC].map(([k,n])=>[k, ({ear1:"귀걸이 1", ear2:"귀걸이 2", ring1:"반지 1", ring2:"반지 2"})[k] || n]);
+const s2Parts = d => Object.fromEntries(S2_PARTS.map(([k])=>{ const it = d.eq[k] || d.ac[k]; return [k, {grade:it.grade, gems:it.gems|0}]; }));
+const S2_PARTS0 = keyOf(s2Parts(s2Default()));
+const s2EngrMap = d => Object.fromEntries((d.engrN||[]).map((n,i)=>[n, (d.engr?.[i])|0]).filter(([n])=>n));
+// 이번 주 시작값. ex = 등급·연마가 아직 예시 값 → 처음 채워 넣는 주라서 등급·연마·레벨은 기록하지 않음
+const s2Snap = d => ({parts:s2Parts(d), engr:s2EngrMap(d), ex:keyOf(s2Parts(d))===S2_PARTS0});
+const s2ExpSnap = () => ({engr:Object.fromEntries(S2EXP.engr.filter(e=>e.name.trim() && e.v!=null).map(e=>[e.name.trim(), e.v])), gems:[...S2EXP.gems]});
+// 시작값이 없는 캐릭터만 지금 값으로 채움 (값을 바꾸기 전에 불러야 함)
+function s2EnsureBase(){
+  const h = (S.specHistory.s2 ||= {chars:{}, exp:null}); h.chars ||= {}; let made = false;
+  for(const c of S.roster) if(!h.chars[c.id]){ h.chars[c.id] = s2Snap(s2For(c.id)); made = true; }
+  if(!h.exp){ h.exp = s2ExpSnap(); made = true; }
+  return made;
+}
+const s2LvOf = parts => Math.floor(S2_PARTS.reduce((a,[k])=>a + s2PartIlv(parts[k]), 0) / S2_PARTS.length * 100 + 1e-6) / 100;
+function s2DiffLines(id){
+  const b = S.specHistory.s2?.chars?.[id], d = S2ALL[id], out = []; if(!b || !d) return out;
+  const p = s2Parts(d), up = !b.ex && b.parts;
+  if(up) for(const [k,name] of S2_PARTS){ const x = b.parts[k], y = p[k]; if(!x) continue;
+    if(x.grade!==y.grade) out.push(`${name} 등급 ${S2_GRADE[x.grade]?.name||"-"} -> ${S2_GRADE[y.grade].name}`);
+    if((x.gems|0)!==y.gems) out.push(`${name} 연마 ${x.gems|0} -> ${y.gems}`); }
+  // 각인: 같은 각인은 레벨 변화, 다른 각인으로 바꾸면 '교체'. 빈 칸에 처음 넣은 것은 기록하지 않음
+  const e0 = b.engr||{}, e1 = s2EngrMap(d), gone = Object.keys(e0).filter(n=>!(n in e1)), add = Object.keys(e1).filter(n=>!(n in e0));
+  for(const n of Object.keys(e1)) if(n in e0 && e0[n]!==e1[n]) out.push(`각인 ${n} Lv.${e0[n]} -> Lv.${e1[n]}`);
+  gone.forEach((n,i)=>{ if(add[i]) out.push(`각인 교체 ${n} Lv.${e0[n]} -> ${add[i]} Lv.${e1[add[i]]}`); });
+  if(up){ const l0 = s2LvOf(b.parts), l1 = s2LvOf(p); if(l0!==l1) out.push(`아이템 레벨 ${f2(l0)} -> ${f2(l1)}`); }
+  return out;
+}
+// 원정대 공통 각인 값·보석 레벨. 빈 칸에 처음 넣은 값은 기록하지 않음
+function s2ExpDiffLines(){
+  const b = S.specHistory.s2?.exp, out = []; if(!b) return out;
+  const c = s2ExpSnap();
+  for(const [n,v] of Object.entries(c.engr)) if(b.engr?.[n]!=null && b.engr[n]!==v) out.push(`각인 ${n} ${b.engr[n]} -> ${v}`);
+  c.gems.forEach((v,i)=>{ const x = b.gems?.[i]; if(x!=null && v!=null && x!==v) out.push(`보석 ${i+1}번 Lv.${x} -> Lv.${v}`); });
+  return out;
+}
+const s2Local = () => { try{ localStorage.setItem(S2_KEY, JSON.stringify({chars:S2ALL, exp:S2EXP})); }catch(e){} };
+function s2Share(){
+  const chars = {...(S.spec2?.chars||{})};
+  for(const c of S.roster) if(S2ALL[c.id] && (chars[c.id] || s2Touched(S2ALL[c.id]))) chars[c.id] = s2Pack(S2ALL[c.id]);
+  S.spec2 = {chars, exp: (S.spec2?.exp || s2ExpTouched(S2EXP)) ? S2EXP : null};
+}
+/* 서버 기록을 받을 때마다: 공유 값을 화면 값으로. first(서버와 처음 연결)면 이 기기에만 있던 값을 공유 값에 보탬.
+   같은 캐릭터가 양쪽에 다 있으면 공유 값이 우선 (이 기기의 예전 값은 "loacheck-spec2-before-share"에 한 번 보관) */
+function s2Sync(first){
+  let changed = first && s2MovePower();
+  if(first) try{ const K = "loacheck-spec2-before-share", raw = localStorage.getItem(S2_KEY); if(raw && !localStorage.getItem(K)) localStorage.setItem(K, raw); }catch(e){}
+  const sh = S.spec2;
+  if(first && (S.roster.some(c=>!sh?.chars?.[c.id] && S2ALL[c.id] && s2Touched(S2ALL[c.id])) || (!sh?.exp && s2ExpTouched(S2EXP)))) changed = true;
+  for(const [id,v] of Object.entries(sh?.chars||{})) S2ALL[id] = s2Norm(v);
+  if(sh?.exp) S2EXP = s2ExpNorm(sh.exp);
+  if(changed) s2Share();
+  if(s2Cur){ S2 = s2For(s2Cur); S2.ilv = s2Ilv(S2); }
+  if(sh || changed) s2Local();
+  if(first && s2EnsureBase()) changed = true;
+  return changed;
+}
+// 저장 (부른 쪽에서 바로 render). 등급·연마가 바뀌어 아이템 레벨이 달라지면 숙제 화면의 캐릭터 레벨도 같은 값으로 (처음 채워 넣는 주는 제외)
+const s2Save = () => {
+  const before = S2.ilv; S2.ilv = s2Ilv(S2);
+  if(s2Cur){ S2ALL[s2Cur] = S2; const c = S.roster.find(x=>x.id===s2Cur), b = S.specHistory.s2?.chars?.[s2Cur];
+    if(c && b && !b.ex && S2.ilv!==before) c.level = S2.ilv; }
+  s2Local(); s2Share();
+  S.updatedAt = Date.now(); saveLocal(); dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500);
+};
 ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null;
 ui.s2Pick = {side:"eq", k:"weapon"}; ui.s2Side = "eq";
 
@@ -2463,7 +2526,7 @@ function spec2Page(){
   const col = (side, title) => `<section class="s2-col"><h3 class="s2-h">${title}</h3>
     <div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div>${s2Detail(side)}</section>`;
   return `<main class="page s2">
-    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황 <small>재련·전투력·아크그리드는 히스토리에 기록 · 나머지는 이 기기에만 저장</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
+    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황 <small>바꾼 스펙은 히스토리에 기록 · 모든 기기에서 같은 값</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
     ${s2ExpBlock()}
     <div class="spec-grid one" role="group" aria-label="캐릭터 고르기">${cards}</div>
     <div class="s2-cols"><div class="s2-left">${s2Dock()}${s2EngrRow()}</div><div class="s2-right">${s2Panel()}${s2ArkGrid(sel)}</div></div>
