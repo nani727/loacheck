@@ -721,6 +721,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-theme="dark"] .f2-temp{color:#F2C230}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .f2-temp{color:#F2C230}}
 @media (max-width:640px){.fz-fields.f2-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.f2-bars{display:flex;flex-direction:column;gap:12px;margin:16px 0 4px}
+.f2-bar{display:grid;grid-template-columns:200px minmax(0,1fr) 92px;align-items:center;gap:12px}
+.f2-bn{display:flex;flex-direction:column;min-width:0}
+.f2-bn b{font-size:14px}
+.f2-bn small{font-size:11.5px;color:var(--muted)}
+.f2-bn small.f2-temp{color:#B07A00;font-weight:600}
+.f2-bt{display:block;height:20px;border-left:1px solid var(--line-strong)}
+.f2-bt i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--guardian)}
+.f2-bt i.temp{background:repeating-linear-gradient(45deg,var(--guardian) 0 4px,color-mix(in srgb,var(--guardian) 45%,transparent) 4px 8px)}
+.f2-bv{text-align:right;font-size:15px;white-space:nowrap}
+.f2-mnote{margin:8px 0 0}
+:root[data-theme="dark"] .f2-bn small.f2-temp{color:#F2C230}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .f2-bn small.f2-temp{color:#F2C230}}
+@media (max-width:640px){.f2-bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.f2-bt{grid-row:2;grid-column:1/-1;height:16px}}
 .f2-sub{margin:14px 0 0;font-size:14px}
 .f2-empty{color:var(--muted);font-size:14px;line-height:1.6}
 .f2-res{display:flex;flex-direction:column;gap:14px}
@@ -1978,11 +1992,24 @@ function f2Input(el){
   else F2[key] = n;
   f2Save(); f2Update();
 }
-function f2Update(){ const r = document.getElementById("f2-result"); if(r) r.innerHTML = f2Result(); }
+function f2Update(){ const r = document.getElementById("f2-result"); if(r) r.innerHTML = f2Result();
+  const b = document.getElementById("f2-bars"); if(b) b.innerHTML = f2Bars(); }
+/* 가격 가로 막대그래프 (2026-12-22): 왼쪽에서 시작, 비쌀수록 오른쪽으로 길어짐. 셋을 같은 단위로 견주려고 모두 1개 가격 (결정은 100개 묶음 가격 ÷ 100) */
+function f2Bars(){
+  const rows = [{n:F2_CRYSTAL, name:F2_CRYSTAL, lot:100}, ...F2_ITEMS.map(x=>({n:x.name, name:x.name, lot:1}))].map((x,i)=>{
+    const p = f2Price(x.n), temp = x.n===F2_CRYSTAL && f2TempCrystal(), man = F2.manual[x.n] > 0;
+    return {...x, i, p, one: p==null ? null : p / x.lot, temp, src: man ? "직접 넣은 값" : temp ? "임시 가격 · 거래소에 아직 없음" : p==null ? "거래소 값 없음" : "거래소" + (fzThin(F2.raw[x.n]) ? " · ⚠ 물량 적을 수 있음" : "")}; });
+  const max = Math.max(...rows.map(x=>x.one||0)) || 1;
+  return rows.map(x=>{ const sub = `${x.lot>1 && x.p!=null ? `${x.lot}개 ${f2Num(x.p)}골드 · ` : ""}${x.src}`;
+    return `<div class="f2-bar" title="${esc(x.name)} 1개 ${f2Num(x.one,2)}골드 (${esc(sub)})">
+      <span class="f2-bn"><b>${x.name}</b><small class="${x.temp?"f2-temp":""}">${sub}</small></span>
+      <span class="f2-bt"><i class="${x.temp?"temp":""}" data-bkey="f2-${x.i}" style="width:${x.one==null ? 0 : Math.max(0.5, x.one/max*100)}%"></i></span>
+      <b class="f2-bv num">${x.one==null ? "-" : f2Num(x.one,2)+" G"}</b></div>`; }).join("");
+}
 function f2Result(){
   const it = F2_ITEMS.find(x=>x.k===F2.item) || F2_ITEMS[1], c = f2Calc(it), pl = f2Plan(it);
   if(!c.ok) return `<div class="f2-empty">위 <b>제작법</b>에 1회 제작에 드는 <b>생명의 결정 개수</b>와 <b>골드</b>를 넣으면 계산돼요. (게임 제작 공방에서 확인)</div>`;
-  if(c.pc==null || c.pf==null) return `<div class="f2-empty">가격이 없어요. 새로고침하거나 가격 칸에 직접 넣어 주세요.</div>`;
+  if(c.pc==null || c.pf==null) return `<div class="f2-empty">가격이 없어요. 새로고침하거나 '가격 직접 입력'을 눌러 넣어 주세요.</div>`;
   const makeWin = c.make < c.buy, diff = Math.abs(c.buy - c.make), pct = diff / Math.max(c.buy, c.make) * 100;
   const card = (win, title, big, sub) => `<div class="f2-way ${win?"win":""}">${win?`<span class="f2-badge">이득</span>`:""}<h4>${title}</h4><b class="mono">${big}</b><small>${sub}</small></div>`;
   return `<div class="f2-verdict ${makeWin?"make":"buy"}"><b>${makeWin ? "생명의 결정을 사서 만드는 게 이득" : "융화재료를 바로 사는 게 이득"}</b>
@@ -2014,12 +2041,13 @@ function fusion2Page(){
   return `<div class="page fz f2">
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>융화재료 계산기 <small>생활 재료 → 생명의 결정 개편 기준</small></h2></div>
     <section class="fz-panel">
-      <div class="fz-head"><h3>가격</h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
+      <div class="fz-head"><h3>가격 <small class="fz-note">1개 기준</small></h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
         <button class="fz-btn" data-act="f2-refresh" ${f2Loading?"disabled":""}>새로고침</button></span></div>
       ${f2Error ? `<div class="fz-err">${esc(f2Error)}</div>` : ""}
-      <div class="fz-fields f2-3">${priceFld(F2_CRYSTAL, "생명의 결정", "100개")}${F2_ITEMS.map(x=>priceFld(x.name, x.name, "1개")).join("")}</div>
+      <div class="f2-bars" id="f2-bars" role="group" aria-label="1개 가격 비교 막대그래프">${f2Bars()}</div>
+      ${ui.f2Man ? `<div class="fz-fields f2-3">${priceFld(F2_CRYSTAL, "생명의 결정", "100개")}${F2_ITEMS.map(x=>priceFld(x.name, x.name, "1개")).join("")}</div><p class="fz-note f2-mnote">칸을 비워 두면 거래소 값, 숫자를 넣으면 그 값으로 계산해요.</p>` : ""}
       <div class="fz-basis"><label for="f2-basis">거래소 가격 기준</label><select id="f2-basis">${Object.entries(FZ_BASIS).map(([k,t])=>`<option value="${k}" ${F2.basis===k?"selected":""}>${t}</option>`).join("")}</select>
-        <span class="fz-note">칸을 비워 두면 거래소 값, 숫자를 넣으면 그 값으로 계산해요.</span></div>
+        <button class="fz-btn" data-act="f2-man" aria-expanded="${!!ui.f2Man}">${ui.f2Man ? "직접 입력 닫기" : "가격 직접 입력"}</button></div>
     </section>
     <section class="fz-panel">
       <div class="fz-head"><h3>만들 융화재료</h3>
@@ -3104,6 +3132,7 @@ document.addEventListener("click", e=>{
     case "s2-unsel": ui.s2Sel[b.dataset.side] = null; render(); break;
     case "go-fusion2": goPage("fusion2"); f2Load(false); break;
     case "f2-refresh": f2Load(true); break;
+    case "f2-man": ui.f2Man = !ui.f2Man; render(); break;
     case "f2-item": F2.item = b.dataset.v; f2Save(); render(); break;
     case "go-history": ui.page="history"; pushNav(); render(); window.scrollTo(0,0); break;
     case "open-spec": ui.page="spec2"; ui.spec2Id=id; ui.drafts={}; pushNav(); render(); window.scrollTo(0,0); break;
