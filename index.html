@@ -2208,8 +2208,32 @@ const FX_EQ = { brk:{name:"무력화 피해", fmt:"dec", c:"--fx-green"}, ext:{n
 const FX_AC = { mana:{name:"최대 마나", fmt:"int", c:"--fx-orange"}, skill:{name:"스킬 위력", fmt:"pct", c:"--fx-green"}, atk:{name:"기본 공격력", fmt:"int", c:"--fx-blue"} };
 const GEM_ON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAlCAYAAAAqXEs9AAAEwElEQVR4Xs2YTWgcZRjH/8987G5iGprYWpMmpgk22BoSkdpLFTwIYsxFpNlSPJSC7UGoOWhpPjYZ2e1G8RZQyUU9SISK9FBEaEBKKYVSD23BWiW0trRJzSZNUlLdyWTmlWc+stnN7O7sbg7+YfaLmff5vf/nY3YX2AyZ6T5Ek32bsVTlMtN9ZK0IRJN8VAwlVUQkjFNE0qf2GuYqP36G3uRAJWuWD2Qa/SSEBiBsA+jLgKGHQNAQPT1YLlR5QMLoJ1oH48n4l6FUCNIQHS0LqnQgUx9wnQn5usBQq7oCiE/Qmxwq1anSgIQxQEScJn+YbKdk8LmHRmOlQAUHMvVB1xk1UAA7fWkZXGfR5HCga4CAQMIYdJ0JBpPtlASQht7RkSBQxR0y9SHXGSXIghvETpkGgZvg0GlONxVapzCQMIaIJN5ZeTCeeCTwnBI0gmhSA7S8cfMDmXrMcUZUBpMLBQwjGhqB5g/lDySMGBGxM3LgNEkBuD2nGOqmquHgmQ3rbwQy9WG3ZoLDsCI1gFpVnN+DIopBntLwupa1k2wgYQy7zhQvdj+p4dKgBIawQ9VwbHytezOBTX3EdaY8GE9BoYy0ewUNYnFew0HNHrZOcGGMuM4UbEk/bQNwhnKyGwTKWgXSy86ShAHIqoa3xsKKDePctUtWDwhfkowmv30wlGnADpxPHhTXn6B+1C6TgokLirDYJQH8dR/45wnA7yGcz1hr7/nLRgTY2QDIEs4pEs7Jsv2avv/IP+yl68D8QuHNPl0HvNoFIYQiYd5IAPjcDs5HIRgPUCZAkQAXhoEqFRHGIIXiEk506yAjARNjaG4Eqqr8nfFgVtLA9N+AJDkHwzCYnwK6Qwe6xi3oCRA9drb2XvdjwEzAwjiaGoFItZ0xJ21uOu0WIOfQ08DCkuuSBKg+QH/cDZQqeq3rG0tS46AtqUyXsY52pyBEAsL6Fk0NQJidWgdDLgyxMwQ8euQEVBUglAPEMLfuFM0iHeicsGCxMw+8k7OT/373fSiIwxITqN+aSR3DcN14MJ5TDLXgQnkKCIOX9/5kSYiDIrfXk2+sxqM9t2FRAuHIj2hshD+MVzsSkJoD5twuCgqz78Xz4rlnBkHhW7k25h+EX5x9CSTHoa/0YGYmUz/rYbxOUyTQK3uK1wxrX8cF0bTtJCh0NRcmu4Zy9cE71yDLCWypnkRLswu0zhmvu+xnKRjM/o7L4tm6WD6YwkCs429fgSInUFtzEbt2uW3O9SQBijMQ11wqpv0dv4rG7TGoVZcKnVp8oh158yJkJLC15graW91hmA1DxQZjW+PvYkf9MEj9pRh3cSDW4TcmoUgJ1NVeQ3NDZv7IMsib2vnU2jQlOnf3Q4n8XAyGVdrdffLquwiF4pid24OZWZDCtxB2SwbqazbGa2u+Kzp3fwxSfggCUzoQ6/KNwwxFD1NtmH7owHC31VZnx3y+eUZ0tJ0Ehb8LClMeEOvG1BEKKQlMz+7EvQeOS09FMnHbW1Jib+spUOjrUmDKB2LdmT5OITmOezPb7a8tEffXdXvLknihtR9y6KtSYSrX7NwJWlxcous3BZ09L+i3P59ArHxY+cKVaHm5L2ykBc2mhP3X3v9Bx8yVvs2C+Q+Bn7ewNkP2EwAAAABJRU5ErkJggg==";
 const GEM_OFF = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAlCAYAAADFniADAAAEbUlEQVR4Xr2YS2gzVRTHz53M2KTP6cLSzbfTbnTXnVKomWxKN7oIdudOV0qFCtUkM2eS0i5c1O+jYIWCpZRS0I1SKi6qlIob3YgrKRQ3SkFa2kofaR5X/vPNhEmaZB4N/uGSyUzuPb+c87+PhKhHYub5dDo934vhlF4MwsyfEtGqEGK1F2DiMVDMPExEeSL6COMcHh6Soij3RGQfHBwsxx07dqaWl5dfJKKSBwRVKhWqVqsvEBGn0+nc/wqVy+WeVCoVAH3QGrhWqwFME0LEBoucKWZ+SdO0kpTyvU6ZcMFUIYSdyWRQ3kiKBFUsFl9xS/ZOUBQXLCGlZMMwCkGf9ys0VKFQmJRSomRzYQN4YPCYYRhm2H6hoJj5tUQigZK9FXZgTy4Y4sBjVpj+gVC2bb/hlmwmzIDt5IIJmD+TyTBR96WoK5RpmgBBydJxgVoyRlJKyzAMgHWM3fEBM7+pKApK9vpjgVrBiMg0DMNi5rbx2960bfttN0OTUYAUJdANXikdsKOjI85ms5gI3WefbduY7ijZq1GAIE3TKJF4EOOBXI/hfuHs7Iynp6fVjksCM7+LaS+lfDkqkCdVVSOBCSHyqqry5OSk5o3RyLdt2++7GXoSFygumJQyp+s6Sol98zmUaZrY5VGysThA/f39lM1mm7pGzRgRfXJ+fs4zMzN9KjNjb8pJKZNxgCYmJmh2dpaGh3GKaRbAIHiom7znqqp+XC6XhXpycgJnOkA4elxeXj7oL6VsugczDw4OOrPt+PiY9vf34Q2amppqG/v09JTu7u4Cv/P4+Dglk0lV2drasrEFIDCCpVKpps6tQHhfrVbp/v7eAfG3drq4uAgFpOs6gJ7BRo6nAIbdHNeASiafV7IdEAQQfHO0blAAQgsSgHRd/6JcLi8x81Vj9m1vbzcy5gfz5AF6EJAfrHXhjAj0paqqpZWVlX8wbtMSDDBkDADIVmvG/EDe9e3trQPnXzQjAu0Q0VI+n//LS8CDfWFnZ6eRMUD19fU1SgYQr3z+a0Dd3Nw4zyICfQ0PMfOJv8Qdf83Mzc3h7OP4DKb2Zk9rtlA23MPr2NhYaFPruv5trVYzS6XSb62e67iD7u7uOhlDMHgMrRuQZ/4guab+XlGUpXZADzzVKg8MAbFqo3nl82fID9tNABodHf0RHjJN85dOnw08a8BjiqI0wAYGBtoCeR7rJDdDP0spMe1/6gYfCAVhHQMYsjM0NNQEFrR4Qi7Qr/V6HUA/BJU4FBS0ublpJxIJJ2PY57DN+IE6HfBcoN+FEEvFYvG7IKBAT7VqY2PDAQMAwNC8mdeufK6H/hBClCzL+iYMUGQoaH19vVFKQI2MjLQ1upuhP+Ehy7K+CgsUCwpaW1trgAEKzV8+F+hvd2HcjgLkzO6oHfxaWFiwMAGwxVxdXdH19bUHdCaEKFiW9Xmc8R8FBS0uLjbAcB5LpVL/4geBZVlP4wA9OlOeCoXCqqZp8/V6Hbc+ZObP4gL1VHt7e6v437MXg/4HLAPrbAqb2UQAAAAASUVORK5CYII=";
+/* 연마 옵션(장비 fx / 장신구 pol)은 고대 등급부터 해금 (2026-12-22) → 그 아래 등급은 옵션 값을 비움.
+   칸 수는 남겨 둠 (고대가 되면 값 +0인 칸에서 바로 입력). 연마 횟수(gems)와 장신구 마력주입(fx)은 등급과 상관없음 */
+const s2OptKey = side => side==="eq" ? "fx" : "pol";
+const s2BlankOpts = arr => (arr||[]).map((_,i)=>({k:["brk","ext","stat"][i%3], v:0}));
+const s2SameOpts = (a, b) => (a||[]).length===(b||[]).length && (a||[]).every((f,i)=>f.k===b[i].k && f.v===b[i].v);
+// 저장값 정리. 등급이 예시 그대로인데 옵션만 직접 넣은 부위는 실제로 고대일 수 있어서, 등급을 고를 때까지 지우지 않음
+function s2ClearLocked(d){
+  const ex = s2Example();
+  for(const side of ["eq","ac"]) for(const [k,it] of Object.entries(d[side])){
+    const o = s2OptKey(side), e = ex[side][k];
+    if(it.grade==="ancient" || (it.grade===e.grade && !s2SameOpts(it[o], e[o]))) continue;
+    it[o] = s2BlankOpts(it[o]);
+  }
+  return d;
+}
+// 등급 바꾸기. 잘못 눌렀을 때를 위해, 지운 옵션은 새로고침 전까지 기억했다가 다시 고대를 고르면 되살림
+const s2OptStash = {};
+function s2SetGrade(side, k, g){
+  const it = S2[side][k], o = s2OptKey(side), key = `${s2Cur}/${side}/${k}`;
+  if(g==="ancient"){ if(s2OptStash[key]){ it[o] = s2OptStash[key]; delete s2OptStash[key]; } }
+  else if(!s2SameOpts(it[o], s2BlankOpts(it[o]))){ s2OptStash[key] = it[o]; it[o] = s2BlankOpts(it[o]); }
+  it.grade = g;
+}
 // 처음 보여줄 예시 값 (보내준 그림 기준)
-function s2Default(){
+const s2Default = () => s2ClearLocked(s2Example());
+function s2Example(){
   const eq = (grade, gems, lv, exp, fx) => ({grade, gems, lv, exp, fx});
   const F = (k,v) => ({k,v});
   // 장신구 = 연마(pol, 장비 세부효과를 그대로 빌려 씀) + 마력주입(fx, 3줄)
@@ -2237,13 +2261,13 @@ function s2Norm(d){
     if(base.pol) out.pol = fixList(x.pol, base.pol, FX_EQ, S2_EQ_ROWS);   // 장신구 연마 (장비와 같은 5줄, 나머지는 잠금)
     return out;
   };
-  return { ilv: d.ilv===null ? null : num(d.ilv, b.ilv), power: d.power===null ? null : num(d.power, b.power),
+  return s2ClearLocked({ ilv: d.ilv===null ? null : num(d.ilv, b.ilv), power: d.power===null ? null : num(d.power, b.power),
     engr: Array.from({length:5}, (_,i)=>{ const v = Array.isArray(d.engr) ? d.engr[i] : b.engr[i]; return fin(v) ? Math.max(0, Math.min(7, v|0)) : 0; }),
     // 칸마다 장착한 각인 이름 (2026-12-15 추가, 비어 있으면 null). 같은 각인은 한 칸에만
     engrN: (()=>{ const seen = new Set(); return Array.from({length:5}, (_,i)=>{ const n = Array.isArray(d.engrN) ? d.engrN[i] : null;
       if(typeof n!=="string" || !S2_ENGR_NAMES.includes(n) || seen.has(n)) return null; seen.add(n); return n; }); })(),
     eq: Object.fromEntries(S2_EQ.map(([k])=>[k, fixItem(d.eq?.[k], b.eq[k], FX_EQ, S2_EQ_ROWS, true)])),
-    ac: Object.fromEntries(S2_AC.map(([k])=>[k, fixItem(d.ac?.[k], b.ac[k], FX_AC, S2_AC_ROWS, false)])) };
+    ac: Object.fromEntries(S2_AC.map(([k])=>[k, fixItem(d.ac?.[k], b.ac[k], FX_AC, S2_AC_ROWS, false)])) });
 }
 // 캐릭터마다 따로: localStorage "loacheck-spec2" = {chars:{캐릭터 id: 스펙}}. 처음 보는 캐릭터는 예시 값(전부 같음)으로 시작
 // (예전 한 벌짜리 저장값이 있으면 그걸 예시로 씀). S2 = 지금 고른 캐릭터의 스펙
@@ -2380,8 +2404,9 @@ const s2Gcls = g => `style="--g-line:${S2_GRADE[g].line};--g-ink:${S2_GRADE[g].i
 function s2Item(side, k, name){
   const it = S2[side][k], defs = s2Fx(side), rows = side==="eq" ? S2_EQ_ROWS : S2_AC_ROWS;
   const dotRow = (arr, d, n) => Array.from({length:n}, (_,i)=>{ const f = arr[i]; return `<i style="background:${f ? `var(${d[f.k].c})` : "var(--fx-lock)"}"></i>`; }).join("");
-  // 장신구는 윗줄 연마(5) · 아랫줄 마력주입(3)
-  const dots = side==="ac" ? `<span class="s2-dline">${dotRow(it.pol||[], FX_EQ, S2_EQ_ROWS)}</span><span class="s2-dline">${dotRow(it.fx, defs, rows)}</span>` : dotRow(it.fx, defs, rows);
+  // 장신구는 윗줄 연마(5) · 아랫줄 마력주입(3). 고대가 아니면 연마 옵션은 해금 전이라 전부 회색
+  const opts = it.grade==="ancient" ? it[s2OptKey(side)]||[] : [];
+  const dots = side==="ac" ? `<span class="s2-dline">${dotRow(opts, FX_EQ, S2_EQ_ROWS)}</span><span class="s2-dline">${dotRow(it.fx, defs, rows)}</span>` : dotRow(opts, defs, rows);
   const gems = [1,2,3,4].map(i=>`<button class="s2-gem" data-act="s2-gem" data-side="${side}" data-k="${k}" data-i="${i}" aria-label="${name} 연마 ${i}단계"><img src="${i<=it.gems?GEM_ON:GEM_OFF}" alt=""></button>`).join("");
   const id = `s2-${side}-${k}`;
   const lvTxt = it.lv==null ? "" : String(it.lv);
@@ -2444,7 +2469,7 @@ function s2Panel(){
   let rows;
   /* 연마·마력주입 글자는 옵션 왼쪽에 세로로 (위→아래) */
   const grp = (t, inner) => `<div class="s2-grp"><span class="s2-vt">${t}</span><div class="s2-rows">${inner}</div></div>`;
-  // 연마 옵션은 고대 등급부터 (2026-12-22): 그 아래 등급은 연마 칸을 숨김. 저장된 옵션 값은 지우지 않음 → 고대로 바꾸면 다시 보임
+  // 연마 옵션은 고대 등급부터 (2026-12-22): 그 아래 등급은 연마 칸을 숨김. 옵션 값은 s2SetGrade에서 비움
   const canPol = it.grade==="ancient";
   if(side==="eq") rows = !canPol ? "" : grp("연마", it.fx.map(row("fx", defs)).join("") + locked(it.fx.length));
   else {
@@ -3062,14 +3087,14 @@ document.addEventListener("click", e=>{
     case "s2-grade": ui.s2Grade = {side:b.dataset.side, k:b.dataset.k}; render(); break;
     case "s2x-toggle": ui.s2ExpOpen = !ui.s2ExpOpen; render(); break;
     case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; render(); } break;
-    case "s2-grade-pick": { const g = ui.s2Grade; if(g){ S2[g.side][g.k].grade = b.dataset.g; s2Save(); } ui.s2Grade = null; render(); break; }
+    case "s2-grade-pick": { const g = ui.s2Grade; if(g){ s2SetGrade(g.side, g.k, b.dataset.g); s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
     case "s2-gem": { const it = S2[b.dataset.side][b.dataset.k], i = Number(b.dataset.i); /* 누른 보석까지 파랑. 첫 번째만 파란 상태에서 첫 번째를 다시 누르면 전부 검정 */ it.gems = (i===1 && it.gems===1) ? 0 : i; s2Save(); render(); break; }
     case "s2-engr-edit": ui.s2EngrEdit = !ui.s2EngrEdit; render(); break;
     case "s2-engr": { const i = Number(b.dataset.i); S2.engr ||= [0,0,0,0,0]; S2.engr[i] = ((S2.engr[i]|0) + 1) % (S2_ENGR_MAX + 1); s2Save(); render(); break; }
     case "s2-sel": ui.s2Sel[b.dataset.side] = b.dataset.k; render(); break;
     case "s2-pick": ui.s2Pick = {side:b.dataset.side, k:b.dataset.k}; render(); break;
-    case "s2-grade-set": { const pk = ui.s2Pick; S2[pk.side][pk.k].grade = b.dataset.g; s2Save(); render(); break; }
+    case "s2-grade-set": { const pk = ui.s2Pick; s2SetGrade(pk.side, pk.k, b.dataset.g); s2Save(); render(); break; }
     case "s2-side": {   /* 다시 그리지 않고 클래스만 바꿔서 벽이 움직이는 애니메이션 */
       const sd = b.dataset.side; if(ui.s2Side===sd) break; ui.s2Side = sd;
       const dock = document.querySelector(".s2-dock"); if(!dock){ render(); break; }
