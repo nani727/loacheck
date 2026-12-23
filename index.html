@@ -907,6 +907,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-mini:hover{background:var(--surface-done)}
 .s2-mini .s2-h.ghost{display:block;visibility:hidden;padding-left:0;padding-right:0;width:1px;overflow:hidden;white-space:nowrap}
 .s2-mgrid{display:flex;flex-direction:column;gap:10px}
+/* 무기·완갑 | 방어구, 성물·인장 | 장신구 사이 점선 (펼친 칸·접힌 칸 같은 높이) */
+.s2-split{display:block;align-self:stretch;height:0;border-top:2px dashed color-mix(in srgb,var(--fg) 32%,transparent)}
 .s2-mgrid span{height:34px;display:grid;place-items:center}
 .s2-mgrid i{width:22px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 /* 연마 횟수 아이콘 (2026-12-09): 테두리 = 등급 색, 연마 1번마다 왼쪽 위부터 시계방향으로 1/4씩 채움 */
@@ -2261,8 +2263,10 @@ function applySpecInput(el){
 
 /* ───────────── 스펙 현황 ───────────── */
 // 저장: 재련·전투력·아크그리드 = 공유 문서 specs[id] / 등급·연마·세부효과·각인·보석 = 공유 문서 spec2 (localStorage "loacheck-spec2"는 이 기기 사본). 모두 히스토리에 기록 (세부효과 숫자·위상은 제외)
-const S2_EQ = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["belt","허리띠"],["pants","하의"],["gloves","장갑"],["weapon","무기"],["bracer","완갑"]];
-const S2_AC = [["neck","목걸이"],["ear1","귀걸이"],["ear2","귀걸이"],["ring1","반지"],["ring2","반지"],["brace","팔찌"],["seal","인장"],["relic","성물"]];
+// 화면에 보이는 순서 (2026-12-23 사용자 지정). 둘 다 앞의 S2_SPLIT개 다음에 점선
+const S2_EQ = [["weapon","무기"],["bracer","완갑"],["helmet","투구"],["shoulder","견갑"],["chest","상의"],["belt","허리띠"],["pants","하의"],["gloves","장갑"]];
+const S2_AC = [["relic","성물"],["seal","인장"],["neck","목걸이"],["ear1","귀걸이"],["ear2","귀걸이"],["ring1","반지"],["ring2","반지"],["brace","팔찌"]];
+const S2_SPLIT = 2, s2Split = i => i===S2_SPLIT ? `<b class="s2-split" aria-hidden="true"></b>` : "";
 // 장비 칸 → 공유 문서 specs[id].refine 이름 (허리띠는 없음, 완갑 bracer = armlet)
 const S2_REFINE_KEY = {helmet:"helmet", shoulder:"shoulder", chest:"chest", pants:"pants", gloves:"gloves", weapon:"weapon", bracer:"armlet"};
 const S2_EQ_ROWS = 5, S2_AC_ROWS = 3, S2_PHASE_MAX = 10000;
@@ -2573,10 +2577,10 @@ function s2Panel(){
 function s2Dock(){
   const pane = (side, title) => {
     const open = ui.s2Side===side;
-    const mini = s2Names(side).map(([k,n])=>{ const it = S2[side][k];
-      return `<span><i class="pol" style="--g:${S2_GRADE[it.grade].line};--n:${it.gems|0}" title="${n} · 연마 ${it.gems|0}회"></i></span>`; }).join("");
+    const mini = s2Names(side).map(([k,n],i)=>{ const it = S2[side][k];
+      return `${s2Split(i)}<span><i class="pol" style="--g:${S2_GRADE[it.grade].line};--n:${it.gems|0}" title="${n} · 연마 ${it.gems|0}회"></i></span>`; }).join("");
     return `<div class="s2-pane ${side}">
-      <div class="s2-full" ${open?"":"inert"}><h3 class="s2-h">${title}</h3><div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div></div>
+      <div class="s2-full" ${open?"":"inert"}><h3 class="s2-h">${title}</h3><div class="s2-grid">${s2Names(side).map(([k,name],i)=>s2Split(i)+s2Item(side,k,name)).join("")}</div></div>
       <button class="s2-mini" data-act="s2-side" data-side="${side}" aria-label="${title} 펼치기" ${open?'tabindex="-1"':""}><span class="s2-h ghost" aria-hidden="true">${title}</span><span class="s2-mgrid">${mini}</span></button>
     </div>`;
   };
