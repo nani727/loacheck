@@ -1323,7 +1323,7 @@ const fin = v => typeof v==="number" && Number.isFinite(v);
 function blankSpec(){
   return { gear:null, grid:Object.fromEntries(GRID.map(g=>[g[0],null])),
     refine:Object.fromEntries(PARTS_ALL.map(p=>[p[0],{lv:null,exp:0}])),
-    adv:Object.fromEntries(PARTS_ALL.map(p=>[p[0],null])), power:null, powerApi:null, brace:null,
+    adv:Object.fromEntries(PARTS_ALL.map(p=>[p[0],null])), power:null, powerApi:null, levelApi:null, brace:null,
     arkLv:Object.fromEntries(ARK_LV.map(a=>[a[0],null])) };
 }
 function normSpec(x){
@@ -1337,6 +1337,7 @@ function normSpec(x){
   }
   b.power = fin(x.power) ? x.power : null;
   b.powerApi = fin(x.powerApi) ? x.powerApi : null;   // 마지막으로 API에서 받은 전투력 (웹만). 직접 고친 값을 지킬지 판단할 때 씀
+  b.levelApi = fin(x.levelApi) ? x.levelApi : null;   // 마지막으로 API에서 받은 아이템 레벨 (웹만). 레벨 자체는 roster[].level
   b.brace = fin(x.brace) ? x.brace : null;   // 팔찌 점수 (입력 화면은 2026-12-22 삭제, 저장된 값만 보관)
   for(const [k] of ARK_LV){ const v = x.arkLv?.[k]; b.arkLv[k] = fin(v) ? v : null; }
   return b;
@@ -1604,30 +1605,41 @@ async function fetchSiblings(name){
   return data.map(o=>({server:String(o.ServerName||""), name:String(o.CharacterName||""), job:String(o.CharacterClassName||""),
     level: parseFloat(String(o.ItemAvgLevel||"0").replace(/,/g,""))||0})).sort((a,b)=>b.level-a.level);
 }
-// 전투력: GET /armories/characters/{이름}/profiles 의 CombatPower ("3,223.82"). 캐릭터마다 요청 1번. 정보가 없으면 null
-async function fetchPower(name){
-  const v = parseFloat(String((await loaGet(`/armories/characters/${encodeURIComponent(name.trim())}/profiles`))?.CombatPower ?? "").replace(/,/g,""));
-  return v > 0 ? Math.round(v*100)/100 : null;
+// 전투력·아이템 레벨: GET /armories/characters/{이름}/profiles 의 CombatPower("3,223.82")·ItemAvgLevel("1,750.00"). 캐릭터마다 요청 1번. 정보가 없으면 null
+async function fetchProfile(name){
+  const o = await loaGet(`/armories/characters/${encodeURIComponent(name.trim())}/profiles`);
+  const n = x => { const v = parseFloat(String(x ?? "").replace(/,/g,"")); return v > 0 ? Math.round(v*100)/100 : null; };
+  return {power:n(o?.CombatPower), level:n(o?.ItemAvgLevel)};
 }
-/* 원정대 전체 전투력을 불러와 specs[id].power에 넣음 (저장은 부른 쪽에서).
+/* 원정대 전체 전투력(specs[id].power)과 아이템 레벨(roster[].level)을 불러와 넣음 (저장은 부른 쪽에서).
    force=false(사이트를 열 때 자동): API 값이 지난번에 받은 값과 같으면 그대로 둠 → 직접 고친 값이 게임 쪽 값이 바뀔 때까지 유지됨
-   force=true(새로고침 버튼): 항상 API 값으로 */
-async function loadPowers(force){
+   force=true(새로고침 버튼): 항상 API 값으로. lv = 레벨이 바뀐 캐릭터 id */
+async function loadProfiles(force){
   const key = localKey, list = S.roster.filter(c=>c.name.trim()).map(c=>({id:c.id, name:c.name}));
-  const got = await Promise.all(list.map(c=>fetchPower(c.name).then(v=>({v}), e=>({e}))));
-  const out = {changed:0, touched:false, err:got.find(g=>g.e)?.e || null};
+  const got = await Promise.all(list.map(c=>fetchProfile(c.name).then(v=>({v}), e=>({e}))));
+  const out = {changed:0, lv:[], touched:false, err:got.find(g=>g.e)?.e || null};
   if(localKey!==key) return {...out, err:null};   // 불러오는 사이 로그아웃·계정 변경
-  list.forEach((c,i)=>{
-    const v = got[i].v;
-    if(v==null || !S.roster.some(x=>x.id===c.id && x.name===c.name) || ui.drafts[`sp-p-${c.id}`]!=null) return;   // 지금 입력 중인 칸은 건드리지 않음
+  list.forEach((x,i)=>{
+    const v = got[i].v, c = S.roster.find(r=>r.id===x.id && r.name===x.name);
+    if(!v || !c) return;
     const sp = SPEC(c.id);
-    if(!force && sp.powerApi===v) return;
-    if(sp.powerApi!==v){ sp.powerApi = v; out.touched = true; }
-    if(sp.power!==v){ sp.power = v; out.changed++; out.touched = true; }
-    syncBase(c.id);
+    // 지금 입력 중인 칸은 건드리지 않음
+    if(v.power!=null && ui.drafts[`sp-p-${c.id}`]==null && (force || sp.powerApi!==v.power)){
+      if(sp.powerApi!==v.power){ sp.powerApi = v.power; out.touched = true; }
+      if(sp.power!==v.power){ sp.power = v.power; out.changed++; out.touched = true; }
+    }
+    if(v.level!=null && document.activeElement?.id!==`r-level-${c.id}` && (force || sp.levelApi!==v.level)){
+      if(sp.levelApi!==v.level){ sp.levelApi = v.level; out.touched = true; }
+      if(c.level!==v.level){ c.level = v.level; out.lv.push(c.id); out.touched = true; }
+    }
+    syncBase(c.id);   // 반드시 마지막에: syncBase 안의 SPEC()이 specs[id]를 새 객체로 바꿔서, 그 뒤에 sp에 쓰면 저장되지 않음
   });
   return out;
 }
+// 스펙 현황에 보이는 아이템 레벨: API에서 받은 적이 있으면 숙제 화면과 같은 roster[].level, 없으면 장비 16부위 계산값
+const s2Lv = (c, d) => SPEC(c.id).levelApi!=null ? c.level : s2Ilv(d);
+const s2LvTip = (c, d) => SPEC(c.id).levelApi==null ? "장비 16부위 아이템 레벨 평균 (등급·연마로 자동 계산)"
+  : `로스트아크에서 불러온 아이템 레벨${f2(c.level)!==f2(s2Ilv(d)) ? ` · 아래 장비로 계산하면 ${f2(s2Ilv(d))}` : ""}`;
 // 사이트를 열거나 새로고침할 때 자동 (서버 기록을 받은 뒤 한 번). API 요청 한도(1분 100번) 때문에 1분 안에 다시 열면 건너뜀
 let powerAutoBusy = false;
 async function powerAuto(now){
@@ -1636,9 +1648,9 @@ async function powerAuto(now){
   try{ if(!now && Math.abs(Date.now() - Number(localStorage.getItem(K)||0)) < 60e3) return; }catch(e){}
   powerAutoBusy = true;
   try{
-    const r = await loadPowers(false);
+    const r = await loadProfiles(false);
     try{ localStorage.setItem(K, String(Date.now())); }catch(e){}   // 다 불러온 뒤에 기록 (도중에 새로고침하면 다시 불러오게)
-    if(r.err){ ui.apiMsg = "전투력을 자동으로 불러오지 못했어요. " + r.err.message; ui.apiErr = true; }
+    if(r.err){ ui.apiMsg = "레벨·전투력을 자동으로 불러오지 못했어요. " + r.err.message; ui.apiErr = true; }
     if(r.touched){ while(slide) await new Promise(f=>setTimeout(f,300)); commit(); }   // 게이지를 끄는 중이면 놓을 때까지 기다림
     else if(r.err && ui.settings) render();
   } finally { powerAutoBusy = false; }
@@ -1675,11 +1687,12 @@ async function apiRefresh(){
   try{
     const first = [...S.roster].sort(bySlot)[0];
     const byName = Object.fromEntries((await fetchSiblings(first.name)).map(f=>[f.name,f]));
-    let changed = 0;
-    S.roster = S.roster.map(c=>{ const f=byName[c.name]; if(!f || (f.job===c.job && f.level===c.level)) return c; changed++; return {...c, job:f.job, level:f.level}; });
-    const pw = await loadPowers(true);
+    const ids = new Set();
+    S.roster = S.roster.map(c=>{ const f=byName[c.name]; if(!f || (f.job===c.job && f.level===c.level)) return c; ids.add(c.id); return {...c, job:f.job, level:f.level}; });
+    const pw = await loadProfiles(true); pw.lv.forEach(id=>ids.add(id));
+    const changed = ids.size;
     const done = [changed && `직업·레벨 ${changed}명`, pw.changed && `전투력 ${pw.changed}명`].filter(Boolean).join(", ");
-    ui.apiMsg = (done ? `${done}을 갱신했어요.` : pw.err ? "" : "이미 최신 레벨과 전투력이에요.") + (pw.err ? ` 전투력을 불러오지 못한 캐릭터가 있어요. ${pw.err.message}` : "");
+    ui.apiMsg = (done ? `${done}을 갱신했어요.` : pw.err ? "" : "이미 최신 레벨과 전투력이에요.") + (pw.err ? ` 정보를 불러오지 못한 캐릭터가 있어요. ${pw.err.message}` : "");
     ui.apiErr = !!pw.err;
     if(changed || pw.touched) commit();
   }catch(e){ ui.apiMsg=e.message; ui.apiErr=true; }
@@ -2517,11 +2530,12 @@ function s2Sync(first){
   if(first && s2EnsureBase()) changed = true;
   return changed;
 }
-// 저장 (부른 쪽에서 바로 render). 등급·연마가 바뀌어 아이템 레벨이 달라지면 숙제 화면의 캐릭터 레벨도 같은 값으로 (처음 채워 넣는 주는 제외)
+// 저장 (부른 쪽에서 바로 render). 등급·연마가 바뀌어 아이템 레벨이 달라지면 숙제 화면의 캐릭터 레벨도 같은 값으로 (처음 채워 넣는 주는 제외).
+// API에서 받은 레벨이 있으면, 바꾸기 전 계산값이 그 레벨과 같았을 때만 따라 바꿈 → 장비를 아직 덜 맞춰 둔 캐릭터가 틀린 계산값으로 덮이지 않게
 const s2Save = () => {
   const before = S2.ilv; S2.ilv = s2Ilv(S2);
   if(s2Cur){ S2ALL[s2Cur] = S2; const c = S.roster.find(x=>x.id===s2Cur), b = S.specHistory.s2?.chars?.[s2Cur];
-    if(c && b && !b.ex && S2.ilv!==before) c.level = S2.ilv; }
+    if(c && b && !b.ex && S2.ilv!==before && (SPEC(c.id).levelApi==null || f2(c.level)===f2(before ?? -1))) c.level = S2.ilv; }
   s2Local(); s2Share();
   S.updatedAt = Date.now(); saveLocal(); dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500);
 };
@@ -2704,10 +2718,10 @@ function spec2Page(){
     /* 고른 캐릭터 칸은 레벨·전투력을 바로 고치는 입력칸 (아래 중복 줄 대신, 2026-12-07) */
     if(on) return `<div class="spec-card on edit" role="group" aria-label="${esc(c.name)} 레벨·전투력">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums lp"><b class="num s2-ilv-auto" id="s2-ilv" title="장비 16부위 아이템 레벨 평균 (등급·연마로 자동 계산)">${f2(s2Ilv(d))}</b><i>/</i><input class="num s2-pw" id="${pid}" data-spec="power" data-id="${c.id}" inputmode="numeric" value="${esc(draftVal(pid, pw==null?"":f2(pw)))}" placeholder="-" aria-label="전투력"></span></div>`;
+      <span class="nums lp"><b class="num s2-ilv-auto" id="s2-ilv" title="${s2LvTip(c,d)}">${f2(s2Lv(c,d))}</b><i>/</i><input class="num s2-pw" id="${pid}" data-spec="power" data-id="${c.id}" inputmode="numeric" value="${esc(draftVal(pid, pw==null?"":f2(pw)))}" placeholder="-" aria-label="전투력"></span></div>`;
     return `<button class="spec-card ${on?"on":""}" data-act="pick-spec2" data-id="${c.id}" aria-pressed="${on}">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums lp" title="아이템 레벨(16부위 평균, 자동) / 전투력"><b class="num">${f2(s2Ilv(d))}</b><i>/</i><b class="num">${pw==null?"-":f2(pw)}</b></span></button>`; }).join("");
+      <span class="nums lp" title="${s2LvTip(c,d)} / 전투력"><b class="num">${f2(s2Lv(c,d))}</b><i>/</i><b class="num">${pw==null?"-":f2(pw)}</b></span></button>`; }).join("");
   const sel = byIdS(ui.spec2Id);
   const col = (side, title) => `<section class="s2-col"><h3 class="s2-h">${title}</h3>
     <div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div>${s2Detail(side)}</section>`;
