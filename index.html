@@ -341,7 +341,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 /* ── 주간 ── */
 /* 레이드 칸: 카드 왼쪽 여백(카드 안쪽 16px + 버튼 2px) = 칸 사이(14px + 버튼 2px×2)가 같도록 space-evenly. 깬 레이드가 사라져도 자리(grid-column) 고정 */
-.raids{display:grid;grid-template-columns:repeat(3,minmax(0,154px));justify-content:space-evenly;gap:8px 14px}
+.raids{display:grid;grid-template-columns:repeat(2,minmax(0,154px));justify-content:space-evenly;gap:8px 14px}
 .raid{position:relative;border:0;background:none;border-radius:10px;padding:2px;width:100%;max-width:154px;justify-self:center;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer}
 .raid .rn{font-weight:700;font-size:14px}
 /* 레이드 관문 카드 (2026-12-09): 1관문이 앞장(왼쪽 아래), 다음 관문이 뒷장(오른쪽 위, 어둡게) */
@@ -356,6 +356,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rcard .rlbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;line-height:1.15}
 .rcard .rlbl i{font-style:normal;font-weight:600;font-size:12px;opacity:.85}
 @media (hover:hover){.raid:hover .rcard:not(.bk){box-shadow:0 0 0 2px var(--accent),0 2px 8px rgba(0,0,0,.35)}}
+/* 레이드 난이도 색 (노말 = 초록, 하드 = 주황빨강, 마스터 = 보라). 색만으로 구분하지 않게 글자도 함께 씀 */
+.raid{--df:#2FA36B}.raid[data-diff="hard"]{--df:#E0562B}.raid[data-diff="master"]{--df:#8E4FE0}
+.raid .rcard{border:2.5px solid var(--df);box-shadow:0 0 12px color-mix(in srgb,var(--df) 60%,transparent),0 2px 8px rgba(0,0,0,.35)}
+.rcard .rdiff{position:absolute;left:-1px;right:-1px;bottom:-1px;padding:16px 0 7px;background:linear-gradient(transparent,var(--df) 55%);color:#fff;font-size:14px;font-weight:800;line-height:1.1;text-align:center;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.raid-none{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;padding:4px 0}
 .pips{display:flex;gap:3px}
 .pips i{flex:1;height:5px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat,var(--gauge-empty);transition:background-size .3s ease}
 .pips i.on{background-size:100% 100%}
@@ -582,7 +587,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (max-width:560px){.hist-week{flex-basis:84vw}}
 :root{--honor:#AF29C5;--dispatch:#C52982}
 /* ── 색상표 (설정 → 화면 테마 → 색상표, 이 기기 localStorage loacheck-look.pal = 0 기본 / 1~5) ──
-   --p-accent 강조(스펙 현황 글씨) · --p-g1~4 게이지(가디언·낙원 / 카던·이정표·생기 / 특수 파견 / 명예) · --p-gold 골드 막대(금속 그라데이션)
+   --p-accent 강조(스펙 현황 글씨) · --p-g1~4 게이지(가디언·낙원 / 카던·생기 / 특수 파견 / 명예) · --p-gold 골드 막대(금속 그라데이션)
    --p-chk 체크박스·선택 강조 · --p-card/--p-line/--p-seg 산호초+다크 카드 바탕·테두리·게이지 칸 틈 */
 [data-pv="0"]{--p-sub:#97A3B6;--p-text:#DCD7D1;--p-pin:#FFEA8A;--p-warn:#00D9E6;--p-accent:#5AD10F;--p-g1:#33ABDE;--p-g2:#1DAB51;--p-g3:#C52982;--p-g4:#AF29C5;--p-gold:#CC7A00;--p-gold-fg:#FFAA2B;--p-chk:#5466CC;--p-card:rgba(18,30,48,.58);--p-line:rgba(160,205,255,.20);--p-seg:#1B2C3E}
 :root[data-pal="1"],[data-pv="1"]{--p-sub:#7FB8AE;--p-text:#D6F5EE;--p-pin:#F2DFA6;--p-warn:#6FD6C9;--p-accent:#8FE3D6;--p-g1:#5EC8D8;--p-g2:#86B4E8;--p-g3:#B49FE0;--p-g4:#E39AB4;--p-gold-solid:#A8D23E;--p-gold:linear-gradient(90deg,#83A430,#CFE695 55%,#97BD38);--p-gold-fg:#C2E078;--p-chk:#3E9E9A;--p-card:rgba(12,44,54,.62);--p-line:rgba(150,220,220,.16);--p-seg:#193F48}
@@ -1116,19 +1121,37 @@ const auth = getAuth(fbApp);
 const fdb = getFirestore(fbApp);
 
 /* ───────────── 고정 데이터 ───────────── */
-// 레이드 관문별 골드 (패치로 바뀌면 여기 숫자만 수정)
+// 주간 레이드(엔드 콘텐츠) 입장 조건과 관문별 골드 — 2026-12-23 로스트아크 2부 공식 표 (패치로 바뀌면 여기 숫자만 수정)
+// 난이도는 노말·하드·마스터만 씀 (나이트메어 제외, 사용자 결정). lv = 필요 아이템 레벨, pw = 최소 전투력, gold = 1·2관문 골드(귀속 골드 포함)
+const DIFF_NAME = {normal:"노말", hard:"하드", master:"마스터"};
+// 레이드 순서 = 골드가 같을 때 먼저 고르는 순서 (귀속이 아닌 골드를 더 많이 주는 쪽부터)
 const RAIDS = {
-  "2막":[5500,11000], "3막":[4000,7000,10000], "4막":[10000,17000],
-  "종막":[11000,21000], "세르카":[13000,19000],
-  "벨가르딘":[20000,30000]
+  "벨가르딘":   {normal:{lv:1715,pw:2000,gold:[16000,24000]}, hard:{lv:1740,pw:3400,gold:[20000,30000]}, master:{lv:1765,pw:5700,gold:[24800,37200]}},
+  "세르카":     {normal:{lv:1700,pw:1250,gold:[13500,16500]}, hard:{lv:1715,pw:2650,gold:[16500,25500]}, master:{lv:1740,pw:4400,gold:[20000,30000]}},
+  "지평의 성당": {normal:{lv:1700,pw:1000,gold:[13500,16500]}, hard:{lv:1715,pw:2350,gold:[16000,24000]}, master:{lv:1740,pw:3900,gold:[20000,30000]}}
 };
-// 1750 이상: 종막 · 세르카 · 벨가르딘 (2026-12-07 순서 변경)
-const BELGARDIN_LV = 1750;
+const RAID_PICK = 2;   // 캐릭터당 골드를 받는 레이드 수
 // 레이드 관문 카드 그림 (index.html 옆 raid 폴더). 그림이 없는 레이드·관문은 기본 그림(base) + 이름 글자
-const RAID_ART = {"4막":"act4", "종막":"final", "세르카":"serka", "벨가르딘":"belgardin"};
+const RAID_ART = {"세르카":"serka", "벨가르딘":"belgardin"};
 const RAID_ART_GATES = 2;   // 그림이 있는 관문 수 (1·2관문)
 const raidArt = (t, i) => RAID_ART[t] && i < RAID_ART_GATES ? `${RAID_ART[t]}_${i+1}` : null;
-const raidTitlesFor = lv => lv >= BELGARDIN_LV ? ["종막","세르카","벨가르딘"] : lv >= 1710 ? ["4막","종막","세르카"] : ["2막","3막","4막"];
+const sumGold = g => g.reduce((a,b)=>a+b,0);
+// 아이템 레벨과 전투력을 둘 다 만족하는 가장 높은 난이도 (없으면 null)
+const bestDiff = (t, lv, pw) => ["master","hard","normal"].find(k=>lv>=RAIDS[t][k].lv && pw>=RAIDS[t][k].pw) || null;
+// 이 캐릭터의 이번 주 레이드 [{t, diff}] 최대 2개: 조건에 맞는 레이드 중 골드 합계가 큰 순서.
+// 이번 주에 이미 관문을 깬 레이드는 그때 난이도(progress[id].raidDiff)로 먼저 자리를 차지함 → 주중에 스펙이 올라도 깬 기록이 사라지지 않음
+function raidPicks(c){
+  const p = P(c.id), lv = Number(c.level)||0, pw = Number(S.specs[c.id]?.power)||0;
+  return Object.keys(RAIDS).map((t,i)=>{
+    const begun = (p.raids[t]||0) > 0, kept = begun && RAIDS[t][p.raidDiff[t]] ? p.raidDiff[t] : null;
+    const diff = kept || bestDiff(t, lv, pw);
+    return {t, i, diff, begun, gold: diff ? sumGold(RAIDS[t][diff].gold) : 0};
+  }).filter(x=>x.diff)
+    .sort((a,b)=>(b.begun-a.begun) || (b.gold-a.gold) || (a.i-b.i)).slice(0, RAID_PICK)
+    .sort((a,b)=>(b.gold-a.gold) || (a.i-b.i));
+}
+// 전투력을 아직 안 넣어서 레이드를 고를 수 없는 캐릭터
+const needsPower = c => !fin(S.specs[c.id]?.power) && !raidPicks(c).length;
 const DEFAULT_ROSTER = [
   {id:"c1",name:"라바샥",job:"소울이터",level:1710,chaNum:1},
   {id:"c2",name:"베샤몔",job:"데모닉",level:1710,chaNum:2},
@@ -1137,7 +1160,7 @@ const DEFAULT_ROSTER = [
   {id:"c5",name:"세라믝",job:"기상술사",level:1710,chaNum:5},
   {id:"c6",name:"아이언맨이될래요",job:"스카우터",level:1710,chaNum:6},
 ];
-const MAX_GAUGE=5, PARADISE_MAX=5, SIGN_MAX=3, HONOR_MAX=3, HOURGLASS_LV=1730, DISPATCH_MAX=2;
+const MAX_GAUGE=5, PARADISE_MAX=5, HONOR_MAX=3, HOURGLASS_LV=1730, DISPATCH_MAX=2;
 const REQUEST_MAX=5, REP_MAX=5;   // 모험가 의뢰(캐릭터 일일) / 동료 평판 포인트 획득(원정대 일일): 하루 5번
 const MAX_LIFE=11500, LIFE_TICK=30, TICK_MS=600000, LIFE_USE=4240;
 /* 쿠키 공방 의욕 (주간): 최대 144,000, 10분마다 300씩 '감소' (2026-12-08 사용자 확인). '최대' 버튼 = 가득 채움 */
@@ -1210,12 +1233,13 @@ function P(id){
   if(!p.dhide || typeof p.dhide!=="object") p.dhide = {};   // 캐릭터별로 숨긴 일일 숙제 {request:true}
   const g = (p.daily.guild ||= {}); g.done ??= false; delete g.gauge; delete g.used;   // 예전 버그로 길드에 붙은 빈 게이지 값 정리
   p.raids ||= {};
+  if(!p.raidDiff || typeof p.raidDiff!=="object") p.raidDiff = {};   // 이번 주에 깨기 시작한 레이드의 난이도 {"세르카":"hard"} (웹만)
   if(!Number.isFinite(p.paradise)) p.paradise = PARADISE_MAX;
   p.medal = !!p.medal;
-  if(!Number.isFinite(p.sign)) p.sign = 0;
+  if(!Number.isFinite(p.sign)) p.sign = 0;             // 이정표 미션: 2026-12-23 웹 화면에서 뺌. 앱이 읽으므로 저장값만 유지
   if(!Number.isFinite(p.honor)) p.honor = HONOR_MAX;   // 명예 부여: 3/3에서 시작, 0이면 완료
   p.hourglass = !!p.hourglass;
-  p.blood = !!p.blood;                                  // 혈석 교환 (주간, 한 번)                          // 할의 모래시계 (1730 이상)
+  p.blood = !!p.blood;                                  // 혈석 교환: 2026-12-23 웹 화면에서 뺌. 저장값만 유지
   return p;
 }
 
@@ -1247,7 +1271,7 @@ function applyResets(){
     S.lastDaily = today; changed = true;
   } else if (passed < 0){ S.lastDaily = today; changed = true; }
   if (S.lastWeekly < weekStart(today)){
-    for (const c of S.roster){ const p=P(c.id); p.raids={}; p.paradise=PARADISE_MAX; p.medal=false; p.sign=0; p.honor=HONOR_MAX; p.hourglass=false; p.blood=false; }
+    for (const c of S.roster){ const p=P(c.id); p.raids={}; p.raidDiff={}; p.paradise=PARADISE_MAX; p.medal=false; p.sign=0; p.honor=HONOR_MAX; p.hourglass=false; p.blood=false; }
     S.expedition.estateBox = false; S.expedition.serka = false; S.expedition.rapport = [];   // 주간 원정대 숙제
     S.lastWeekly = today; changed = true;
   }
@@ -1363,7 +1387,7 @@ function raidStack(r){
     const pos = (i - front + n) % n, art = raidArt(r.title, i);
     const img = art ? `<img src="raid/${art}.webp" alt=""><img class="rc" src="raid/${art}_c.webp" alt="">`
       : `<img src="raid/base.webp" alt=""><img class="rc" src="raid/base_c.webp" alt=""><b class="rlbl">${esc(r.title)}<i>${i+1}관문</i></b>`;
-    return `<span class="rcard ${pos?"bk":""} ${i<r.cleared?"clr":""}" data-g="${i}" style="--p:${pos};z-index:${n-pos}">${img}</span>`;
+    return `<span class="rcard ${pos?"bk":""} ${i<r.cleared?"clr":""}" data-g="${i}" style="--p:${pos};z-index:${n-pos}">${img}<b class="rdiff">${DIFF_NAME[r.diff]}</b></span>`;
   }).join("");
   return `<span class="rstack" style="--n:${n};--d:${d}">${cards}</span>`;
 }
@@ -1391,11 +1415,11 @@ function raidPlay(st, n){
 }
 function raidsOf(c){
   const p = P(c.id);
-  return raidTitlesFor(c.level).map(t=>{
-    const gates = RAIDS[t] || [30000];
+  return raidPicks(c).map(({t,diff})=>{
+    const gates = RAIDS[t][diff].gold;
     const cleared = Math.min(p.raids[t]||0, gates.length);
-    return {title:t, gates, cleared, full: cleared>=gates.length,
-      earned: gates.slice(0,cleared).reduce((a,b)=>a+b,0), max: gates.reduce((a,b)=>a+b,0)};
+    return {title:t, diff, gates, cleared, full: cleared>=gates.length,
+      earned: sumGold(gates.slice(0,cleared)), max: sumGold(gates)};
   });
 }
 // 설정의 '표시할 숙제'에서 켠 것만
@@ -1406,8 +1430,8 @@ const shownDaily = c => DAILY.filter(k=>S.settings[k]!==false && !dHidden(c,k));
 const hwDone = (c, k) => k==="request" && P(c.id).daily.request >= REQUEST_MAX;
 const dailyDone = c => shownDaily(c).every(k=>hwDone(c,k));
 const hasHourglass = c => (Number(c.level)||0) >= HOURGLASS_LV;
-const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || raidsOf(c).every(r=>r.full)) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal) && (!S.settings.sign||p.sign>=SIGN_MAX)
-  && (S.settings.honor===false||p.honor===0) && (S.settings.hourglass===false||!hasHourglass(c)||p.hourglass) && (S.settings.blood===false||p.blood); };
+const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || (raidsOf(c).every(r=>r.full) && !needsPower(c))) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal)
+  && (S.settings.honor===false||p.honor===0) && (S.settings.hourglass===false||!hasHourglass(c)||p.hourglass); };
 // 아이템 레벨 표시: 1712.50 (앱 formatItemLevel과 같음)
 const fmtLv = v => (Number(v)||0).toFixed(2);
 const goldOf = c => raidsOf(c).reduce((a,r)=>({earned:a.earned+r.earned, max:a.max+r.max}), {earned:0,max:0});
@@ -1437,7 +1461,7 @@ function settleFlag(o, val){
 }
 function weeklyTarget(){
   // 관문 하나 깰 때마다 움직이지 않도록, 레이드 완료/주간 완료가 바뀔 때만 다시 계산
-  const key = (ui.sortSlot?"s":"g") + (ui.pin||"") + JSON.stringify(S.settings) + S.roster.map(c=>c.id+":"+raidsOf(c).map(r=>+r.full).join("")+(+weeklyDone(c))).join("|");
+  const key = (ui.sortSlot?"s":"g") + (ui.pin||"") + JSON.stringify(S.settings) + S.roster.map(c=>c.id+":"+raidsOf(c).map(r=>r.title+r.diff+(+r.full)).join("")+(+weeklyDone(c))).join("|");
   if(key!==wMemo.key) wMemo.key=key, wMemo.order=[...S.roster].sort(weeklyCmp).map(c=>c.id);
   return wMemo.order;
 }
@@ -1623,7 +1647,7 @@ const ICON = {
 const chk = (on, act, attrs, label) => `<button class="chk" aria-pressed="${on}" aria-label="${esc(label)}" data-act="${act}" ${attrs}>${CHECK}</button>`;
 const gauge = (v, n, color, key) => `<div class="gauge" ${key?`data-gkey="${key}"`:""} style="--v:${Math.max(0,Math.min(1,v/n))};--n:${n};--c:var(${color})"></div>`;
 // 게이지 + 값 표시. 누르거나 끌어서 조절 (앱 SlidableGauge와 같은 동작)
-const SLIDE_TEXT = { dispatch:v=>`${v}/${DISPATCH_MAX}`, request:v=>`${v}/${REQUEST_MAX}`, rep:v=>`${v}/${REP_MAX}`, para:v=>`${v}`, sign:v=>`${v}/${SIGN_MAX}`, honor:v=>`${v}/${HONOR_MAX}` };
+const SLIDE_TEXT = { dispatch:v=>`${v}/${DISPATCH_MAX}`, request:v=>`${v}/${REQUEST_MAX}`, rep:v=>`${v}/${REP_MAX}`, para:v=>`${v}`, honor:v=>`${v}/${HONOR_MAX}` };
 const slideGauge = (kind, id, k, v, n, step, color, label) =>
   `<div class="gwrap slide" data-slide="${kind}" data-id="${id}" data-k="${k||""}" data-max="${n}" data-step="${step}" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${v}">${gauge(v,n,color,`${kind}-${id}-${k||""}`)}<span class="gval num">${SLIDE_TEXT[kind](v)}</span></div>`;
 
@@ -1786,7 +1810,7 @@ function dailyCard(c){
   const hid = k => dHidden(c, k);
   // 톱니바퀴(숨기기 설정) 중: 줄마다 눈 아이콘 — 뜬 눈 = 보임(누르면 숨김), 감은 눈 = 숨김(누르면 보임)
   const eye = (k, label) => ui.dhEdit ? `<button class="eye-btn ${hid(k)?"off":""}" data-act="dh-eye" data-id="${c.id}" data-k="${k}" aria-pressed="${!hid(k)}" aria-label="${esc(c.name)} ${label} ${hid(k)?"숨김 — 누르면 보이기":"보임 — 누르면 숨기기"}" title="${hid(k)?"숨김 (누르면 보이기)":"보임 (누르면 숨기기)"}">${hid(k)?ICON.eyeOff:ICON.eye}</button>` : "";
-  // 게이지로 세는 숙제 한 줄 (이정표 미션과 같은 모양: 게이지를 누르거나 끌기, −/+ 버튼)
+  // 게이지로 세는 숙제 한 줄 (게이지를 누르거나 끌기, −/+ 버튼)
   const row = (k, label, max, color) => `<div class="row ${hid(k)?"hw-off":""}">${eye(k,label)}<span class="lbl">${label}</span>${slideGauge(k, c.id, "", d[k], max, 1, color, `${c.name} ${label}`)}<span class="spacer"></span>
       <div class="step"><button class="sbtn" data-act="${k}" data-id="${c.id}" data-d="-1" aria-label="${esc(c.name)} ${label} 줄이기">−</button><button class="sbtn" data-act="${k}" data-id="${c.id}" data-d="1" aria-label="${esc(c.name)} ${label} 늘리기">+</button></div></div>`;
   // 끝낸 일일 숙제는 숨김. '완료한 숙제 N개 보기' 또는 수정 모드에서 다시 보임 (앱 DailyCharacterCard와 같은 동작)
@@ -1867,21 +1891,20 @@ function expWeeklyCard(){
   </article>`;
 }
 
-// 끝낸 주간 숙제(다 깬 레이드, 낙원 0, 메달 교환, 이정표 3/3, 명예 0/3, 모래시계)는 숨기고,
+// 끝낸 주간 숙제(다 깬 레이드, 낙원 0, 메달 교환, 명예 0/3, 모래시계)는 숨기고,
 // '완료한 숙제 N개 보기'를 누르면 다시 보여줌 (앱 WeeklyCharacterCard와 같은 동작)
 function weeklyCard(c){
   const p = P(c.id), raids = raidsOf(c), g = goldOf(c), done = weeklyDone(c);
   const showCleared = ui.showCleared.has(c.id);
   const raidsOn = S.settings.raids!==false;
   const shownRaids = showCleared ? raids : raids.filter(r=>!r.full);
-  const paraDone = p.paradise===0, signDone = p.sign>=SIGN_MAX, honorDone = p.honor===0;
-  const bloodOn = S.settings.blood!==false;
+  const paraDone = p.paradise===0, honorDone = p.honor===0;
   const honorOn = S.settings.honor!==false, glassOn = S.settings.hourglass!==false && hasHourglass(c);
-  const clearedCount = (raidsOn ? raids.filter(r=>r.full).length : 0) + (S.settings.paradise && paraDone ? 1 : 0) + (S.settings.medal && p.medal ? 1 : 0) + (S.settings.sign && signDone ? 1 : 0)
-    + (honorOn && honorDone ? 1 : 0) + (glassOn && p.hourglass ? 1 : 0) + (bloodOn && p.blood ? 1 : 0);
+  const clearedCount = (raidsOn ? raids.filter(r=>r.full).length : 0) + (S.settings.paradise && paraDone ? 1 : 0) + (S.settings.medal && p.medal ? 1 : 0)
+    + (honorOn && honorDone ? 1 : 0) + (glassOn && p.hourglass ? 1 : 0);
 
-  const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" title="${esc(r.title)}" style="grid-column:${raids.indexOf(r)%3+1}"
-      aria-label="${esc(c.name)} ${esc(r.title)} ${r.cleared}/${r.gates.length}관문. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
+  const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" data-diff="${r.diff}" title="${esc(r.title)} ${DIFF_NAME[r.diff]}" style="grid-column:${raids.indexOf(r)+1}"
+      aria-label="${esc(c.name)} ${esc(r.title)} ${DIFF_NAME[r.diff]} ${r.cleared}/${r.gates.length}관문. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
       ${raidStack(r)}
       <span class="rg num">${r.full ? "완료 · 누르면 되돌림" : `${r.cleared+1}관 +${fmt(r.gates[r.cleared])}`}</span>
     </button>`).join("");
@@ -1889,17 +1912,17 @@ function weeklyCard(c){
   if(S.settings.paradise && (showCleared || !paraDone)) extras.push(`<div class="row"><span class="lbl">낙원:천상</span>${slideGauge("para",c.id,"",p.paradise,PARADISE_MAX,1,"--guardian",`${c.name} 낙원`)}<span class="spacer"></span>
       <div class="step"><button class="sbtn" data-act="para" data-id="${c.id}" data-v="0" aria-label="낙원 0으로">0</button><button class="sbtn" data-act="para" data-id="${c.id}" data-d="-1" aria-label="낙원 줄이기">−</button><button class="sbtn" data-act="para" data-id="${c.id}" data-d="1" aria-label="낙원 늘리기">+</button></div></div>`);
   if(S.settings.medal && (showCleared || !p.medal)) extras.push(`<div class="row"><span class="lbl">클리어 메달</span><span class="note">교환</span><span class="spacer"></span>${chk(p.medal,"medal",`data-id="${c.id}"`,`${c.name} 클리어 메달 교환 완료`)}</div>`);
-  if(S.settings.sign && (showCleared || !signDone)) extras.push(`<div class="row"><span class="lbl">이정표 미션</span>${slideGauge("sign",c.id,"",p.sign,SIGN_MAX,1,"--kurzan",`${c.name} 이정표 미션`)}<span class="spacer"></span>
-      <div class="step"><button class="sbtn" data-act="sign" data-id="${c.id}" data-d="-1" aria-label="이정표 줄이기">−</button><button class="sbtn" data-act="sign" data-id="${c.id}" data-d="1" aria-label="이정표 늘리기">+</button></div></div>`);
   if(honorOn && (showCleared || !honorDone)) extras.push(`<div class="row"><span class="lbl">명예 부여</span>${slideGauge("honor",c.id,"",p.honor,HONOR_MAX,1,"--honor",`${c.name} 명예 부여`)}<span class="spacer"></span>
       <div class="step"><button class="sbtn" data-act="honor" data-id="${c.id}" data-d="-1" aria-label="명예 부여 줄이기">−</button><button class="sbtn" data-act="honor" data-id="${c.id}" data-d="1" aria-label="명예 부여 늘리기">+</button></div></div>`);
-  if(bloodOn && (showCleared || !p.blood)) extras.push(`<div class="row"><span class="lbl">혈석 교환</span><span class="spacer"></span>${chk(p.blood,"blood",`data-id="${c.id}"`,`${c.name} 혈석 교환 완료`)}</div>`);
   if(glassOn && (showCleared || !p.hourglass)) extras.push(`<div class="row"><span class="lbl" style="white-space:nowrap">할의 모래시계</span><span class="spacer"></span>${chk(p.hourglass,"hourglass",`data-id="${c.id}"`,`${c.name} 할의 모래시계 완료`)}</div>`);
   const allRaidsDone = raids.every(r=>r.full);
   return `<article class="card ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="w-${c.id}">
     <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${done?`<span class="ctag">완료</span>`:""}</div>
     ${raidsOn && tiles ? `<div class="raids">${tiles}</div>` : ""}
-    ${raidsOn && (showCleared || !allRaidsDone) ? `<div class="goldrow"><div class="bar"><i data-bkey="gold-${c.id}" style="width:${g.max?g.earned/g.max*100:0}%;--c:var(--gold)"></i></div><span class="g num" data-nkey="gold-${c.id}" data-n="${g.max-g.earned}" data-pre="남은 ">남은 ${fmt(g.max-g.earned)} G</span></div>` : ""}
+    ${raidsOn && !raids.length ? (needsPower(c)
+      ? `<div class="raid-none"><span>전투력을 입력하면 레이드를 골라 드려요</span><button class="pick-spec" data-act="open-spec" data-id="${c.id}">스펙 현황</button></div>`
+      : `<div class="raid-none"><span>조건에 맞는 레이드가 없어요 (레벨 1700 · 전투력 1,000부터)</span></div>`) : ""}
+    ${raidsOn && raids.length && (showCleared || !allRaidsDone) ? `<div class="goldrow"><div class="bar"><i data-bkey="gold-${c.id}" style="width:${g.max?g.earned/g.max*100:0}%;--c:var(--gold)"></i></div><span class="g num" data-nkey="gold-${c.id}" data-n="${g.max-g.earned}" data-pre="남은 ">남은 ${fmt(g.max-g.earned)} G</span></div>` : ""}
     ${extras.length ? `<div class="sub">${extras.join("")}</div>` : ""}
     ${clearedCount ? `<button class="cleared-toggle" data-act="show-cleared" data-id="${c.id}" aria-expanded="${showCleared}">${showCleared ? "완료한 숙제 숨기기" : `완료한 숙제 ${clearedCount}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
   </article>`;
@@ -2790,13 +2813,11 @@ function settingsSheet(){
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">표시할 숙제</h3><div class="group">
       <p class="fine" style="padding-top:10px">켠 숙제만 화면에 보이고, '다 했는지' 판단과 정렬에도 켠 숙제만 쓰여요.</p>
       ${sw("request","모험가 의뢰","일일 · 캐릭터당 하루 5번 (다 하면 숨김)")}
-      ${sw("raids","주간 레이드","주간 · 레이드 관문과 골드")}
+      ${sw("raids","주간 레이드","주간 · 아이템 레벨·전투력에 맞는 레이드 2개와 골드")}
       ${sw("paradise","낙원:천상","주간")}
       ${sw("medal","클리어 메달 교환","주간")}
-      ${sw("sign","이정표 미션","주간")}
       ${sw("honor","명예 부여","주간 · 캐릭터당 3번")}
       ${sw("hourglass","할의 모래시계","주간 · 1730 이상 캐릭터만")}
-      ${sw("blood","혈석 교환","주간")}
       ${sw("dispatch","특수 파견","일일 · 원정대 공통, 하루 2회 (다 하면 숨김)")}
       ${sw("rep","동료 평판 포인트 획득","일일 · 원정대 공통, 하루 5번 (다 하면 숨김)")}
       ${sw("guild","길드 출석","일일 · 원정대 공통, 1번")}
@@ -3222,7 +3243,10 @@ document.addEventListener("click", e=>{
     case "notif-allow": askNotif().then(render); break;
     case "show-cleared-daily": if(ui.showClearedDaily.has(id)) ui.showClearedDaily.delete(id); else ui.showClearedDaily.add(id); render(); break;
     case "show-cleared": if(ui.showCleared.has(id)) ui.showCleared.delete(id); else ui.showCleared.add(id); render(); break;
-    case "raid": { const p=P(id), t=b.dataset.r, n=(RAIDS[t]||[0]).length, cur=Math.min(p.raids[t]||0,n), next = cur>=n ? 0 : cur+1;
+    case "raid": { const p=P(id), t=b.dataset.r, r=raidsOf(byIdS(id)).find(x=>x.title===t); if(!r) break;
+      const n=r.gates.length, cur=r.cleared, next = cur>=n ? 0 : cur+1;
+      // 관문을 깨면 그때 난이도를 함께 저장, 0으로 되돌리면 지움
+      const set = () => { p.raids[t]=next; if(next) p.raidDiff[t]=r.diff; else delete p.raidDiff[t]; };
       // 관문을 깰 때: 카드가 눌렸다가 클리어 그림으로 바뀌고 → 잠깐 뒤 뒷장과 자리 바꿈 (raidPlay)
       // 마지막 관문을 깨서 레이드가 숨겨질 때는 자리를 바꾼 뒤 사라짐
       const st = b.querySelector(".rstack");
@@ -3230,20 +3254,18 @@ document.addEventListener("click", e=>{
         b.style.pointerEvents="none";
         const hide = next===n && !ui.showCleared.has(id);
         // 골드 게이지(캐릭터·원정대)는 누르자마자 오름
-        const gain = (RAIDS[t]||[0])[cur] || 0, c = byIdS(id), g = goldOf(c);
+        const gain = r.gates[cur] || 0, c = byIdS(id), g = goldOf(c);
         const total = S.roster.reduce((a,x)=>{ const y=goldOf(x); return {earned:a.earned+y.earned, max:a.max+y.max}; }, {earned:0,max:0});
         growGold(`gold-${id}`, g.max ? (g.earned+gain)/g.max : 0, g.max-g.earned-gain);
         growGold("gold-total", total.max ? (total.earned+gain)/total.max : 0, total.earned+gain);
         const end = raidPlay(st, n);
         if(hide) setTimeout(()=>{ b.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.92)"}],{duration:200,easing:"ease-in",fill:"forwards"}); }, end);
-        delayedApply(()=>{ p.raids[t]=next; }, end + (hide ? 220 : 20));
-      } else { p.raids[t]=next; commit(); }
+        delayedApply(set, end + (hide ? 220 : 20));
+      } else { set(); commit(); }
       break; }
     case "para": { const p=P(id), v = b.dataset.v!=null ? 0 : Math.max(0,Math.min(PARADISE_MAX,p.paradise+Number(b.dataset.d))); setWeekly(b, id, "para", v); break; }
     case "medal": { const p=P(id); finishRow(b.closest(".row"), !p.medal && !ui.showCleared.has(id), ()=>{ p.medal=!p.medal; }); break; }
-    case "blood": { const p=P(id); finishRow(b.closest(".row"), !p.blood && !ui.showCleared.has(id), ()=>{ p.blood=!p.blood; }); break; }
     case "hourglass": { const p=P(id); finishRow(b.closest(".row"), !p.hourglass && !ui.showCleared.has(id), ()=>{ p.hourglass=!p.hourglass; }); break; }
-    case "sign": { const p=P(id); setWeekly(b, id, "sign", Math.max(0,Math.min(SIGN_MAX,p.sign+Number(b.dataset.d)))); break; }
     case "honor": { const p=P(id); setWeekly(b, id, "honor", Math.max(0,Math.min(HONOR_MAX,p.honor+Number(b.dataset.d)))); break; }
     case "setting": S.settings[b.dataset.k]=!S.settings[b.dataset.k]; commit(); break;
     case "life-use": { const now=Date.now(), st=lifeStatus(now); S.life={energy:Math.max(0, Math.round((st.exact-LIFE_USE)*1000)/1000), ts:now}; flash("use"); commit(); break; }
@@ -3337,10 +3359,10 @@ function setRequest(srcEl, id, v){
 }
 // 주간 게이지 값 바꾸기 (버튼·슬라이더 공용). 끝나서 숨겨지면 접는 애니메이션
 function setWeekly(srcEl, id, kind, v){
-  const p = P(id), done = kind==="para" ? v===0 : kind==="sign" ? v>=SIGN_MAX : v===0;
-  const was = kind==="para" ? p.paradise===0 : kind==="sign" ? p.sign>=SIGN_MAX : p.honor===0;
-  const set = ()=>{ if(kind==="para") p.paradise=v; else if(kind==="sign") p.sign=v; else p.honor=v; };
-  const max = kind==="para" ? PARADISE_MAX : kind==="sign" ? SIGN_MAX : HONOR_MAX;
+  const p = P(id), done = kind==="para" ? v===0 : v===0;
+  const was = kind==="para" ? p.paradise===0 : p.honor===0;
+  const set = ()=>{ if(kind==="para") p.paradise=v; else p.honor=v; };
+  const max = kind==="para" ? PARADISE_MAX : HONOR_MAX;
   finishRow(srcEl?.closest(".row"), done && !was && !ui.showCleared.has(id), set, {ratio:v/max, text:SLIDE_TEXT[kind](v)});
 }
 
