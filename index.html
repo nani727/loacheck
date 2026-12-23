@@ -286,11 +286,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .life-top b{font-weight:600}
 .life-top .num{font-weight:700}
 .life-top .eta{margin-left:auto;color:var(--kurzan);font-size:13px;font-weight:600}
-.cookie-strip .life-top .eta{color:var(--dispatch)}
-.cookie-strip .life-cur{width:9ch}
-.cookie-strip .life-cur:focus{border-color:var(--dispatch)}
-.cookie-strip .life-top .save{background:var(--dispatch)}
-.panel-weekly .cookie-strip{margin-bottom:0}
 .bar{height:10px;border-radius:999px;background:var(--gauge-empty);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:inherit;background:var(--c,var(--kurzan));transition:width .35s ease}
 .life-top{align-items:center}
@@ -334,7 +329,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .total .estate-toggle{margin:6px auto -4px}
 .total .exp-item.sep{margin-top:4px;padding-top:12px;border-top:1px dashed var(--line-strong);border-radius:0}
 .exp-item.estate .ico .in{background:linear-gradient(160deg,#3E9A5A,#174A2A)}
-.exp-item.serka .ico .in{background:linear-gradient(160deg,#C9A23A,#5C4410);font-size:9.5px;letter-spacing:-.03em}
 .exp-item b{flex:1;font-weight:600}
 .exp-item.on b{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 .note{color:var(--muted);font-size:13px}
@@ -829,15 +823,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .row.xr.on .ico.glass .in{opacity:.55;filter:grayscale(.4)}
 .ico.glass .in.xr-txt{color:#fff;font-size:11px;font-weight:700}
 .ico.glass .in.xr-txt.estate{background:linear-gradient(160deg,#3E9A5A,#174A2A)}
-.ico.glass .in.xr-txt.rapport{background:linear-gradient(160deg,#E0679A,#6E1F45)}
-.rp-list{display:flex;flex-wrap:wrap;gap:6px}
-.rp-btn{height:28px;padding:0 10px;border-radius:8px;border:1.5px solid #E0679A;background:transparent;color:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:opacity .22s,transform .22s}
-.rp-btn:hover{background:rgba(224,103,154,.15)}
-.rp-btn.on{opacity:.45;border-color:var(--line);text-decoration:line-through}
-.rp-btn.gone{opacity:0;transform:scale(.7)}
-.rp-undo{margin-left:auto;height:24px;min-width:24px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
-.row.xr.rapport{align-items:flex-start}
-.ico.glass .in.xr-txt.serka{background:linear-gradient(160deg,#C9A23A,#5C4410);font-size:9.5px;letter-spacing:-.03em}
 .xr-name.wide{width:auto;flex:1 1 auto;min-width:0;white-space:normal}
 .ico.glass .in.xr-txt.voyage{background:linear-gradient(160deg,#2B9DB0,#0D4250)}
 .ico.glass .in.xr-txt.dispatch{background:linear-gradient(160deg,#D94A9A,#6B1446)}
@@ -1162,11 +1147,10 @@ const DEFAULT_ROSTER = [
   {id:"c5",name:"세라믝",job:"기상술사",level:1710,chaNum:5},
   {id:"c6",name:"아이언맨이될래요",job:"스카우터",level:1710,chaNum:6},
 ];
-const MAX_GAUGE=5, PARADISE_MAX=5, HONOR_MAX=3, HOURGLASS_LV=1730, DISPATCH_MAX=2;
+const MAX_GAUGE=5, PARADISE_MAX=5, HONOR_MAX=3, DISPATCH_MAX=2;
 const REQUEST_MAX=5, REP_MAX=5;   // 모험가 의뢰(캐릭터 일일) / 동료 평판 포인트 획득(원정대 일일): 하루 5번
 const MAX_LIFE=11500, LIFE_TICK=30, TICK_MS=600000, LIFE_USE=4240;
-/* 쿠키 공방 의욕 (주간): 최대 144,000, 10분마다 300씩 '감소' (2026-12-08 사용자 확인). '최대' 버튼 = 가득 채움 */
-const COOKIE_MAX=144000, COOKIE_DROP=300;
+const COOKIE_MAX=144000;   // 쿠키 공방은 2026-12-23 화면에서 삭제. 저장값(cookie)만 지키려고 남겨 둠
 const DAYS=["일","월","화","수","목","금","토"];
 const CHAOS_DAYS=[1,4,6,0], BOSS_DAYS=[2,5,0];
 
@@ -1294,7 +1278,7 @@ const fin = v => typeof v==="number" && Number.isFinite(v);
 function blankSpec(){
   return { gear:null, grid:Object.fromEntries(GRID.map(g=>[g[0],null])),
     refine:Object.fromEntries(PARTS_ALL.map(p=>[p[0],{lv:null,exp:0}])),
-    adv:Object.fromEntries(PARTS_ALL.map(p=>[p[0],null])), power:null, brace:null,
+    adv:Object.fromEntries(PARTS_ALL.map(p=>[p[0],null])), power:null, powerApi:null, brace:null,
     arkLv:Object.fromEntries(ARK_LV.map(a=>[a[0],null])) };
 }
 function normSpec(x){
@@ -1307,6 +1291,7 @@ function normSpec(x){
     b.adv[k] = fin(x.adv?.[k]) ? x.adv[k] : null;
   }
   b.power = fin(x.power) ? x.power : null;
+  b.powerApi = fin(x.powerApi) ? x.powerApi : null;   // 마지막으로 API에서 받은 전투력 (웹만). 직접 고친 값을 지킬지 판단할 때 씀
   b.brace = fin(x.brace) ? x.brace : null;   // 팔찌 점수 (입력 화면은 2026-12-22 삭제, 저장된 값만 보관)
   for(const [k] of ARK_LV){ const v = x.arkLv?.[k]; b.arkLv[k] = fin(v) ? v : null; }
   return b;
@@ -1375,13 +1360,6 @@ function lifeStatus(now=Date.now()){
   const mins = exact >= MAX_LIFE ? 0 : Math.ceil((MAX_LIFE - exact) / LIFE_TICK * TICK_MS / 60000);
   return {cur, exact, mins};
 }
-// 쿠키 공방 의욕: 기록 시각(ts)부터 10분이 지날 때마다 300씩 줄어듦 (0 아래로는 안 감)
-function cookieStatus(now=Date.now()){
-  const steps = Math.floor(Math.max(0, now - S.cookie.ts) / TICK_MS);
-  const cur = Math.max(0, Math.min(COOKIE_MAX, Math.floor(S.cookie.energy) - steps * COOKIE_DROP));
-  const mins = cur<=0 ? 0 : Math.ceil(cur / COOKIE_DROP) * 10 - Math.floor((Math.max(0, now - S.cookie.ts) % TICK_MS) / 60000);
-  return {cur, mins};
-}
 // 관문 카드 겹치기: 앞장 = 다음에 깰 관문 (다 깨면 1관문). 깬 관문은 클리어 그림
 function raidStack(r){
   const n = r.gates.length, front = r.cleared % n, d = n>1 ? 12/(n-1) : 0;   // d = 한 장씩 비켜 놓는 거리(가로 %)
@@ -1431,9 +1409,8 @@ const DAILY = ["request"];   // 캐릭터 일일 숙제 (지금은 모험가 의
 const shownDaily = c => DAILY.filter(k=>S.settings[k]!==false && !dHidden(c,k));
 const hwDone = (c, k) => k==="request" && P(c.id).daily.request >= REQUEST_MAX;
 const dailyDone = c => shownDaily(c).every(k=>hwDone(c,k));
-const hasHourglass = c => (Number(c.level)||0) >= HOURGLASS_LV;
 const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || (raidsOf(c).every(r=>r.full) && !needsPower(c))) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal)
-  && (S.settings.honor===false||p.honor===0) && (S.settings.hourglass===false||!hasHourglass(c)||p.hourglass); };
+  && (S.settings.honor===false||p.honor===0); };
 // 아이템 레벨 표시: 1712.50 (앱 formatItemLevel과 같음)
 const fmtLv = v => (Number(v)||0).toFixed(2);
 const goldOf = c => raidsOf(c).reduce((a,r)=>({earned:a.earned+r.earned, max:a.max+r.max}), {earned:0,max:0});
@@ -1503,7 +1480,7 @@ function onSnap(snap){
   if(definitive) initialSynced = true;
   if(!snap.exists()){ if(first) flush(); else if(definitive) setSync("synced"); return; }   // 처음이면 이 브라우저 기록을 올림
   const data = snap.data(), key = keyOf(data);
-  if(key===lastSavedKey){ if(definitive) setSync("synced"); if(first && s2Sync(true)) commit(); return; }
+  if(key===lastSavedKey){ if(definitive) setSync("synced"); if(first){ if(s2Sync(true)) commit(); powerAuto(); } return; }
   if(!first && (dirty || saving)) return;   // 방금 여기서 바꾼 게 더 최신 → 곧 덮어씀
   S = normalize(data); lastSavedKey=key; dirty=false; clearTimeout(saveTimer);
   dOrd.order=wOrd.order=null; wMemo.key=null;
@@ -1512,6 +1489,7 @@ function onSnap(snap){
   setSync(definitive ? "synced" : "connecting");
   if(changed) commit();
   calLoad(false);
+  if(first) powerAuto();
 }
 onAuthStateChanged(auth, user=>{
   if(unsub){ unsub(); unsub=null; }
@@ -1557,12 +1535,11 @@ async function doReset(){
 /* ───────────── 로스트아크 Open API ───────────── */
 // 앱 data/LostArkApi.kt와 같은 동작. 원정대 목록: GET /characters/{이름}/siblings
 const LOA_API = "https://developer-lostark.game.onstove.com";
-async function fetchSiblings(name){
+async function loaGet(path){
   if(!S.apiKey) throw new Error("먼저 API 키를 저장해 주세요.");
-  if(!name.trim()) throw new Error("캐릭터 이름을 입력해 주세요.");
   let res;
   try{
-    res = await fetch(`${LOA_API}/characters/${encodeURIComponent(name.trim())}/siblings`,
+    res = await fetch(LOA_API + path,
       {headers:{accept:"application/json", authorization:"bearer "+S.apiKey}});
   }catch(e){
     throw new Error("웹에서는 로스트아크 서버에 연결하지 못했어요. 휴대폰 앱의 설정에서 불러오면 웹에도 자동으로 반영돼요.");
@@ -1571,10 +1548,53 @@ async function fetchSiblings(name){
   if(res.status===429) throw new Error("요청이 너무 많아요. 1분 뒤 다시 시도해 주세요.");
   if(res.status===503) throw new Error("로스트아크 서버 점검 중이에요. 나중에 다시 시도해 주세요.");
   if(!res.ok) throw new Error(`정보를 불러오지 못했어요. (오류 ${res.status})`);
-  const data = await res.json().catch(()=>null);
+  return res.json().catch(()=>null);
+}
+async function fetchSiblings(name){
+  if(!name.trim()) throw new Error("캐릭터 이름을 입력해 주세요.");
+  const data = await loaGet(`/characters/${encodeURIComponent(name.trim())}/siblings`);
   if(!Array.isArray(data) || !data.length) throw new Error("캐릭터를 찾을 수 없어요. 이름을 확인해 주세요.");
   return data.map(o=>({server:String(o.ServerName||""), name:String(o.CharacterName||""), job:String(o.CharacterClassName||""),
     level: parseFloat(String(o.ItemAvgLevel||"0").replace(/,/g,""))||0})).sort((a,b)=>b.level-a.level);
+}
+// 전투력: GET /armories/characters/{이름}/profiles 의 CombatPower ("3,223.82"). 캐릭터마다 요청 1번. 정보가 없으면 null
+async function fetchPower(name){
+  const v = parseFloat(String((await loaGet(`/armories/characters/${encodeURIComponent(name.trim())}/profiles`))?.CombatPower ?? "").replace(/,/g,""));
+  return v > 0 ? Math.round(v*100)/100 : null;
+}
+/* 원정대 전체 전투력을 불러와 specs[id].power에 넣음 (저장은 부른 쪽에서).
+   force=false(사이트를 열 때 자동): API 값이 지난번에 받은 값과 같으면 그대로 둠 → 직접 고친 값이 게임 쪽 값이 바뀔 때까지 유지됨
+   force=true(새로고침 버튼): 항상 API 값으로 */
+async function loadPowers(force){
+  const key = localKey, list = S.roster.filter(c=>c.name.trim()).map(c=>({id:c.id, name:c.name}));
+  const got = await Promise.all(list.map(c=>fetchPower(c.name).then(v=>({v}), e=>({e}))));
+  const out = {changed:0, touched:false, err:got.find(g=>g.e)?.e || null};
+  if(localKey!==key) return {...out, err:null};   // 불러오는 사이 로그아웃·계정 변경
+  list.forEach((c,i)=>{
+    const v = got[i].v;
+    if(v==null || !S.roster.some(x=>x.id===c.id && x.name===c.name) || ui.drafts[`sp-p-${c.id}`]!=null) return;   // 지금 입력 중인 칸은 건드리지 않음
+    const sp = SPEC(c.id);
+    if(!force && sp.powerApi===v) return;
+    if(sp.powerApi!==v){ sp.powerApi = v; out.touched = true; }
+    if(sp.power!==v){ sp.power = v; out.changed++; out.touched = true; }
+    syncBase(c.id);
+  });
+  return out;
+}
+// 사이트를 열거나 새로고침할 때 자동 (서버 기록을 받은 뒤 한 번). API 요청 한도(1분 100번) 때문에 1분 안에 다시 열면 건너뜀
+let powerAutoBusy = false;
+async function powerAuto(now){
+  if(powerAutoBusy || !S.apiKey || !S.roster.length) return;
+  const K = "loacheck-power-ts";
+  try{ if(!now && Math.abs(Date.now() - Number(localStorage.getItem(K)||0)) < 60e3) return; }catch(e){}
+  powerAutoBusy = true;
+  try{
+    const r = await loadPowers(false);
+    try{ localStorage.setItem(K, String(Date.now())); }catch(e){}   // 다 불러온 뒤에 기록 (도중에 새로고침하면 다시 불러오게)
+    if(r.err){ ui.apiMsg = "전투력을 자동으로 불러오지 못했어요. " + r.err.message; ui.apiErr = true; }
+    if(r.touched){ while(slide) await new Promise(f=>setTimeout(f,300)); commit(); }   // 게이지를 끄는 중이면 놓을 때까지 기다림
+    else if(r.err && ui.settings) render();
+  } finally { powerAutoBusy = false; }
 }
 const newId = () => "c" + Math.random().toString(36).slice(2,12);
 // 체크한 캐릭터는 추가/갱신, 불러온 목록에 있지만 체크 해제한 캐릭터는 제거, 목록에 없는 캐릭터는 그대로
@@ -1604,14 +1624,17 @@ async function apiSearch(){
 }
 async function apiRefresh(){
   if(!S.roster.length) return;
-  ui.apiBusy=true; ui.apiMsg="레벨을 불러오는 중…"; ui.apiErr=false; render();
+  ui.apiBusy=true; ui.apiMsg="레벨과 전투력을 불러오는 중…"; ui.apiErr=false; render();
   try{
     const first = [...S.roster].sort(bySlot)[0];
     const byName = Object.fromEntries((await fetchSiblings(first.name)).map(f=>[f.name,f]));
     let changed = 0;
     S.roster = S.roster.map(c=>{ const f=byName[c.name]; if(!f || (f.job===c.job && f.level===c.level)) return c; changed++; return {...c, job:f.job, level:f.level}; });
-    ui.apiMsg = changed ? `${changed}명의 직업·레벨을 갱신했어요.` : "이미 최신 레벨이에요.";
-    if(changed) commit();
+    const pw = await loadPowers(true);
+    const done = [changed && `직업·레벨 ${changed}명`, pw.changed && `전투력 ${pw.changed}명`].filter(Boolean).join(", ");
+    ui.apiMsg = (done ? `${done}을 갱신했어요.` : pw.err ? "" : "이미 최신 레벨과 전투력이에요.") + (pw.err ? ` 전투력을 불러오지 못한 캐릭터가 있어요. ${pw.err.message}` : "");
+    ui.apiErr = !!pw.err;
+    if(changed || pw.touched) commit();
   }catch(e){ ui.apiMsg=e.message; ui.apiErr=true; }
   ui.apiBusy=false; render();
 }
@@ -1830,36 +1853,8 @@ function dailyCard(c){
 // 주간 원정대 숙제 (체크 하나씩, 수요일 06시 초기화). k = 설정 키이자 expedition 저장 키
 const EXP_WEEKLY = [
   {k:"estateBox", name:"영지 활동 지원 상자 구입", ico:"영지", cls:"estate"},
-  {k:"serka", name:"세르카 교환", ico:"세르카", cls:"serka"},
-  {k:"rapport", name:"호감도 교환", ico:"호감", cls:"rapport"},   // 대륙마다 버튼 하나 (RAPPORT_LANDS)
 ];
-// 호감도 교환 NPC '나다'가 있는 대륙 (인연의 돌 → 호감도 상자, 주간). 대륙을 넣고 빼려면 이 목록만 고치면 됨
-const RAPPORT_LANDS = ["루테란","토토이크","애니츠","아르데타인","베른","슈샤이어","로헨델","욘","페이튼","파푸니카","로웬","엘가시아","볼다이크","쿠르잔","림레이크"];
-const rapportDoneList = () => (S.expedition.rapport || []).filter(n=>RAPPORT_LANDS.includes(n));
-const expWDone = k => k==="rapport" ? rapportDoneList().length >= RAPPORT_LANDS.length : !!S.expedition[k];
-// 호감도 교환 줄: 대륙 이름 버튼을 누르면 그 버튼이 사라짐(숨김). '완료한 숙제 보기' 중에는 숨긴 버튼도 흐리게 보이고, 누르면 되살아남
-function rapportRow(show){
-  const done = rapportDoneList(), all = done.length >= RAPPORT_LANDS.length;
-  const lands = RAPPORT_LANDS.filter(n=>show || !done.includes(n)).map(n=>{ const on = done.includes(n);
-    return `<button class="rp-btn ${on?"on":""}" data-act="rapport" data-v="${esc(n)}" aria-pressed="${on}" aria-label="${esc(n)} 호감도 교환 ${on?"취소":"완료"}">${esc(n)}</button>`; }).join("");
-  const undo = !show && done.length && !all ? `<button class="rp-undo" data-act="rapport-undo" title="마지막으로 숨긴 대륙 되돌리기" aria-label="마지막으로 숨긴 대륙 되돌리기">↺</button>` : "";
-  return `<div class="row xr rapport ${all?"on":""}"><span class="ico glass"><span class="in xr-txt rapport">호감</span></span>
-    <div class="isl-info"><div class="isl-top"><b>호감도 교환</b><span class="note num">${done.length}/${RAPPORT_LANDS.length}</span>${undo}</div>
-    <div class="rp-list">${lands}</div></div></div>`;
-}
-// 쿠키 공방: 생활의 기운과 같은 모양 (숫자 눌러 고치기 + 저장), 버튼은 '최대', 게이지 색 = 게이지 3
-function cookieStrip(){
-  const ck = cookieStatus(), m = ck.mins;
-  const eta = ck.cur<=0 ? "고갈" : m>=1440 ? `${Math.floor(m/1440)}일 ${Math.floor(m%1440/60)}시간 뒤 고갈` : m>=60 ? `${Math.floor(m/60)}시간 ${m%60}분 뒤 고갈` : `${m}분 뒤 고갈`;
-  return `<div class="strip cookie-strip">
-      <div class="life-top ${ui.ckEditing?"editing":""}"><b>쿠키 공방</b><i class="life-br"></i>
-        <span class="num life-nums"><input id="cookie-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="현재 쿠키 공방 의욕 (눌러서 고치기)" value="${ui.ckEditing ? esc(ui.ckInput) : fmt(ck.cur)}" size="7"><span class="note">/ ${fmt(COOKIE_MAX)}</span></span>
-        <button class="pbtn sm ${ui.flash==="ck"?"ok":""}" data-act="cookie-max">${ui.flash==="ck"?"반영됨":"최대"}</button>
-        <button class="pbtn sm save" id="cookie-save" data-act="cookie-save">저장</button>
-        <span class="eta">${eta}</span></div>
-      <div class="bar"><i data-bkey="cookie" style="width:${ck.cur/COOKIE_MAX*100}%;--c:var(--dispatch)"></i></div>
-    </div>`;
-}
+const expWDone = k => !!S.expedition[k];
 function weeklyPanel(){
   const order = settle(wOrd, weeklyTarget(), false);
   const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
@@ -1870,7 +1865,6 @@ function weeklyPanel(){
   const wexp = expWeeklyCard(), wexpDone = settleFlag(weDone, wexp.includes('class="card expd done"'));
   return `<section class="panel panel-weekly">
     <div class="panel-head"><h2>주간 숙제</h2><span class="num">${dayLabel(start).replace(/ \(.\)/,"")} 수요일부터</span></div>
-    ${cookieStrip()}
     ${wexpDone ? "" : wexp}
     ${S.settings.raids!==false ? `<div class="total"><div class="total-top"><span>원정대 획득 골드</span><span class="num">${fmt(total.max)} G 중</span></div>
       <div class="goldrow"><div class="bar"><i data-bkey="gold-total" style="width:${total.max?total.earned/total.max*100:0}%;--c:var(--gold)"></i></div><span class="g num" data-nkey="gold-total" data-n="${total.earned}">${fmt(total.earned)} G</span></div></div>` : ""}
@@ -1878,13 +1872,13 @@ function weeklyPanel(){
   </section>`;
 }
 
-/* ── 원정대 주간 숙제 카드: 영지 활동 지원 상자 구입 · 세르카 교환 ──
+/* ── 원정대 주간 숙제 카드: 영지 활동 지원 상자 구입 ──
    일일 원정대 카드와 같음: 끝낸 줄은 숨기고 '완료한 숙제 N개 보기'로 한꺼번에 펼침 (ui.showWExpDone) */
 function expWeeklyCard(){
   const items = EXP_WEEKLY.filter(x=>S.settings[x.k]!==false); if(!items.length) return "";
   const doneN = items.filter(x=>expWDone(x.k)).length, all = doneN===items.length, show = !!ui.showWExpDone;
   if(!doneN) ui.showWExpDone = false;
-  const rows = items.filter(x=>show || !expWDone(x.k)).map(x=>{ if(x.k==="rapport") return rapportRow(show); const on = !!S.expedition[x.k];
+  const rows = items.filter(x=>show || !expWDone(x.k)).map(x=>{ const on = !!S.expedition[x.k];
     return `<div class="row xr ${on?"on":""}"><span class="ico glass"><span class="in xr-txt ${x.cls}">${x.ico}</span></span><span class="xr-name wide">${x.name}</span><span class="spacer"></span>${chk(on,"exp",`data-k="${x.k}"`,`${x.name} 완료`)}</div>`; }).join("");
   return `<article class="card expd ${all?"done":""}" data-card="wexpd">
     <div class="chead"><span class="cname">원정대 주간 숙제</span>${all?`<span class="ctag">완료</span>`:""}</div>
@@ -1893,7 +1887,7 @@ function expWeeklyCard(){
   </article>`;
 }
 
-// 끝낸 주간 숙제(다 깬 레이드, 낙원 0, 메달 교환, 명예 0/3, 모래시계)는 숨기고,
+// 끝낸 주간 숙제(다 깬 레이드, 낙원 0, 메달 교환, 명예 0/3)는 숨기고,
 // '완료한 숙제 N개 보기'를 누르면 다시 보여줌 (앱 WeeklyCharacterCard와 같은 동작)
 function weeklyCard(c){
   const p = P(c.id), raids = raidsOf(c), g = goldOf(c), done = weeklyDone(c);
@@ -1901,9 +1895,9 @@ function weeklyCard(c){
   const raidsOn = S.settings.raids!==false;
   const shownRaids = showCleared ? raids : raids.filter(r=>!r.full);
   const paraDone = p.paradise===0, honorDone = p.honor===0;
-  const honorOn = S.settings.honor!==false, glassOn = S.settings.hourglass!==false && hasHourglass(c);
+  const honorOn = S.settings.honor!==false;
   const clearedCount = (raidsOn ? raids.filter(r=>r.full).length : 0) + (S.settings.paradise && paraDone ? 1 : 0) + (S.settings.medal && p.medal ? 1 : 0)
-    + (honorOn && honorDone ? 1 : 0) + (glassOn && p.hourglass ? 1 : 0);
+    + (honorOn && honorDone ? 1 : 0);
 
   const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" data-diff="${r.diff}" title="${esc(r.title)} ${DIFF_NAME[r.diff]}" style="grid-column:${raids.indexOf(r)+1}"
       aria-label="${esc(c.name)} ${esc(r.title)} ${DIFF_NAME[r.diff]} ${r.cleared}/${r.gates.length}관문. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
@@ -1916,7 +1910,6 @@ function weeklyCard(c){
   if(S.settings.medal && (showCleared || !p.medal)) extras.push(`<div class="row"><span class="lbl">클리어 메달</span><span class="note">교환</span><span class="spacer"></span>${chk(p.medal,"medal",`data-id="${c.id}"`,`${c.name} 클리어 메달 교환 완료`)}</div>`);
   if(honorOn && (showCleared || !honorDone)) extras.push(`<div class="row"><span class="lbl">명예 부여</span>${slideGauge("honor",c.id,"",p.honor,HONOR_MAX,1,"--honor",`${c.name} 명예 부여`)}<span class="spacer"></span>
       <div class="step"><button class="sbtn" data-act="honor" data-id="${c.id}" data-d="-1" aria-label="명예 부여 줄이기">−</button><button class="sbtn" data-act="honor" data-id="${c.id}" data-d="1" aria-label="명예 부여 늘리기">+</button></div></div>`);
-  if(glassOn && (showCleared || !p.hourglass)) extras.push(`<div class="row"><span class="lbl" style="white-space:nowrap">할의 모래시계</span><span class="spacer"></span>${chk(p.hourglass,"hourglass",`data-id="${c.id}"`,`${c.name} 할의 모래시계 완료`)}</div>`);
   const allRaidsDone = raids.every(r=>r.full);
   return `<article class="card ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="w-${c.id}">
     <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${done?`<span class="ctag">완료</span>`:""}</div>
@@ -2809,7 +2802,7 @@ function settingsSheet(){
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">로스트아크 API · 내 원정대</h3><div class="group"><div class="api">
       <p class="fine">${S.apiKey ? `API 키 저장됨 (…${esc(S.apiKey.slice(-6))})` : "API 키가 없어요. developer-lostark.game.onstove.com 에서 발급한 키를 붙여넣고 저장하세요."}</p>
       <div class="api-row"><input id="api-key" type="password" autocomplete="off" placeholder="API 키 붙여넣기" value="${esc(ui.apiKeyInput)}"><button class="tool" data-act="api-save" ${ui.apiKeyInput?"":"disabled"}>저장</button></div>
-      <div class="api-row"><input id="api-name" placeholder="내 캐릭터 이름 하나" value="${esc(ui.apiName)}"><button class="tool" data-act="api-search" ${S.apiKey&&!ui.apiBusy?"":"disabled"}>원정대 불러오기</button><button class="tool" data-act="api-refresh" ${S.apiKey&&!ui.apiBusy&&S.roster.length?"":"disabled"}>레벨 새로고침</button></div>
+      <div class="api-row"><input id="api-name" placeholder="내 캐릭터 이름 하나" value="${esc(ui.apiName)}"><button class="tool" data-act="api-search" ${S.apiKey&&!ui.apiBusy?"":"disabled"}>원정대 불러오기</button><button class="tool" data-act="api-refresh" ${S.apiKey&&!ui.apiBusy&&S.roster.length?"":"disabled"}>레벨·전투력 새로고침</button></div>
       ${ui.apiMsg ? `<div class="api-msg ${ui.apiErr?"err":""}">${esc(ui.apiMsg)}</div>` : ""}
       ${ui.apiFound ? `<div class="found">${ui.apiFound.map(f=>`<label><input type="checkbox" data-api-check="${esc(f.name)}" ${ui.apiChecked.has(f.name)?"checked":""}><span><b>${esc(f.name)}</b><small>${esc(f.job)} · Lv.${fmtLv(f.level)} · ${esc(f.server)}</small></span></label>`).join("")}</div>
         <div class="api-row"><button class="mainbtn" style="flex:1" data-act="api-apply">적용</button><button class="tool" data-act="api-cancel">취소</button></div>` : ""}
@@ -2821,15 +2814,12 @@ function settingsSheet(){
       ${sw("paradise","낙원:천상","주간")}
       ${sw("medal","클리어 메달 교환","주간")}
       ${sw("honor","명예 부여","주간 · 캐릭터당 3번")}
-      ${sw("hourglass","할의 모래시계","주간 · 1730 이상 캐릭터만")}
       ${sw("dispatch","특수 파견","일일 · 원정대 공통, 하루 2회 (다 하면 숨김)")}
       ${sw("rep","동료 평판 포인트 획득","일일 · 원정대 공통, 하루 5번 (다 하면 숨김)")}
       ${sw("guild","길드 출석","일일 · 원정대 공통, 1번")}
       ${sw("island","모험 섬","일일 · 원정대 공통 (오늘의 섬은 로스트아크 API로 불러옴)")}
       ${sw("voyage","항해 협동","일일 · 원정대 공통 (오늘 열리는 날만, 로스트아크 API로 불러옴)")}
       ${sw("estateBox","영지 활동 지원 상자 구입","주간 · 원정대 공통")}
-      ${sw("serka","세르카 교환","주간 · 원정대 공통, 1번")}
-      ${sw("rapport","호감도 교환","주간 · 원정대 공통, 대륙마다 '나다'에게 1번")}
     </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">알림 (이 브라우저)</h3><div class="group">
       <div class="opt"><div><b>카오스 게이트 · 필드 보스 · 모험 섬 · 항해 협동 알림</b><small>안 한 날, 시작 2분 전에 알려줘요. 이 사이트를 (다른 탭이어도) 열어둬야 해요.</small></div><button class="sw" role="switch" aria-checked="${ui.alarm!==false}" aria-label="카오스 게이트 필드 보스 알림" data-act="alarm-toggle"></button></div>
@@ -3196,11 +3186,11 @@ document.addEventListener("click", e=>{
     case "grid": { const sp=SPEC(id), k=b.dataset.k, v=Number(b.dataset.v);
       (ui.gridAnim ||= {})[id + ":" + k] = GRID_VALUES.indexOf(sp.grid[k]);   // 이전에 칠해진 끝 칸 (애니메이션용)
       sp.grid[k] = sp.grid[k]===v ? null : v; syncBase(id); commit(); break; }
-    case "api-save": S.apiKey=ui.apiKeyInput.trim(); ui.apiKeyInput=""; ui.apiMsg="API 키를 저장했어요. 휴대폰 앱에서도 같이 쓰여요."; ui.apiErr=false; commit(); break;
+    case "api-save": S.apiKey=ui.apiKeyInput.trim(); ui.apiKeyInput=""; ui.apiMsg="API 키를 저장했어요. 휴대폰 앱에서도 같이 쓰여요."; ui.apiErr=false; commit(); powerAuto(true); break;
     case "api-search": apiSearch(); break;
     case "api-refresh": apiRefresh(); break;
     case "api-cancel": ui.apiFound=null; ui.apiMsg=""; render(); break;
-    case "api-apply": { const before=S.roster.length; applyRosterImport(ui.apiFound, ui.apiChecked); ui.apiFound=null; ui.apiMsg=`원정대를 ${S.roster.length}명으로 맞췄어요. (이전 ${before}명)`; ui.apiErr=false; dOrd.order=wOrd.order=null; wMemo.key=null; commit(); break; }
+    case "api-apply": { const before=S.roster.length; applyRosterImport(ui.apiFound, ui.apiChecked); ui.apiFound=null; ui.apiMsg=`원정대를 ${S.roster.length}명으로 맞췄어요. (이전 ${before}명)`; ui.apiErr=false; dOrd.order=wOrd.order=null; wMemo.key=null; commit(); powerAuto(true); break; }
     case "login-toggle": ui.signUp=!ui.signUp; ui.loginMsg=""; render(); break;
     case "login-reset": doReset(); break;
     case "logout": ui.settings=false; ui.page="main"; replaceNav(); signOut(auth); break;
@@ -3223,17 +3213,6 @@ document.addEventListener("click", e=>{
       if(k==="chaos" || k==="field" || k==="guild"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
       if(EXP_WEEKLY.some(x=>x.k===k)){ const row = b.closest(".row"); finishRow(row, !S.expedition[k] && !ui.showWExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
       S.expedition[k]=!S.expedition[k]; commit(); break; }
-    case "rapport": { const n = b.dataset.v, list = rapportDoneList();
-      if(list.includes(n)){ S.expedition.rapport = list.filter(x=>x!==n); commit(); break; }   // 되살리기
-      // 빠르게 여러 개 눌러도 빠지지 않게: 저장할 때의 목록에 더하고, '마지막 버튼'은 화면에 남은 버튼 수로 판단
-      const allNow = list.length + 1 >= RAPPORT_LANDS.length || b.closest(".rp-list")?.querySelectorAll(".rp-btn:not(.gone):not(.on)").length === 1;
-      const apply = ()=>{ const l = rapportDoneList(); if(!l.includes(n)) S.expedition.rapport = [...l, n]; };
-      if(ui.showWExpDone || matchMedia("(prefers-reduced-motion: reduce)").matches){ apply(); commit(); break; }
-      b.classList.add("gone"); b.style.pointerEvents = "none";   // 버튼이 스르륵 사라진 뒤 저장
-      if(allNow) setTimeout(()=>finishRow(b.closest(".row"), true, apply), 220);
-      else delayedApply(apply, 240);
-      break; }
-    case "rapport-undo": { const list = rapportDoneList(); S.expedition.rapport = list.slice(0, -1); commit(); break; }
     case "show-wexp-done": ui.showWExpDone = !ui.showWExpDone; render(); break;
     case "dispatch": case "rep": setExpCount(b, b.dataset.act, (S.expedition[b.dataset.act] || 0) + Number(b.dataset.d)); break;
     case "toast-close": closeToast(b.dataset.t); break;
@@ -3269,13 +3248,10 @@ document.addEventListener("click", e=>{
       break; }
     case "para": { const p=P(id), v = b.dataset.v!=null ? 0 : Math.max(0,Math.min(PARADISE_MAX,p.paradise+Number(b.dataset.d))); setWeekly(b, id, "para", v); break; }
     case "medal": { const p=P(id); finishRow(b.closest(".row"), !p.medal && !ui.showCleared.has(id), ()=>{ p.medal=!p.medal; }); break; }
-    case "hourglass": { const p=P(id); finishRow(b.closest(".row"), !p.hourglass && !ui.showCleared.has(id), ()=>{ p.hourglass=!p.hourglass; }); break; }
     case "honor": { const p=P(id); setWeekly(b, id, "honor", Math.max(0,Math.min(HONOR_MAX,p.honor+Number(b.dataset.d)))); break; }
     case "setting": S.settings[b.dataset.k]=!S.settings[b.dataset.k]; commit(); break;
     case "life-use": { const now=Date.now(), st=lifeStatus(now); S.life={energy:Math.max(0, Math.round((st.exact-LIFE_USE)*1000)/1000), ts:now}; flash("use"); commit(); break; }
     case "life-save": lifeSave(); break;
-    case "cookie-max": S.cookie = {energy:COOKIE_MAX, ts:Date.now()}; flash("ck"); commit(); break;
-    case "cookie-save": cookieSave(); break;
     case "add": { const id2="c"+Date.now().toString(36); const next=Math.max(0,...S.roster.map(c=>c.chaNum))+1; S.roster.push({id:id2,name:"새 캐릭터",job:"",level:1710,chaNum:next}); commit(); setTimeout(()=>{ const el=document.getElementById("r-name-"+id2); el&&el.select(); },0); break; }
     case "del": if(ui.armDel!==id){ ui.armDel=id; render(); } else { S.roster=S.roster.filter(c=>c.id!==id); delete S.progress[id]; ui.armDel=null; commit(); } break;
   }
@@ -3605,27 +3581,8 @@ document.addEventListener("focusout", e=>{
   ui.lifeEditing = false; ui.lifeInput = "";      // 저장 안 하고 나가면 원래 값으로
   e.target.value = fmt(lifeStatus().cur); e.target.closest(".life-top")?.classList.remove("editing");
 });
-// 쿠키 공방 의욕 숫자 직접 고치기 (생활의 기운과 같은 방식)
-function cookieSave(){
-  const v = parseInt(ui.ckInput, 10);
-  ui.ckEditing = false; ui.ckInput = "";
-  if(Number.isFinite(v)) S.cookie = {energy:Math.max(0,Math.min(COOKIE_MAX,v)), ts:Date.now()};
-  document.getElementById("cookie-cur")?.blur();
-  commit();
-}
-document.addEventListener("focusin", e=>{
-  if(rendering || e.target.id!=="cookie-cur" || ui.ckEditing) return;
-  ui.ckEditing = true; ui.ckInput = String(cookieStatus().cur);
-  e.target.value = ui.ckInput; e.target.closest(".life-top")?.classList.add("editing");
-  setTimeout(()=>{ try{ e.target.select(); }catch(err){} }, 0);
-});
-document.addEventListener("focusout", e=>{
-  if(rendering || e.target.id!=="cookie-cur" || !ui.ckEditing) return;
-  ui.ckEditing = false; ui.ckInput = "";
-  e.target.value = fmt(cookieStatus().cur); e.target.closest(".life-top")?.classList.remove("editing");
-});
 // 저장 버튼을 눌러도 입력칸 포커스가 먼저 빠지지 않게
-document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save,#cookie-save")) e.preventDefault(); });
+document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save")) e.preventDefault(); });
 // 아크그리드 레벨 칸: 자리수만큼만 넓혀서 'Lv.숫자' 전체가 항상 가운데 (빈칸은 '-' 한 칸)
 const arkW = v => `${Math.max(1, String(v??"").length) + 0.1}ch`;
 // 비어 있으면 흐린 원래 값(placeholder) 길이만큼, 입력 중이면 친 글자 수만큼
@@ -3656,11 +3613,6 @@ document.addEventListener("input", e=>{
     const b=document.getElementById("login-submit"); if(b && !ui.busy) b.disabled = !(ui.loginEmail.includes("@") && ui.loginPw.length>=6);
     return;
   }
-  if(e.target.id==="cookie-cur"){
-    const v = e.target.value.replace(/\D/g,"").slice(0,6);
-    if(v!==e.target.value) e.target.value=v;
-    ui.ckInput = v;
-  }
   if(e.target.id==="life-cur"){
     const v = e.target.value.replace(/\D/g,"").slice(0,5);
     if(v!==e.target.value) e.target.value=v;
@@ -3674,7 +3626,6 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter" && (e.target.id==="login-email" || e.target.id==="login-pw")){ doLogin(); return; }
   if(e.key==="Enter" && e.target.id==="api-name" && S.apiKey && !ui.apiBusy){ apiSearch(); return; }
   if(e.target.id==="life-cur"){ if(e.key==="Enter"){ e.preventDefault(); lifeSave(); } else if(e.key==="Escape"){ e.target.blur(); } }
-  if(e.target.id==="cookie-cur"){ if(e.key==="Enter"){ e.preventDefault(); cookieSave(); } else if(e.key==="Escape"){ e.target.blur(); } }
   if(e.key==="Enter" && e.target.dataset?.field){ e.target.blur(); }
   if(e.key==="Escape" && ui.s2Grade){ ui.s2Grade = null; render(); return; }
   if(e.key==="Escape"){ if(ui.settings){ closeSettings(); } else if(ui.edit){ ui.edit=false; render(); } else if(ui.dhEdit){ ui.dhEdit=false; render(); } }
