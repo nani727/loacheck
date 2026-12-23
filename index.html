@@ -375,7 +375,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .fr-n span:first-child:not(:last-child){font-size:.86em;font-weight:600;opacity:.85}
 .fr-t.on img{filter:grayscale(.9)}.fr-t.on{opacity:.55}.fr-t.on .fr-n{text-decoration:line-through}
 .fr-t{border-color:rgba(255,255,255,.10)}.fr-n{text-shadow:0 1px 3px rgba(0,0,0,.8)}
-/* 레이드 입장 도식 (스펙 현황): 필요 전투력이 낮은 레이드부터 아래에서 위로. 난이도 색 --dc 테두리·빛 / --dt 글자 */
+/* 레이드 입장표 (스펙 현황): 필요 전투력이 낮은 레이드부터 아래에서 위로. 난이도 색 --dc 테두리·빛 / --dt 글자 */
 .rl .s2x-head b{white-space:nowrap}
 .rl-b{--fm:linear-gradient(to right,rgba(0,0,0,1.000) 22%,rgba(0,0,0,0.991) 30%,rgba(0,0,0,0.942) 38%,rgba(0,0,0,0.837) 45%,rgba(0,0,0,0.683) 53%,rgba(0,0,0,0.500) 61%,rgba(0,0,0,0.317) 69%,rgba(0,0,0,0.163) 77%,rgba(0,0,0,0.058) 84%,rgba(0,0,0,0.009) 92%,rgba(0,0,0,0.000) 100%);padding:10px 16px 14px;border-top:1px solid var(--line)}
 .rl-g{display:grid;grid-template-columns:52px 52px minmax(0,250px) minmax(0,1fr);gap:6px 10px;align-items:stretch}
@@ -928,8 +928,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-split{display:block;align-self:stretch;height:0;border-top:2px dashed color-mix(in srgb,var(--fg) 32%,transparent)}
 .s2-mgrid span{height:34px;display:grid;place-items:center}
 .s2-mgrid i{width:22px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-/* 연마 횟수 아이콘 (2026-12-09): 테두리 = 등급 색, 연마 1번마다 왼쪽 위부터 시계방향으로 1/4씩 채움 */
-.s2-mgrid i.pol{display:block;width:24px;height:24px;box-sizing:border-box;border:3px solid var(--g);border-radius:6px;box-shadow:none;background:conic-gradient(from -90deg,var(--g) 0 calc(var(--n)*25%),transparent 0)}
+/* 연마 횟수 아이콘 (2026-12-09): 테두리 = 등급 색, 연마 1번마다 왼쪽 위부터 시계방향으로 1/5씩 채움 (최대 5단계, 2026-12-23) */
+.s2-mgrid i.pol{display:block;width:24px;height:24px;box-sizing:border-box;border:3px solid var(--g);border-radius:6px;box-shadow:none;background:conic-gradient(from -90deg,var(--g) 0 calc(var(--n)*20%),transparent 0)}
 /* 캐릭터 각인 레벨 5개 (장비·장신구 칸 아래) */
 .s2-left{display:flex;flex-direction:column;gap:14px;min-width:0}
 .s2-right{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -1103,6 +1103,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-badge.big{height:42px;max-width:none;font-size:18px;background:#5B5F68;border-width:3px;border-radius:9px}
 .s2-badge.big.cur{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 @media (max-width:480px){.s2-dock{--mini:40px}.s2-full{padding:14px 8px 16px}.s2-mgrid{gap:8px}.s2-mgrid i{width:18px;height:18px}.s2-info{padding:14px 12px 16px}.s2-vt{padding-right:12px}.s2-grades{grid-template-columns:repeat(3,minmax(0,1fr))}.s2-grid{gap:8px}.s2-item{grid-template-columns:62px 58px auto auto;gap:6px}.s2-dots{gap:4px;padding:2px}.s2-dline{gap:4px}.s2-dots i{width:7px;height:7px}.s2-badge{font-size:13px;height:30px}.s2-gem{width:18px;height:18px}.s2-gem img{width:16px;height:16px}.s2-h{font-size:22px}.s2-top{font-size:18px}}
+@media (max-width:380px){.s2-gems{gap:0}.s2-item{gap:4px}.s2-gem{width:17px}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .page.pw{max-width:1520px}
@@ -1275,8 +1276,8 @@ let localKey = "loacheck-state";
 const ui = { page:"main", menu:false, drafts:{}, showClearedDaily:new Set(), showCleared:new Set(), expOpen:true, expKey:"", view:"daily", edit:false, sortSlot:false, settings:false, lifeInput:"", flash:null, armDel:null,
   apiKeyInput:"", apiName:"", apiFound:null, apiChecked:new Set(), apiMsg:"", apiErr:false, apiBusy:false,
   authReady:false, user:null, signUp:false, loginEmail:"", loginPw:"", loginMsg:"", loginOk:false, busy:false };
-try{ const u=JSON.parse(localStorage.getItem("loacheck-ui")||"{}"); ui.view=u.view==="weekly"?"weekly":"daily"; ui.sortSlot=!!u.sortSlot; ui.pin=u.pin||null; ui.rlClosed=!!u.rlClosed; }catch(e){}
-const saveUi = () => { try{ localStorage.setItem("loacheck-ui", JSON.stringify({view:ui.view, sortSlot:ui.sortSlot, alarm:ui.alarm!==false, volume:ui.volume, pin:ui.pin||null, rlClosed:!!ui.rlClosed})); }catch(e){} };
+try{ const u=JSON.parse(localStorage.getItem("loacheck-ui")||"{}"); ui.view=u.view==="weekly"?"weekly":"daily"; ui.sortSlot=!!u.sortSlot; ui.pin=u.pin||null; }catch(e){}
+const saveUi = () => { try{ localStorage.setItem("loacheck-ui", JSON.stringify({view:ui.view, sortSlot:ui.sortSlot, alarm:ui.alarm!==false, volume:ui.volume, pin:ui.pin||null})); }catch(e){} };
 
 /* ───────────── 초기화 (매일 06시 / 수요일 06시) ───────────── */
 function applyResets(){
@@ -2328,9 +2329,10 @@ const S2_GRADE = Object.fromEntries(S2_GRADES.map(g=>[g.k,g]));
 /* 부위 아이템 레벨 = 등급 기본값 + 연마 1회당 5 (2026-12-12, 2부 공지 13608의 '기존 장비 아이템 레벨별 신규 장비 이관 기준' 표에서 뽑음:
    고급 0연마 1675 … 전설 4연마 1770, 유물 2~4연마 1785~1795, 고대 0·2·3연마 1800·1810·1815.
    표에 없는 유물 0·1연마(1775·1780), 고대 1·4연마(1805·1820)는 같은 규칙으로 채움).
+   2026-12-23 최대 5단계로 늘림: 한 등급의 5단계 = 바로 위 등급의 0단계 레벨 (희귀 5단계 1725 = 영웅 0단계 1725, 전투정보실 6캐릭터 96부위로 확인), 고대 5단계 = 1825.
    캐릭터 아이템 레벨 = 장비 8 + 장신구 8, 16부위 평균 (소수 둘째 자리까지 버림, 게임 표시 방식) */
-const S2_ILV_BASE = {uncommon:1675, rare:1700, hero:1725, legend:1750, relic:1775, ancient:1800}, S2_ILV_STEP = 5;
-const s2PartIlv = it => (S2_ILV_BASE[it?.grade] ?? 1675) + S2_ILV_STEP * Math.max(0, Math.min(4, (it?.gems|0)));
+const S2_ILV_BASE = {uncommon:1675, rare:1700, hero:1725, legend:1750, relic:1775, ancient:1800}, S2_ILV_STEP = 5, S2_POL_MAX = 5;   // 연마는 최대 5단계 (공지 13623)
+const s2PartIlv = it => (S2_ILV_BASE[it?.grade] ?? 1675) + S2_ILV_STEP * Math.max(0, Math.min(S2_POL_MAX, (it?.gems|0)));
 function s2Ilv(d){
   if(!d?.eq || !d?.ac) return null;
   const all = [...S2_EQ.map(([k])=>d.eq[k]), ...S2_AC.map(([k])=>d.ac[k])];
@@ -2390,7 +2392,7 @@ function s2Norm(d){
     x = (x && typeof x==="object") ? x : {};
     const fx = fixList(x.fx, base.fx, fxDef, rows);
     if(!locked) while(fx.length < rows) fx.push({k:Object.keys(fxDef)[fx.length % rows], v:0});   // 장신구 마력주입은 잠금 없음 → 항상 3줄
-    const out = { grade: S2_GRADE[x.grade] ? x.grade : base.grade, gems: Math.max(0, Math.min(4, num(x.gems, base.gems)|0)),
+    const out = { grade: S2_GRADE[x.grade] ? x.grade : base.grade, gems: Math.max(0, Math.min(S2_POL_MAX, num(x.gems, base.gems)|0)),
              lv: x.lv===null ? null : num(x.lv, base.lv), exp: num(x.exp, base.exp), fx };
     if(base.pol) out.pol = fixList(x.pol, base.pol, FX_EQ, S2_EQ_ROWS);   // 장신구 연마 (장비와 같은 5줄, 나머지는 잠금)
     return out;
@@ -2541,7 +2543,7 @@ function s2Item(side, k, name){
   // 장신구는 윗줄 연마(5) · 아랫줄 마력주입(3). 고대가 아니면 연마 옵션은 해금 전이라 전부 회색
   const opts = it.grade==="ancient" ? it[s2OptKey(side)]||[] : [];
   const dots = side==="ac" ? `<span class="s2-dline">${dotRow(opts, FX_EQ, S2_EQ_ROWS)}</span><span class="s2-dline">${dotRow(it.fx, defs, rows)}</span>` : dotRow(opts, defs, rows);
-  const gems = [1,2,3,4].map(i=>`<button class="s2-gem" data-act="s2-gem" data-side="${side}" data-k="${k}" data-i="${i}" aria-label="${name} 연마 ${i}단계"><img src="${i<=it.gems?GEM_ON:GEM_OFF}" alt=""></button>`).join("");
+  const gems = Array.from({length:S2_POL_MAX}, (_,i)=>i+1).map(i=>`<button class="s2-gem" data-act="s2-gem" data-side="${side}" data-k="${k}" data-i="${i}" aria-label="${name} 연마 ${i}단계"><img src="${i<=it.gems?GEM_ON:GEM_OFF}" alt=""></button>`).join("");
   const id = `s2-${side}-${k}`;
   const lvTxt = it.lv==null ? "" : String(it.lv);
   const expTxt = side==="eq" ? (it.exp>0 ? f2(it.exp) : "") : String(it.exp||0);
@@ -2669,11 +2671,11 @@ function s2ArkGrid(c){
     ${arkLvRow(sp, id)}
   </section>`;
 }
-// 레이드 입장 도식: RAIDS 표에서 줄을 만들고, 캐릭터는 레벨·전투력을 둘 다 만족하는 가장 높은 줄에 놓음
+// 레이드 입장표: RAIDS 표에서 줄을 만들고, 캐릭터는 레벨·전투력을 둘 다 만족하는 가장 높은 줄에 놓음
 const RL_POS = {"벨가르딘":"27%", "세르카":"42%", "지평의 성당":"33%"};   // 그림에서 얼굴이 보이는 세로 위치
 function raidLadder(){
-  const open = !ui.rlClosed;
-  const head = `<button class="s2x-head" data-act="rl-toggle" aria-expanded="${open}"><b>레이드 입장 도식</b><span class="s2x-sum">주황 글씨 = 바로 위 칸까지 필요한 만큼</span>${ICON.chev}</button>`;
+  const open = !!ui.rlOpen;   // 처음엔 닫힘 (원정대 스펙과 같음)
+  const head = `<button class="s2x-head" data-act="rl-toggle" aria-expanded="${open}"><b>레이드 입장표</b><span class="s2x-sum"></span>${ICON.chev}</button>`;
   if(!open) return `<section class="s2x rl">${head}</section>`;
   const steps = Object.entries(RAIDS).flatMap(([t,ds])=>Object.entries(ds).map(([k,r])=>({t, k, lv:r.lv, pw:r.pw}))).sort((a,b)=>b.pw-a.pw);
   const at = steps.map(()=>[]), none = [];
@@ -3150,7 +3152,7 @@ function render(){
   const first = new Map();
   app.querySelectorAll("[data-card]").forEach(el=>first.set(el.dataset.card, el.getBoundingClientRect().top));
   const sheetScroll = app.querySelector(".sheet")?.scrollTop || 0;
-  // 레이드 입장 도식: 캐릭터의 이전 자리 기억 (도식 안에서의 위치)
+  // 레이드 입장표: 캐릭터의 이전 자리 기억 (도식 안에서의 위치)
   const rlPos = () => { const g = app.querySelector(".rl-g")?.getBoundingClientRect(); return new Map(g ? [...app.querySelectorAll("[data-rlkey]")].map(el=>{ const r = el.getBoundingClientRect(); return [el.dataset.rlkey, [r.left-g.left, r.top-g.top]]; }) : []); };
   const prevRl = rlPos();
   // 게이지 이전 값 기억 → 다시 그린 뒤 이전 값에서 새 값으로 움직이게
@@ -3204,7 +3206,7 @@ function render(){
       if(was==null || was===on) return;
       el.animate([{backgroundSize: was ? "100% 100%, auto" : "0% 100%, auto"}, {backgroundSize: on ? "100% 100%, auto" : "0% 100%, auto"}], {duration:320, easing:"ease"});
     });
-    // 레이드 입장 도식: 전투력·레벨이 바뀌면 캐릭터가 이전 칸에서 새 칸으로 움직임
+    // 레이드 입장표: 전투력·레벨이 바뀌면 캐릭터가 이전 칸에서 새 칸으로 움직임
     const nowRl = rlPos();
     app.querySelectorAll("[data-rlkey]").forEach(el=>{
       const a = prevRl.get(el.dataset.rlkey), b = nowRl.get(el.dataset.rlkey); if(!a || !b) return;
@@ -3246,7 +3248,7 @@ document.addEventListener("click", e=>{
     case "pw-del": pwDel(b.dataset.pid); break;
     case "s2-grade": ui.s2Grade = {side:b.dataset.side, k:b.dataset.k}; render(); break;
     case "s2x-toggle": ui.s2ExpOpen = !ui.s2ExpOpen; render(); break;
-    case "rl-toggle": ui.rlClosed = !ui.rlClosed; saveUi(); render(); break;
+    case "rl-toggle": ui.rlOpen = !ui.rlOpen; render(); break;
     case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; render(); } break;
     case "s2-grade-pick": { const g = ui.s2Grade; if(g){ s2SetGrade(g.side, g.k, b.dataset.g); s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
