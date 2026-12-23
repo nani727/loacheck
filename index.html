@@ -838,7 +838,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .ico.glass .in.xr-txt.dispatch{background:linear-gradient(160deg,#D94A9A,#6B1446)}
 .row.xr.island{align-items:flex-start;padding:4px 0}
 .row.xr.island .chk{align-self:center}
-.row.xr.dispatch .gwrap{max-width:180px}
+.row.xr.dispatch .gwrap,.row.xr.rep .gwrap{max-width:180px}
+.row.xr.rep .xr-name{white-space:normal;word-break:keep-all;line-height:1.25}   /* 이름이 길어 두 줄: 게이지 시작 위치를 특수 파견과 맞춤 */
+@media (max-width:430px){.card.expd .row.xr.rep,.card.expd .row.xr.dispatch{gap:8px}}
+.ico.glass .in.xr-txt.rep{background:linear-gradient(160deg,#3FA86A,#14482C)}
+.ico.glass .in.xr-txt.guild{background:linear-gradient(160deg,#5B78D6,#1C2C66)}
 /* ── 모험 섬 ── */
 .exp-item.island{flex:none;align-items:flex-start;padding:8px 10px}
 .exp-item.island .ico.glass{margin-top:2px}
@@ -1134,6 +1138,7 @@ const DEFAULT_ROSTER = [
   {id:"c6",name:"아이언맨이될래요",job:"스카우터",level:1710,chaNum:6},
 ];
 const MAX_GAUGE=5, PARADISE_MAX=5, SIGN_MAX=3, HONOR_MAX=3, HOURGLASS_LV=1730, DISPATCH_MAX=2;
+const REQUEST_MAX=5, REP_MAX=5;   // 모험가 의뢰(캐릭터 일일) / 동료 평판 포인트 획득(원정대 일일): 하루 5번
 const MAX_LIFE=11500, LIFE_TICK=30, TICK_MS=600000, LIFE_USE=4240;
 /* 쿠키 공방 의욕 (주간): 최대 144,000, 10분마다 300씩 '감소' (2026-12-08 사용자 확인). '최대' 버튼 = 가득 채움 */
 const COOKIE_MAX=144000, COOKIE_DROP=300;
@@ -1151,9 +1156,9 @@ function dayLabel(d){ const x=new Date(d*86400e3); return `${x.getUTCMonth()+1}�
 const INV_DEFAULT = [{id:"r1", name:"지옥 열쇠"}, {id:"r2", name:"큐브 입장권"}];
 function freshState(){
   return { v:1,
-    settings:{guardian:true, kurzan:true, guild:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, serka:true, rapport:true, dispatch:true, island:true, voyage:true, sortOnlyAll:false},
+    settings:{guardian:true, kurzan:true, request:true, rep:true, guild:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, serka:true, rapport:true, dispatch:true, island:true, voyage:true, sortOnlyAll:false},
     roster: DEFAULT_ROSTER.map(c=>({...c})), progress:{},
-    expedition:{chaos:false, field:false, estateBox:false, serka:false, rapport:[], dispatch:0, island:false, voyage:false},
+    expedition:{chaos:false, field:false, estateBox:false, serka:false, rapport:[], dispatch:0, rep:0, guild:false, island:false, voyage:false},
     life:{energy:MAX_LIFE, ts:Date.now()},
     cookie:{energy:COOKIE_MAX, ts:Date.now()},
     lastDaily: loaDay(), lastWeekly: loaDay(), updatedAt: Date.now(), apiKey: "",
@@ -1167,7 +1172,8 @@ function normalize(d){
     settings:{...s.settings, ...(d.settings||{})},
     roster: Array.isArray(d.roster) ? d.roster.map(c=>({id:String(c.id), name:String(c.name??""), job:String(c.job??""), level:Number(c.level)||0, chaNum:Number(c.chaNum)||0})) : s.roster,
     progress: (d.progress && typeof d.progress==="object") ? d.progress : {},
-    expedition:{chaos:!!d.expedition?.chaos, field:!!d.expedition?.field, estateBox:!!d.expedition?.estateBox, serka:!!d.expedition?.serka, rapport:Array.isArray(d.expedition?.rapport) ? d.expedition.rapport.filter(x=>typeof x==="string") : [], island:!!d.expedition?.island, voyage:!!d.expedition?.voyage, dispatch:Math.max(0,Math.min(DISPATCH_MAX,Number(d.expedition?.dispatch)||0))},
+    expedition:{chaos:!!d.expedition?.chaos, field:!!d.expedition?.field, estateBox:!!d.expedition?.estateBox, serka:!!d.expedition?.serka, rapport:Array.isArray(d.expedition?.rapport) ? d.expedition.rapport.filter(x=>typeof x==="string") : [], island:!!d.expedition?.island, voyage:!!d.expedition?.voyage, dispatch:Math.max(0,Math.min(DISPATCH_MAX,Number(d.expedition?.dispatch)||0)),
+      rep:Math.max(0,Math.min(REP_MAX,Math.round(Number(d.expedition?.rep)||0))), guild:!!d.expedition?.guild},
     life:{energy:Number(d.life?.energy ?? MAX_LIFE), ts:Number(d.life?.ts || Date.now())},
     cookie:{energy:Math.max(0, Math.min(COOKIE_MAX, Number(d.cookie?.energy ?? COOKIE_MAX) || 0)), ts:Number(d.cookie?.ts || Date.now())},
     lastDaily: Number.isFinite(d.lastDaily) ? d.lastDaily : loaDay(),
@@ -1197,9 +1203,11 @@ function normInv(v){
 function P(id){
   const p = S.progress[id] ||= {};
   p.daily ||= {};
+  p.daily.request = Math.max(0, Math.min(REQUEST_MAX, Math.round(Number(p.daily.request)||0)));   // 모험가 의뢰: 오늘 한 횟수 0~5
+  // 아래 guardian·kurzan·guild는 2026-12-23 웹 화면에서 뺀 예전 숙제. 앱이 아직 읽으므로 저장값만 유지
   // 빈 값만 채움 (객체를 새로 만들면, 애니메이션 중에 기다리던 체크가 옛 객체에 들어가 사라지는 문제가 있었음)
   for (const k of ["guardian","kurzan"]){ const h = (p.daily[k] ||= {}); h.done ??= false; h.gauge ??= 0; h.used ??= 0; }
-  if(!p.dhide || typeof p.dhide!=="object") p.dhide = {};   // 캐릭터별로 숨긴 일일 숙제 {guardian:true, ...}
+  if(!p.dhide || typeof p.dhide!=="object") p.dhide = {};   // 캐릭터별로 숨긴 일일 숙제 {request:true}
   const g = (p.daily.guild ||= {}); g.done ??= false; delete g.gauge; delete g.used;   // 예전 버그로 길드에 붙은 빈 게이지 값 정리
   p.raids ||= {};
   if(!Number.isFinite(p.paradise)) p.paradise = PARADISE_MAX;
@@ -1233,8 +1241,9 @@ function applyResets(){
         h.done = false; h.used = 0;
       }
       p.daily.guild.done = false;
+      p.daily.request = 0;
     }
-    S.expedition = {...S.expedition, chaos:false, field:false, dispatch:0, island:false, voyage:false};   // 영지 상자(주간)는 그대로
+    S.expedition = {...S.expedition, chaos:false, field:false, dispatch:0, rep:0, guild:false, island:false, voyage:false};   // 영지 상자(주간)는 그대로
     S.lastDaily = today; changed = true;
   } else if (passed < 0){ S.lastDaily = today; changed = true; }
   if (S.lastWeekly < weekStart(today)){
@@ -1329,11 +1338,6 @@ function specRollover(){
 }
 
 /* ───────────── 계산 ───────────── */
-function toggleHw(h){
-  if(!("gauge" in h)){ h.done = !h.done; return; }   // 길드 출석은 휴게 게이지가 없음
-  if(!h.done){ const cost = h.gauge >= 1 ? 1 : 0; h.gauge -= cost; h.used = cost; h.done = true; }
-  else { h.gauge = Math.min(MAX_GAUGE, h.gauge + (h.used||0)); h.used = 0; h.done = false; }
-}
 // 생활의 기운: 실제로는 1분에 3씩 꾸준히 쌓임 (10분에 30).
 // 게임 화면은 10분마다 몰아서 보여주는데, 그 기준 시각이 캐릭터 선택·장소 이동 때마다 바뀌고 그때 쌓인 만큼(1분당 3) 정산됨
 // (2026-11-23 사용자 확인: 캐릭터 변경 때 +15, +20 같은 값이 오름) → 사이트는 '실제로 쌓인 양'을 보여줌. 게임 화면은 이보다 0~29 늦게 따라옴
@@ -1394,25 +1398,23 @@ function raidsOf(c){
       earned: gates.slice(0,cleared).reduce((a,b)=>a+b,0), max: gates.reduce((a,b)=>a+b,0)};
   });
 }
-// 설정의 '표시할 숙제'에서 켠 것만 (앱 AppSettings.showsDaily / visibleGaugeHomeworks와 같음)
+// 설정의 '표시할 숙제'에서 켠 것만
 // c를 주면 그 캐릭터에서 숨긴 일일 숙제(톱니바퀴 → 눈 아이콘, progress[id].dhide)도 뺌
 const dHidden = (c, k) => !!(c && P(c.id).dhide[k]);
-const shownGauge = c => ["guardian","kurzan"].filter(k=>S.settings[k]!==false && !dHidden(c,k));
-const shownDaily = c => [...shownGauge(c), ...(S.settings.guild && !dHidden(c,"guild") ? ["guild"] : [])];
-const dailyDone = c => { const d=P(c.id).daily; return shownDaily(c).every(k=>d[k].done); };
+const DAILY = ["request"];   // 캐릭터 일일 숙제 (지금은 모험가 의뢰 하나)
+const shownDaily = c => DAILY.filter(k=>S.settings[k]!==false && !dHidden(c,k));
+const hwDone = (c, k) => k==="request" && P(c.id).daily.request >= REQUEST_MAX;
+const dailyDone = c => shownDaily(c).every(k=>hwDone(c,k));
 const hasHourglass = c => (Number(c.level)||0) >= HOURGLASS_LV;
 const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || raidsOf(c).every(r=>r.full)) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal) && (!S.settings.sign||p.sign>=SIGN_MAX)
   && (S.settings.honor===false||p.honor===0) && (S.settings.hourglass===false||!hasHourglass(c)||p.hourglass) && (S.settings.blood===false||p.blood); };
-const gaugeSum = c => { const d=P(c.id).daily; return shownGauge(c).reduce((a,k)=>a + d[k].gauge + (S.settings.sortOnlyAll ? d[k].used : 0), 0); };
 // 아이템 레벨 표시: 1712.50 (앱 formatItemLevel과 같음)
 const fmtLv = v => (Number(v)||0).toFixed(2);
-// '카던' 이름은 레벨에 따라 다름 (저장 키는 그대로 kurzan, 앱 chaosContentName과 같음)
-const chaosName = lv => (Number(lv)||0) < 1640 ? "카오스 던전" : (Number(lv)||0) < 1730 ? "쿠르잔 전선" : "혼돈의 균열";
 const goldOf = c => raidsOf(c).reduce((a,r)=>({earned:a.earned+r.earned, max:a.max+r.max}), {earned:0,max:0});
 const bySlot = (a,b) => a.chaNum-b.chaNum || a.name.localeCompare(b.name,"ko");
 // 캐릭터 선택에서 고른 캐릭터는 일일·주간 모두 맨 위
 const pinCmp = (a,b) => (b.id===ui.pin) - (a.id===ui.pin);
-function dailyCmp(a,b){ const p=pinCmp(a,b); if(p) return p; if(ui.sortSlot) return bySlot(a,b); return (dailyDone(a)-dailyDone(b)) || (gaugeSum(b)-gaugeSum(a)) || a.name.localeCompare(b.name,"ko"); }
+function dailyCmp(a,b){ const p=pinCmp(a,b); if(p) return p; if(ui.sortSlot) return bySlot(a,b); return (dailyDone(a)-dailyDone(b)) || a.name.localeCompare(b.name,"ko"); }
 function weeklyCmp(a,b){ const p=pinCmp(a,b); if(p) return p; if(ui.sortSlot) return bySlot(a,b); const ga=goldOf(a), gb=goldOf(b); return (weeklyDone(a)-weeklyDone(b)) || ((gb.max-gb.earned)-(ga.max-ga.earned)) || a.name.localeCompare(b.name,"ko"); }
 
 // 정렬은 0.4초 늦게 따라감 (체크하자마자 카드가 튀지 않게)
@@ -1621,7 +1623,7 @@ const ICON = {
 const chk = (on, act, attrs, label) => `<button class="chk" aria-pressed="${on}" aria-label="${esc(label)}" data-act="${act}" ${attrs}>${CHECK}</button>`;
 const gauge = (v, n, color, key) => `<div class="gauge" ${key?`data-gkey="${key}"`:""} style="--v:${Math.max(0,Math.min(1,v/n))};--n:${n};--c:var(${color})"></div>`;
 // 게이지 + 값 표시. 누르거나 끌어서 조절 (앱 SlidableGauge와 같은 동작)
-const SLIDE_TEXT = { dispatch:v=>`${v}/${DISPATCH_MAX}`, rest:v=>`${v%1?v.toFixed(1):v}칸`, para:v=>`${v}`, sign:v=>`${v}/${SIGN_MAX}`, honor:v=>`${v}/${HONOR_MAX}` };
+const SLIDE_TEXT = { dispatch:v=>`${v}/${DISPATCH_MAX}`, request:v=>`${v}/${REQUEST_MAX}`, rep:v=>`${v}/${REP_MAX}`, para:v=>`${v}`, sign:v=>`${v}/${SIGN_MAX}`, honor:v=>`${v}/${HONOR_MAX}` };
 const slideGauge = (kind, id, k, v, n, step, color, label) =>
   `<div class="gwrap slide" data-slide="${kind}" data-id="${id}" data-k="${k||""}" data-max="${n}" data-step="${step}" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${v}">${gauge(v,n,color,`${kind}-${id}-${k||""}`)}<span class="gval num">${SLIDE_TEXT[kind](v)}</span></div>`;
 
@@ -1689,7 +1691,7 @@ function dailyPanel(){
   </section>`;
 }
 
-/* ── 원정대 일일 숙제 카드: 카오스 게이트 · 필드 보스 · 모험 섬 · 특수 파견 ──
+/* ── 원정대 일일 숙제 카드: 카오스 게이트 · 필드 보스 · 모험 섬 · 항해 협동 · 특수 파견 · 동료 평판 · 길드 출석 ──
    캐릭터 카드처럼 끝낸 줄은 스르륵 숨기고, 아래 '완료한 숙제 N개 보기'를 누르면 한꺼번에 펼침 (ui.showExpDone) */
 function expRows(){
   const d = dow(loaDay()), x = S.expedition, rows = [];
@@ -1699,6 +1701,8 @@ function expRows(){
   // 항해 협동: 캘린더를 아직 못 받았으면 보여주고, 받았는데 오늘 없으면 숨김
   if(S.settings.voyage!==false && (!S.apiKey || !CAL?.voyages || voyagesToday().length)) rows.push({k:"voyage", done:!!x.voyage});
   if(S.settings.dispatch!==false) rows.push({k:"dispatch", done:(x.dispatch||0) >= DISPATCH_MAX});
+  if(S.settings.rep!==false) rows.push({k:"rep", done:(x.rep||0) >= REP_MAX});
+  if(S.settings.guild!==false) rows.push({k:"guild", done:!!x.guild});
   return rows;
 }
 function expCard(){
@@ -1708,7 +1712,8 @@ function expCard(){
   const html = rows.filter(r=>show || !r.done).map(r=>
     r.k==="chaos" ? simpleExpRow("chaos", "카오스 게이트", ICON_CHAOS) :
     r.k==="field" ? simpleExpRow("field", "필드 보스", ICON_BOSS) :
-    r.k==="island" ? islandRow() : r.k==="voyage" ? voyageRow() : dispatchRow()).join("");
+    r.k==="island" ? islandRow() : r.k==="voyage" ? voyageRow() :
+    r.k==="rep" ? repRow() : r.k==="guild" ? guildRow() : dispatchRow()).join("");
   return `<article class="card expd ${all?"done":""}" data-card="expd">
     <div class="chead"><span class="cname">원정대 일일 숙제</span>${all?`<span class="ctag">완료</span>`:""}</div>
     ${html}
@@ -1725,6 +1730,17 @@ function dispatchRow(){
   const v = S.expedition.dispatch || 0, done = v >= DISPATCH_MAX;
   return `<div class="row xr dispatch ${done?"on":""}"><span class="ico glass"><span class="in xr-txt dispatch">파견</span></span><span class="xr-name">특수 파견</span>${slideGauge("dispatch","exp","",v,DISPATCH_MAX,1,"--dispatch","특수 파견")}<span class="spacer"></span>
     <div class="step"><button class="sbtn" data-act="dispatch" data-d="-1" aria-label="특수 파견 줄이기">−</button><button class="sbtn" data-act="dispatch" data-d="1" aria-label="특수 파견 늘리기">+</button></div></div>`;
+}
+// 동료 평판 포인트 획득 (0/5에서 시작, 5/5면 완료)
+function repRow(){
+  const v = S.expedition.rep || 0, done = v >= REP_MAX, name = "동료 평판 포인트 획득";
+  return `<div class="row xr rep ${done?"on":""}"><span class="ico glass"><span class="in xr-txt rep">평판</span></span><span class="xr-name">${name}</span>${slideGauge("rep","exp","",v,REP_MAX,1,"--kurzan",name)}<span class="spacer"></span>
+    <div class="step"><button class="sbtn" data-act="rep" data-d="-1" aria-label="${name} 줄이기">−</button><button class="sbtn" data-act="rep" data-d="1" aria-label="${name} 늘리기">+</button></div></div>`;
+}
+// 길드 출석 (2026-12-23 캐릭터 숙제에서 원정대 숙제로 옮김)
+function guildRow(){
+  const on = !!S.expedition.guild;
+  return `<div class="row xr ${on?"on":""}"><span class="ico glass"><span class="in xr-txt guild">길드</span></span><span class="xr-name">길드 출석</span><span class="spacer"></span>${chk(on,"exp",`data-k="guild"`,"길드 출석 완료")}</div>`;
 }
 // 모험 섬 (오늘의 섬 목록·시간은 로스트아크 API 캘린더에서)
 function islandRow(){
@@ -1767,26 +1783,20 @@ function voyageRow(){
 
 function dailyCard(c){
   const d = P(c.id).daily, done = dailyDone(c);
-  const warn = shownGauge(c).some(k=>d[k].gauge>=MAX_GAUGE && !d[k].done);
   const hid = k => dHidden(c, k);
   // 톱니바퀴(숨기기 설정) 중: 줄마다 눈 아이콘 — 뜬 눈 = 보임(누르면 숨김), 감은 눈 = 숨김(누르면 보임)
   const eye = (k, label) => ui.dhEdit ? `<button class="eye-btn ${hid(k)?"off":""}" data-act="dh-eye" data-id="${c.id}" data-k="${k}" aria-pressed="${!hid(k)}" aria-label="${esc(c.name)} ${label} ${hid(k)?"숨김 — 누르면 보이기":"보임 — 누르면 숨기기"}" title="${hid(k)?"숨김 (누르면 보이기)":"보임 (누르면 숨기기)"}">${hid(k)?ICON.eyeOff:ICON.eye}</button>` : "";
-  const row = (k, label, color) => {
-    const h = d[k];
-    return `<div class="row ${hid(k)?"hw-off":""}">${eye(k,label)}<span class="lbl">${label}</span>
-      ${slideGauge("rest", c.id, k, h.gauge, MAX_GAUGE, 0.5, color, `${c.name} ${label} 휴식 게이지`)}
-      <span class="spacer"></span>${chk(h.done,"hw",`data-id="${c.id}" data-k="${k}"`,`${c.name} ${label} 완료`)}</div>`;
-  };
+  // 게이지로 세는 숙제 한 줄 (이정표 미션과 같은 모양: 게이지를 누르거나 끌기, −/+ 버튼)
+  const row = (k, label, max, color) => `<div class="row ${hid(k)?"hw-off":""}">${eye(k,label)}<span class="lbl">${label}</span>${slideGauge(k, c.id, "", d[k], max, 1, color, `${c.name} ${label}`)}<span class="spacer"></span>
+      <div class="step"><button class="sbtn" data-act="${k}" data-id="${c.id}" data-d="-1" aria-label="${esc(c.name)} ${label} 줄이기">−</button><button class="sbtn" data-act="${k}" data-id="${c.id}" data-d="1" aria-label="${esc(c.name)} ${label} 늘리기">+</button></div></div>`;
   // 끝낸 일일 숙제는 숨김. '완료한 숙제 N개 보기' 또는 수정 모드에서 다시 보임 (앱 DailyCharacterCard와 같은 동작)
   const showCleared = ui.edit || ui.dhEdit || ui.showClearedDaily.has(c.id);
-  const show = k => ui.dhEdit || (!hid(k) && (showCleared || !d[k].done));
-  const clearedCount = shownDaily(c).filter(k=>d[k].done).length;
+  const show = k => ui.dhEdit || (!hid(k) && (showCleared || !hwDone(c,k)));
+  const clearedCount = shownDaily(c).filter(k=>hwDone(c,k)).length;
   const allHidden = !shownDaily(c).length;
-  return `<article class="card ${done?"done":""} ${warn?"warn":""} ${ui.pin===c.id?"pinned":""}" data-card="d-${c.id}">
-    <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${warn?`<span class="ctag">휴게 가득</span>`:allHidden?`<span class="ctag">모두 숨김</span>`:done?`<span class="ctag">완료</span>`:""}</div>
-    ${S.settings.guardian!==false && show("guardian") ? row("guardian","가디언 토벌","--guardian") : ""}
-    ${S.settings.kurzan!==false && show("kurzan") ? row("kurzan",chaosName(c.level),"--kurzan") : ""}
-    ${S.settings.guild && show("guild") ? `<div class="row ${hid("guild")?"hw-off":""}">${eye("guild","길드 출석")}<span class="lbl">길드 출석</span><span class="spacer"></span>${chk(d.guild.done,"hw",`data-id="${c.id}" data-k="guild"`,`${c.name} 길드 출석 완료`)}</div>` : ""}
+  return `<article class="card ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="d-${c.id}">
+    <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${allHidden?`<span class="ctag">모두 숨김</span>`:done?`<span class="ctag">완료</span>`:""}</div>
+    ${S.settings.request!==false && show("request") ? row("request","모험가 의뢰",REQUEST_MAX,"--guardian") : ""}
     ${clearedCount && !ui.edit && !ui.dhEdit ? `<button class="cleared-toggle" data-act="show-cleared-daily" data-id="${c.id}" aria-expanded="${showCleared}">${showCleared ? "완료한 숙제 숨기기" : `완료한 숙제 ${clearedCount}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
   </article>`;
 }
@@ -2778,10 +2788,8 @@ function settingsSheet(){
         <div class="api-row"><button class="mainbtn" style="flex:1" data-act="api-apply">적용</button><button class="tool" data-act="api-cancel">취소</button></div>` : ""}
     </div></div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">표시할 숙제</h3><div class="group">
-      <p class="fine" style="padding-top:10px">켠 숙제만 화면에 보이고, '다 했는지' 판단과 정렬에도 켠 숙제만 쓰여요. 휴식 게이지는 꺼둔 동안에도 계속 쌓여요.</p>
-      ${sw("guardian","가디언 토벌","일일")}
-      ${sw("kurzan","카던","일일 · 레벨에 따라 카오스 던전 / 쿠르잔 전선 / 혼돈의 균열")}
-      ${sw("guild","길드 출석","일일")}
+      <p class="fine" style="padding-top:10px">켠 숙제만 화면에 보이고, '다 했는지' 판단과 정렬에도 켠 숙제만 쓰여요.</p>
+      ${sw("request","모험가 의뢰","일일 · 캐릭터당 하루 5번 (다 하면 숨김)")}
       ${sw("raids","주간 레이드","주간 · 레이드 관문과 골드")}
       ${sw("paradise","낙원:천상","주간")}
       ${sw("medal","클리어 메달 교환","주간")}
@@ -2790,6 +2798,8 @@ function settingsSheet(){
       ${sw("hourglass","할의 모래시계","주간 · 1730 이상 캐릭터만")}
       ${sw("blood","혈석 교환","주간")}
       ${sw("dispatch","특수 파견","일일 · 원정대 공통, 하루 2회 (다 하면 숨김)")}
+      ${sw("rep","동료 평판 포인트 획득","일일 · 원정대 공통, 하루 5번 (다 하면 숨김)")}
+      ${sw("guild","길드 출석","일일 · 원정대 공통, 1번")}
       ${sw("island","모험 섬","일일 · 원정대 공통 (오늘의 섬은 로스트아크 API로 불러옴)")}
       ${sw("voyage","항해 협동","일일 · 원정대 공통 (오늘 열리는 날만, 로스트아크 API로 불러옴)")}
       ${sw("estateBox","영지 활동 지원 상자 구입","주간 · 원정대 공통")}
@@ -2802,9 +2812,6 @@ function settingsSheet(){
       <div class="opt"><div><b>알림 소리</b><small id="vol-text">${ui.volume>0 ? `음량 ${ui.volume}%` : "소리 끔"}</small></div><input id="alarm-vol" class="vol" type="range" min="0" max="100" step="5" value="${ui.volume}" aria-label="알림 소리 크기"></div>
       <div class="opt"><div><b>테스트</b><small>'5초 뒤'를 누르고 게임 화면으로 돌아가서 알림이 보이는지 확인해 보세요.</small></div><button class="tool" data-act="alarm-test">지금</button><button class="tool" data-act="alarm-test5">5초 뒤</button></div>
       <p class="fine" style="padding:8px 0 10px">게임 위에 알림이 안 보이면: 게임을 <b>창 모드 / 전체 창 모드(테두리 없는 창)</b>로 하고, Windows 설정 → 시스템 → 알림에서 <b>방해 금지(집중 지원)</b>와 '게임할 때 알림 끄기'를 꺼 주세요. 소리는 사이트를 연 뒤 한 번이라도 화면을 클릭해 둬야 나요.</p>
-    </div></div>
-    <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">정렬</h3><div class="group">
-      ${sw("sortOnlyAll","모든 숙제를 했을 때만 정렬","켜면 일일 숙제를 다 끝내기 전까지 카드가 제자리를 지킵니다.")}
     </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">내 원정대</h3><div class="group"><div class="roster">
       <div class="rrow head"><span>이름</span><span>직업</span><span>레벨</span><span>순서</span><span></span></div>
@@ -2866,7 +2873,7 @@ const palName = i => sceneOf(LOOK.bg).names[i];
 const pvKey = n => (n>=1 && n<=5) ? sceneOf(LOOK.bg).key + n : String(n);   // CSS data-pal / data-pv 값
 /* 색 자리 (사용자 지정에서 바꿀 수 있는 곳) — CSS의 --p-* 와 같은 값 */
 const PAL_SLOTS = [
-  ["accent","강조색","스펙 현황·전투력·휴게 가득 글씨, 고른 캐릭터 윤곽선"], ["text","기본색","제목·캐릭터 이름 등 기본 글씨 (다크 모드)"], ["sub","보조색","레벨·날짜 등 흐린 글씨 (다크 모드)"], ["g1","게이지 1","가디언·낙원"], ["g2","게이지 2","카던·이정표·생활의 기운"],
+  ["accent","강조색","스펙 현황·전투력·휴게 가득 글씨, 고른 캐릭터 윤곽선"], ["text","기본색","제목·캐릭터 이름 등 기본 글씨 (다크 모드)"], ["sub","보조색","레벨·날짜 등 흐린 글씨 (다크 모드)"], ["g1","게이지 1","모험가 의뢰·낙원"], ["g2","게이지 2","동료 평판·이정표·생활의 기운"],
   ["g3","게이지 3","특수 파견"], ["g4","게이지 4","명예 부여"], ["gold","골드","골드 막대·골드 글씨"],
   ["chk","체크박스","체크박스·선택 표시"], ["warn","휴게 가득","휴게 가득 윤곽선"]];
 const PAL_SET = [
@@ -2976,7 +2983,7 @@ function palPreview(n){
     <p class="pv-name" id="pal-pv-name">미리보기 · ${n>=1&&n<=5?n+" ":""}${palName(n)}</p>
     <div class="pv-card" ${slotAttr("warn")}>
       <div class="pv-head"><b><span ${slotAttr("text")}>라바샤</span><span class="pv-tag" ${slotAttr("accent")}>휴게 가득</span></b><small><span ${slotAttr("sub")}>소울이터 · 1741.66</span> · <i ${slotAttr("accent")}>전투력 2,924.75</i></small></div><span class="pv-spec" ${slotAttr("accent")}>스펙 현황</span>
-      ${row("가디언", 90, "--p-g1", true)}${row("카던", 40, "--p-g2", false)}${row("파견", 66, "--p-g3")}${row("명예", 66, "--p-g4")}${row("골드", 80, "--p-gold")}
+      ${row("의뢰", 90, "--p-g1", true)}${row("평판", 40, "--p-g2", false)}${row("파견", 66, "--p-g3")}${row("명예", 66, "--p-g4")}${row("골드", 80, "--p-gold")}
     </div>
     <div class="pv-pin" ${slotAttr("accent")}><span><b ${slotAttr("text")}>베샤멜</b> <span ${slotAttr("sub")} style="color:var(--p-sub)">데모닉 · Lv.1726.67</span></span><span>바로가기로 고른 캐릭터</span></div></div>`;
 }
@@ -3180,20 +3187,15 @@ document.addEventListener("click", e=>{
     case "pin": ui.pin = ui.pin===id ? null : id; dOrd.order=wOrd.order=null; saveUi(); render(); break;
     case "settings": { if(ui.settings) break; const fromMenu = ui.menu && history.state?.menu; ui.menu=false; ui.settings=true; ui.armDel=null; if(!ui.apiName) ui.apiName=[...S.roster].sort(bySlot)[0]?.name||""; if(fromMenu) replaceNav(); else pushNav(); render(); break; }
     case "close": case "close-bg": closeSettings(); break;
-    case "hw": { const h=P(id).daily[b.dataset.k];
-      // 체크해서 숨겨지는 줄은 스르륵 접힌 뒤 사라짐
-      const hides = !h.done && !ui.edit && !ui.dhEdit && !ui.showClearedDaily.has(id);
-      const after = !h.done ? h.gauge - (h.gauge>=1 ? 1 : 0) : h.gauge;
-      finishRow(b.closest(".row"), hides, ()=>toggleHw(P(id).daily[b.dataset.k]), {ratio:after/MAX_GAUGE, text:SLIDE_TEXT.rest(after)}); break; }
+    case "request": setRequest(b, id, Math.max(0, Math.min(REQUEST_MAX, P(id).daily.request + Number(b.dataset.d)))); break;
     case "dh-edit": ui.dhEdit = !ui.dhEdit; render(); break;
     case "look-bg": switchBg(b.dataset.v); applyLook(); render(); break;
     case "look-edge": LOOK.edge = Number(b.dataset.v); applyLook(); render(); break;
     case "look-pal": LOOK.pal = Number(b.dataset.v); PALPICK = null; applyLook(); render(); break;
     case "pal-reset": LOOK.custom = palBaseSet(); PALPICK = null; applyLook(); render(); break;
     case "dh-eye": { const m = P(id).dhide, k = b.dataset.k; if(m[k]) delete m[k]; else m[k] = true; commit(); break; }
-    case "gauge": { const h=P(id).daily[b.dataset.k]; h.gauge=Math.max(0,Math.min(MAX_GAUGE,h.gauge+Number(b.dataset.d))); commit(); break; }
     case "exp": { const k = b.dataset.k;
-      if(k==="chaos" || k==="field"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
+      if(k==="chaos" || k==="field" || k==="guild"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
       if(EXP_WEEKLY.some(x=>x.k===k)){ const row = b.closest(".row"); finishRow(row, !S.expedition[k] && !ui.showWExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
       S.expedition[k]=!S.expedition[k]; commit(); break; }
     case "rapport": { const n = b.dataset.v, list = rapportDoneList();
@@ -3208,7 +3210,7 @@ document.addEventListener("click", e=>{
       break; }
     case "rapport-undo": { const list = rapportDoneList(); S.expedition.rapport = list.slice(0, -1); commit(); break; }
     case "show-wexp-done": ui.showWExpDone = !ui.showWExpDone; render(); break;
-    case "dispatch": setDispatch(b, Math.max(0, Math.min(DISPATCH_MAX, (S.expedition.dispatch || 0) + Number(b.dataset.d)))); break;
+    case "dispatch": case "rep": setExpCount(b, b.dataset.act, (S.expedition[b.dataset.act] || 0) + Number(b.dataset.d)); break;
     case "toast-close": closeToast(b.dataset.t); break;
     case "toast-done": { S.expedition[b.dataset.k]=true; commit();
       const t=document.getElementById(b.dataset.t), left=(t?.dataset.items||"").split(",").filter(k=>k && k!==b.dataset.k);
@@ -3322,10 +3324,16 @@ function finishRow(rowEl, hides, apply, gaugeTo){
     delayedApply(apply, wait + 290);
   } else { apply(); commit(); }
 }
-// 특수 파견: 2/2가 되면 게이지가 먼저 차오른 뒤 스르륵 접힘
-function setDispatch(srcEl, v){
-  const was = (S.expedition.dispatch || 0) >= DISPATCH_MAX;
-  finishRow(srcEl?.closest(".row"), v>=DISPATCH_MAX && !was && !ui.showExpDone, ()=>{ S.expedition.dispatch = v; }, {ratio:v/DISPATCH_MAX, text:SLIDE_TEXT.dispatch(v)});
+// 원정대 일일 게이지 (특수 파견 0~2 / 동료 평판 0~5): 다 차면 게이지가 먼저 차오른 뒤 스르륵 접힘
+const EXP_MAX = {dispatch:DISPATCH_MAX, rep:REP_MAX};
+function setExpCount(srcEl, k, n){
+  const max = EXP_MAX[k], v = Math.max(0, Math.min(max, n)), was = (S.expedition[k] || 0) >= max;
+  finishRow(srcEl?.closest(".row"), v>=max && !was && !ui.showExpDone, ()=>{ S.expedition[k] = v; }, {ratio:v/max, text:SLIDE_TEXT[k](v)});
+}
+// 모험가 의뢰 (캐릭터 일일, 0~5): 5/5가 되면 접힘
+function setRequest(srcEl, id, v){
+  const was = P(id).daily.request >= REQUEST_MAX;
+  finishRow(srcEl?.closest(".row"), v>=REQUEST_MAX && !was && !ui.dhEdit && !ui.edit && !ui.showClearedDaily.has(id), ()=>{ P(id).daily.request = v; }, {ratio:v/REQUEST_MAX, text:SLIDE_TEXT.request(v)});
 }
 // 주간 게이지 값 바꾸기 (버튼·슬라이더 공용). 끝나서 숨겨지면 접는 애니메이션
 function setWeekly(srcEl, id, kind, v){
@@ -3337,7 +3345,7 @@ function setWeekly(srcEl, id, kind, v){
 }
 
 /* ───────────── 게이지 슬라이더 (누르거나 끌어서 조절) ───────────── */
-// 끄는 동안 게이지가 손가락을 따라오고, 놓으면 가장 가까운 정수(휴게는 0.5칸)로 맞춰 저장
+// 끄는 동안 게이지가 손가락을 따라오고, 놓으면 가장 가까운 정수로 맞춰 저장
 let slide = null;
 function slideRatio(e){ const r = slide.g.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
 function slideShow(e){
@@ -3347,9 +3355,9 @@ function slideShow(e){
   return snapped;
 }
 function slideApply(v){
-  const {kind, id, k, w} = slide; slide = null;
-  if(kind==="rest"){ P(id).daily[k].gauge = Math.max(0, Math.min(MAX_GAUGE, v)); commit(); }
-  else if(kind==="dispatch"){ setDispatch(w, Math.max(0, Math.min(DISPATCH_MAX, v))); }
+  const {kind, id, w} = slide; slide = null;
+  if(kind==="request") setRequest(w, id, v);
+  else if(kind in EXP_MAX) setExpCount(w, kind, v);
   else setWeekly(w, id, kind, v);
 }
 document.addEventListener("pointerdown", e=>{
