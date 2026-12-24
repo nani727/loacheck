@@ -886,12 +886,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .row.xr.island .chk{align-self:center}
 .row.xr.rep .gwrap{max-width:180px}
 .row.xr.rep .xr-name{white-space:normal;word-break:keep-all;line-height:1.25}   /* 이름이 길어 두 줄 */
-.row.xr.fish .xr-name{width:auto}
-.row.xr.fish .bar{flex:1 1 0;min-width:40px}
-.row.xr.fish .life-cur{width:3.4ch}
-.row.xr.fish .life-nums{flex:none;order:0;font-weight:700}
-.row.xr.fish .save{display:none;flex:none;background:var(--kurzan);color:#fff}
-.row.xr.fish.editing .save{display:inline-block}
 .ico.glass .in.xr-txt.fish{background:linear-gradient(160deg,#3B8FE0,#123A6B)}
 .ico.glass .in.xr-txt.compass{background:linear-gradient(160deg,#D9A32B,#6B4708);font-size:10px}
 .ico.glass .in.xr-txt.rep{background:linear-gradient(160deg,#3FA86A,#14482C)}
@@ -1241,7 +1235,7 @@ const REQUEST_MAX=5, REP_MAX=5;   // 모험가 의뢰(캐릭터 일일, 하루 5
 const MAX_LIFE=11500, LIFE_TICK=30, TICK_MS=600000, LIFE_USE=4240;
 const COOKIE_MAX=144000;   // 쿠키 공방은 2026-12-23 화면에서 삭제. 저장값(cookie)만 지키려고 남겨 둠
 const DAYS=["일","월","화","수","목","금","토"];
-const FISH_MAX=30;   // 미끼 교환: 일주일에 30번 (원정대 공통)
+const FISH_MAX=30;   // 미끼 제작: 체크하면 30, 풀면 0으로 저장 (예전 횟수 입력 때의 저장값과 호환)
 const BOSS_DAYS=[2,5,0];   // 월드 보스: 화·금·일
 
 /* ───────────── 로아 시간 (한국 06:00 기준) ───────────── */
@@ -1967,18 +1961,10 @@ function dailyCard(c){
 // 주간 원정대 숙제 (체크 하나씩, 수요일 06시 초기화). k = 설정 키이자 expedition 저장 키
 const EXP_WEEKLY = [
   {k:"estateBox", name:"영지 활동 지원 상자 구입", ico:"영지", cls:"estate"},
-  {k:"fish", name:"미끼 교환", ico:"미끼", cls:"fish"},   // 체크 대신 횟수 입력 (fishRow)
+  {k:"fish", name:"미끼 제작", ico:"미끼", cls:"fish"},
   {k:"compass", name:"황금 나침반", ico:"나침반", cls:"compass"},
 ];
 const expWDone = k => k==="fish" ? S.expedition.fish >= FISH_MAX : !!S.expedition[k];
-// 미끼 교환: 생활의 기운처럼 숫자를 눌러 이번 주에 한 횟수를 입력, 30이면 완료
-function fishRow(x){
-  const v = S.expedition.fish, on = v >= FISH_MAX;
-  return `<div class="row xr fish ${on?"on":""} ${ui.fishEditing?"editing":""}"><span class="ico glass"><span class="in xr-txt ${x.cls}">${x.ico}</span></span><span class="xr-name">${x.name}</span>
-    <div class="bar"><i data-bkey="fish" style="width:${v/FISH_MAX*100}%"></i></div>
-    <span class="num life-nums"><input id="fish-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="이번 주 미끼 교환 횟수 (눌러서 고치기)" value="${ui.fishEditing ? esc(ui.fishInput) : v}" size="2"><span class="note">/ ${FISH_MAX}</span></span>
-    <button class="pbtn sm save" id="fish-save" data-act="fish-save">저장</button></div>`;
-}
 function weeklyPanel(){
   const order = settle(wOrd, weeklyTarget(), false);
   const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
@@ -1996,13 +1982,13 @@ function weeklyPanel(){
   </section>`;
 }
 
-/* ── 원정대 주간 숙제 카드: 영지 활동 지원 상자 구입 · 미끼 교환 · 황금 나침반 ──
+/* ── 원정대 주간 숙제 카드: 영지 활동 지원 상자 구입 · 미끼 제작 · 황금 나침반 ──
    일일 원정대 카드와 같음: 끝낸 줄은 숨기고 '완료한 숙제 N개 보기'로 한꺼번에 펼침 (ui.showWExpDone) */
 function expWeeklyCard(){
   const items = EXP_WEEKLY.filter(x=>S.settings[x.k]!==false); if(!items.length) return "";
   const doneN = items.filter(x=>expWDone(x.k)).length, all = doneN===items.length, show = !!ui.showWExpDone;
   if(!doneN) ui.showWExpDone = false;
-  const rows = items.filter(x=>show || !expWDone(x.k)).map(x=>{ if(x.k==="fish") return fishRow(x); const on = !!S.expedition[x.k];
+  const rows = items.filter(x=>show || !expWDone(x.k)).map(x=>{ const on = expWDone(x.k);
     return `<div class="row xr ${on?"on":""}"><span class="ico glass"><span class="in xr-txt ${x.cls}">${x.ico}</span></span><span class="xr-name wide">${x.name}</span><span class="spacer"></span>${chk(on,"exp",`data-k="${x.k}"`,`${x.name} 완료`)}</div>`; }).join("");
   return `<article class="card expd ${all?"done":""}" data-card="wexpd">
     <div class="chead"><span class="cname">원정대 주간 숙제</span>${all?`<span class="ctag">완료</span>`:""}</div>
@@ -3094,7 +3080,7 @@ function settingsSheet(){
       ${sw("island","모험 섬","일일 · 원정대 공통 (오늘의 섬은 로스트아크 API로 불러옴)")}
       ${sw("voyage","항해 협동","일일 · 원정대 공통 (오늘 열리는 날만, 로스트아크 API로 불러옴)")}
       ${sw("estateBox","영지 활동 지원 상자 구입","주간 · 원정대 공통")}
-      ${sw("fish","미끼 교환","주간 30회 · 원정대 공통")}
+      ${sw("fish","미끼 제작","주간 · 원정대 공통")}
       ${sw("compass","황금 나침반","주간 · 원정대 공통")}
     </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">알림 (이 브라우저)</h3><div class="group">
@@ -3529,7 +3515,7 @@ document.addEventListener("click", e=>{
     case "dh-eye": { const m = P(id).dhide, k = b.dataset.k; if(m[k]) delete m[k]; else m[k] = true; commit(); break; }
     case "exp": { const k = b.dataset.k;
       if(k==="world" || k==="guild" || k==="winter"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
-      if(EXP_WEEKLY.some(x=>x.k===k)){ const row = b.closest(".row"); finishRow(row, !S.expedition[k] && !ui.showWExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
+      if(EXP_WEEKLY.some(x=>x.k===k)){ const row = b.closest(".row"); finishRow(row, !expWDone(k) && !ui.showWExpDone, ()=>{ S.expedition[k] = k==="fish" ? (expWDone(k) ? 0 : FISH_MAX) : !S.expedition[k]; }); break; }
       S.expedition[k]=!S.expedition[k]; commit(); break; }
     case "show-wexp-done": ui.showWExpDone = !ui.showWExpDone; render(); break;
     case "toast-close": closeToast(b.dataset.t); break;
@@ -3577,7 +3563,6 @@ document.addEventListener("click", e=>{
     case "setting": S.settings[b.dataset.k]=!S.settings[b.dataset.k]; commit(); break;
     case "life-use": { const now=Date.now(), st=lifeStatus(now); S.life={energy:Math.max(0, Math.round((st.exact-LIFE_USE)*1000)/1000), ts:now}; flash("use"); commit(); break; }
     case "life-save": lifeSave(); break;
-    case "fish-save": fishSave(); break;
     case "add": { const id2="c"+Date.now().toString(36); const next=Math.max(0,...S.roster.map(c=>c.chaNum))+1; S.roster.push({id:id2,name:"새 캐릭터",job:"",level:1710,chaNum:next}); commit(); setTimeout(()=>{ const el=document.getElementById("r-name-"+id2); el&&el.select(); },0); break; }
     case "del": if(ui.armDel!==id){ ui.armDel=id; render(); } else { S.roster=S.roster.filter(c=>c.id!==id); delete S.progress[id]; ui.armDel=null; commit(); } break;
   }
@@ -3939,27 +3924,8 @@ document.addEventListener("focusout", e=>{
   ui.lifeEditing = false; ui.lifeInput = "";      // 저장 안 하고 나가면 원래 값으로
   e.target.value = fmt(lifeStatus().cur); e.target.closest(".life-top")?.classList.remove("editing");
 });
-// 미끼 교환 횟수 고치기 (생활의 기운과 같은 방식)
-function fishSave(){
-  const v = parseInt(ui.fishInput, 10), el = document.getElementById("fish-cur");
-  ui.fishEditing = false; ui.fishInput = "";
-  const next = Number.isFinite(v) ? Math.max(0,Math.min(FISH_MAX,v)) : S.expedition.fish;
-  if(el){ el.value = next; el.blur(); el.closest(".row")?.classList.remove("editing"); }
-  finishRow(el?.closest(".row"), next >= FISH_MAX && !ui.showWExpDone, ()=>{ S.expedition.fish = next; });
-}
-document.addEventListener("focusin", e=>{
-  if(rendering || e.target.id!=="fish-cur" || ui.fishEditing) return;
-  ui.fishEditing = true; ui.fishInput = String(S.expedition.fish);
-  e.target.closest(".row")?.classList.add("editing");
-  setTimeout(()=>{ try{ e.target.select(); }catch(err){} }, 0);
-});
-document.addEventListener("focusout", e=>{
-  if(rendering || e.target.id!=="fish-cur" || !ui.fishEditing) return;
-  ui.fishEditing = false; ui.fishInput = "";      // 저장 안 하고 나가면 원래 값으로
-  e.target.value = S.expedition.fish; e.target.closest(".row")?.classList.remove("editing");
-});
 // 저장 버튼을 눌러도 입력칸 포커스가 먼저 빠지지 않게
-document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save,#fish-save")) e.preventDefault(); });
+document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("#life-save")) e.preventDefault(); });
 // 아크그리드 레벨 칸: 자리수만큼만 넓혀서 'Lv.숫자' 전체가 항상 가운데 (빈칸은 '-' 한 칸)
 const arkW = v => `${Math.max(1, String(v??"").length) + 0.1}ch`;
 // 비어 있으면 흐린 원래 값(placeholder) 길이만큼, 입력 중이면 친 글자 수만큼
@@ -3995,11 +3961,6 @@ document.addEventListener("input", e=>{
     if(v!==e.target.value) e.target.value=v;
     ui.lifeInput = v;
   }
-  if(e.target.id==="fish-cur"){
-    const v = e.target.value.replace(/\D/g,"").slice(0,2);
-    if(v!==e.target.value) e.target.value=v;
-    ui.fishInput = v;
-  }
 });
 document.addEventListener("keydown", e=>{
   if((e.key==="Enter"||e.key===" ") && e.target.matches?.('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); return; }
@@ -4009,7 +3970,6 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter" && (e.target.id==="login-email" || e.target.id==="login-pw")){ doLogin(); return; }
   if(e.key==="Enter" && e.target.id==="api-name" && S.apiKey && !ui.apiBusy){ apiSearch(); return; }
   if(e.target.id==="life-cur"){ if(e.key==="Enter"){ e.preventDefault(); lifeSave(); } else if(e.key==="Escape"){ e.target.blur(); } }
-  if(e.target.id==="fish-cur"){ if(e.key==="Enter"){ e.preventDefault(); fishSave(); } else if(e.key==="Escape"){ e.target.blur(); } return; }
   if(e.key==="Enter" && e.target.dataset?.field){ e.target.blur(); }
   if(e.key==="Escape" && ui.s2Grade){ ui.s2Grade = null; render(); return; }
   if(e.key==="Escape"){ if(ui.settings){ closeSettings(); } else if(ui.edit){ ui.edit=false; render(); } else if(ui.dhEdit){ ui.dhEdit=false; render(); } }
