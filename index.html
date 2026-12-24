@@ -2065,13 +2065,14 @@ async function fzMarketPriceIn(name, cat){
 /* ───────────── 융화재료 계산기 — 생활 개편 뒤: 생활 재료가 모두 '생명의 결정' 하나로 ─────────────
    비교는 두 가지뿐: ① 융화재료를 거래소에서 바로 사기  ② 생명의 결정을 사서 골드를 내고 만들기
    2026-12-24: 아비도스·상급 아비도스가 없어지고 '루멘테르 융화 재료' 하나만 남음.
-   제작법: 생명의 결정 120개는 공식 공지 13631(12/24 임시 점검, 200→120)에서 확인. 제작 골드·만들어지는 개수는 공지에 없어서 비워 두고 직접 입력 (이 기기 localStorage loacheck-fusion2) */
+   제작법: 생명의 결정 120개는 공식 공지 13631(12/24 임시 점검, 200→120)에서 확인. 제작 골드 447·한 번에 10개는 사용자가 게임에서 확인. 화면에서 고치면 그 값을 씀 (이 기기 localStorage loacheck-fusion2) */
 const F2_KEY = "loacheck-fusion2", F2_CRYSTAL = "생명의 결정";
 const F2_ITEMS = [ {k:"lu", name:"루멘테르 융화 재료"} ];
-const F2_RECIPE = { lu:{cr:120, g:null, y:null} };             // null = 아직 확인 안 된 값 (추측해서 넣지 않음)
+const F2_RECIPE = { lu:{cr:120, g:447, y:10} };                // 기본 제작법 (사용자가 게임에서 확인, 2026-12-24)
 let F2 = {basis:"safe", recipe:{lu:{...F2_RECIPE.lu}}, own:0, N:100, raw:{}, ts:0, manual:{}};
 try{ const v = JSON.parse(localStorage.getItem(F2_KEY)||"{}"); Object.assign(F2, v);
-  F2.recipe = {lu:{...F2_RECIPE.lu, ...(v.recipe?.lu||{})}}; delete F2.item; }catch(e){}   // 예전 아비도스 제작법(ab·up)은 버림
+  F2.recipe = {lu:{...F2_RECIPE.lu, ...Object.fromEntries(Object.entries(v.recipe?.lu||{}).filter(([,x])=>x!=null))}};   // 빈칸으로 저장된 값은 기본값으로
+  delete F2.item; }catch(e){}   // 예전 아비도스 제작법(ab·up)은 버림
 F2.raw ||= {}; F2.manual ||= {};
 const f2Save = () => { try{ localStorage.setItem(F2_KEY, JSON.stringify(F2)); }catch(e){} };
 let f2Loading = false, f2Error = "";
@@ -2146,7 +2147,7 @@ function f2Bars(){
 }
 function f2Result(){
   const it = F2_ITEMS[0], c = f2Calc(it), pl = f2Plan(it);
-  if(!c.ok) return `<div class="f2-empty">위 <b>제작법</b>에서 비어 있는 칸(<b>제작 골드</b>, <b>만들어지는 개수</b>)을 채우면 어느 쪽이 이득인지 계산돼요. 게임 영지의 제작 공방에서 루멘테르 융화 재료를 누르면 나오는 숫자예요.</div>`;
+  if(!c.ok) return `<div class="f2-empty">위 <b>제작법</b>에서 비어 있는 칸을 채우면 어느 쪽이 이득인지 계산돼요. 게임 영지의 제작 공방에서 루멘테르 융화 재료를 누르면 나오는 숫자예요.</div>`;
   if(c.pc==null || c.pf==null) return `<div class="f2-empty">가격이 없어요. 새로고침하거나 '가격 직접 입력'을 눌러 넣어 주세요.</div>`;
   const makeWin = c.make < c.buy, diff = Math.abs(c.buy - c.make), pct = diff / Math.max(c.buy, c.make) * 100;
   const card = (win, title, big, sub) => `<div class="f2-way ${win?"win":""}">${win?`<span class="f2-badge">이득</span>`:""}<h4>${title}</h4><b class="mono">${big}</b><small>${sub}</small></div>`;
@@ -2191,8 +2192,8 @@ function fusion2Page(){
       <div class="fz-head"><h3>제작법 (1회) <small class="fz-note">게임 영지의 제작 공방에 나오는 숫자</small></h3></div>
       <div class="fz-fields f2-3">
         ${fld(`f2-r-${it.k}-cr`, `r:${it.k}:cr`, "생명의 결정 (개)", sv(r.cr), "", String(F2_RECIPE[it.k].cr))}
-        ${fld(`f2-r-${it.k}-g`, `r:${it.k}:g`, "제작 골드", sv(r.g), "", "입력")}
-        ${fld(`f2-r-${it.k}-y`, `r:${it.k}:y`, "만들어지는 개수", sv(r.y), "", "입력")}
+        ${fld(`f2-r-${it.k}-g`, `r:${it.k}:g`, "제작 골드", sv(r.g), "", String(F2_RECIPE[it.k].g))}
+        ${fld(`f2-r-${it.k}-y`, `r:${it.k}:y`, "만들어지는 개수", sv(r.y), "", String(F2_RECIPE[it.k].y))}
       </div>
       <div class="fz-fields f2-2">
         ${fld("f2-N", "N", "필요한 융화재료 (개)", F2.N, "", "100")}
