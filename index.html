@@ -1520,6 +1520,8 @@ const fmtLv = v => (Number(v)||0).toFixed(2);
 const goldOf = c => raidsOf(c).reduce((a,r)=>({earned:a.earned+r.earned, max:a.max+r.max}), {earned:0,max:0});
 const bySlot = (a,b) => a.chaNum-b.chaNum || a.name.localeCompare(b.name,"ko");
 // 캐릭터 선택에서 고른 캐릭터는 일일·주간 모두 맨 위
+// 숙제 바로가기를 이 캐릭터로 맞춤 (스펙 현황에서 골랐을 때)
+const pinTo = id => { if(ui.pin===id) return; ui.pin = id; dOrd.order=wOrd.order=null; saveUi(); };
 const pinCmp = (a,b) => (b.id===ui.pin) - (a.id===ui.pin);
 function dailyCmp(a,b){ const p=pinCmp(a,b); if(p) return p; if(ui.sortSlot) return bySlot(a,b); return (dailyDone(a)-dailyDone(b)) || a.name.localeCompare(b.name,"ko"); }
 function weeklyCmp(a,b){ const p=pinCmp(a,b); if(p) return p; if(ui.sortSlot) return bySlot(a,b); const ga=goldOf(a), gb=goldOf(b); return (weeklyDone(a)-weeklyDone(b)) || ((gb.max-gb.earned)-(ga.max-ga.earned)) || a.name.localeCompare(b.name,"ko"); }
@@ -3476,7 +3478,8 @@ document.addEventListener("click", e=>{
     case "s2-grade": ui.s2Grade = {side:b.dataset.side, k:b.dataset.k}; render(); break;
     case "s2x-toggle": ui.s2ExpOpen = !ui.s2ExpOpen; render(); break;
     case "rl-toggle": ui.rlOpen = !ui.rlOpen; render(); break;
-    case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; render(); } break;
+    // 스펙 현황에서 고르면 숙제 바로가기도 같은 캐릭터로 (2026-12-24)
+    case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; pinTo(id); render(); } break;
     case "s2-grade-pick": { const g = ui.s2Grade; if(g){ s2SetGrade(g.side, g.k, b.dataset.g); s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
     case "s2-gem": { const it = S2[b.dataset.side][b.dataset.k], i = Number(b.dataset.i); /* 누른 보석까지 파랑. 첫 번째만 파란 상태에서 첫 번째를 다시 누르면 전부 검정 */ it.gems = (i===1 && it.gems===1) ? 0 : i; s2Save(); render(); break; }
@@ -3497,7 +3500,7 @@ document.addEventListener("click", e=>{
     case "f2-item": F2.item = b.dataset.v; f2Save(); render(); break;
     case "f2-man": ui.f2Man = !ui.f2Man; render(); break;
     case "go-history": ui.page="history"; pushNav(); render(); window.scrollTo(0,0); break;
-    case "open-spec": ui.page="spec2"; ui.spec2Id=id; ui.drafts={}; pushNav(); render(); window.scrollTo(0,0); break;
+    case "open-spec": ui.page="spec2"; ui.spec2Id=id; ui.drafts={}; pinTo(id); pushNav(); render(); window.scrollTo(0,0); break;
     case "back": if((history.state?.depth||0) > 0) history.back(); else { ui.page = ui.page==="history" ? "spec2" : "main"; replaceNav(); render(); window.scrollTo(0,0); } break;
     case "grid": { const sp=SPEC(id), k=b.dataset.k, v=Number(b.dataset.v);
       (ui.gridAnim ||= {})[id + ":" + k] = GRID_VALUES.indexOf(sp.grid[k]);   // 이전에 칠해진 끝 칸 (애니메이션용)
