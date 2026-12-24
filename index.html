@@ -757,34 +757,36 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .fz-fields.f2-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:640px){.fz-fields.f2-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .f2-bars{display:flex;flex-direction:column;gap:12px;margin:16px 0 4px}
-.f2-bar{display:grid;grid-template-columns:200px minmax(0,1fr) 92px;align-items:center;gap:12px}
-.f2-bn{display:flex;flex-direction:column;min-width:0}
-.f2-bn b{font-size:14px}
-.f2-bn small{font-size:11.5px;color:var(--muted)}
-.f2-grp{display:flex;flex-direction:column;gap:6px}
-.f2-grp+.f2-grp{border-top:1px solid var(--line);padding-top:12px}
-.f2-grp h4{margin:0;font-size:14px}
-.f2-bt{display:flex;gap:2px;height:20px;border-left:1px solid var(--line-strong)}
-.f2-bt i{display:block;height:100%;flex:none;box-sizing:border-box}
-.f2-bt i:last-child{border-radius:0 4px 4px 0}
-.f2-bt i.cr+i.gd{margin-right:-2px}
-/* 막대 색: applyLook이 지금 테마의 게이지·골드 색에서 대비가 가장 큰 3색을 골라 넣음 (f2Colors). -l 밝은 화면, -d 어두운 화면 */
-.f2-bars{--cr:var(--f2-cr-l);--gd:var(--f2-gd-l);--by:var(--f2-by-l)}
-:root[data-theme="dark"] .f2-bars{--cr:var(--f2-cr-d);--gd:var(--f2-gd-d);--by:var(--f2-by-d)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .f2-bars{--cr:var(--f2-cr-d);--gd:var(--f2-gd-d);--by:var(--f2-by-d)}}
-.f2-bars i.cr{background:var(--cr)}
-.f2-bars i.gd{background:var(--gd)}
-.f2-bars i.by{background:var(--by)}
+/* 막대 색: applyLook이 지금 테마의 게이지·골드 색에서 대비가 가장 큰 3색을 골라 넣음 (f2Colors). -l 밝은 화면, -d 어두운 화면. cri·gdi = 막대 위 글자색 */
+.f2-bars{--cr:var(--f2-cr-l);--gd:var(--f2-gd-l);--by:var(--f2-by-l);--cri:var(--f2-cri-l);--gdi:var(--f2-gdi-l)}
+:root[data-theme="dark"] .f2-bars{--cr:var(--f2-cr-d);--gd:var(--f2-gd-d);--by:var(--f2-by-d);--cri:var(--f2-cri-d);--gdi:var(--f2-gdi-d)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .f2-bars{--cr:var(--f2-cr-d);--gd:var(--f2-gd-d);--by:var(--f2-by-d);--cri:var(--f2-cri-d);--gdi:var(--f2-gdi-d)}}
+.f2-bars i.cr{background:var(--cr);color:var(--cri)}
+.f2-bars i.gd{background:var(--gd);color:var(--gdi)}
+/* 세로 막대 = 제작 비용, 점선 = 구매 가격 (C안, 2026-12-24) */
+.f2-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.f2-col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:4px 14px 2px;text-align:center}
+.f2-col+.f2-col{border-left:1px solid var(--line)}
+.f2-col h4{margin:0;font-size:15px;white-space:nowrap}
+.f2-plot{position:relative;width:100%;height:215px;margin-top:24px;border-bottom:1.5px solid var(--line-strong)}
+.f2-stk{position:absolute;inset:0;margin:0 auto;width:104px;max-width:52%;display:flex;flex-direction:column;justify-content:flex-end}
+.f2-stk i{flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;line-height:1.25}
+.f2-stk i.gd{border-radius:5px 5px 0 0;border-bottom:2px solid var(--surface)}
+.f2-line{position:absolute;left:0;right:0;border-top:2px dashed var(--by)}
+.f2-line b{position:absolute;right:0;bottom:4px;font-size:13px;white-space:nowrap}
+.f2-line.over b{background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:6px;padding:0 5px}
+.f2-mk{font-size:14px;white-space:nowrap}
+.f2-pill{background:var(--rec-line);color:#2b2400;border-radius:999px;font-weight:800;font-size:14px;padding:4px 14px;white-space:nowrap}
+.f2-col small{font-size:12px;color:var(--muted);line-height:1.35}
+@media (max-width:640px){.f2-col{padding:4px 5px 2px;gap:6px}.f2-col h4{font-size:12px;letter-spacing:-.3px}.f2-plot{height:170px}.f2-stk i{font-size:0}
+  .f2-line b{font-size:11.5px}.f2-line b span,.f2-pill span{display:none}.f2-mk{font-size:12.5px}.f2-pill{font-size:12px;padding:3px 9px}.f2-col small{font-size:11px}}
 .f2-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
 .f2-lg span{display:inline-flex;align-items:center;gap:5px}
 .f2-lg i{width:12px;height:12px;border-radius:3px}
+.f2-lg i.ln{width:18px;height:0;border-radius:0;border-top:2px dashed var(--by)}
 .f2-lg .f2-cp{margin-left:auto}
 .f2-lg b{color:var(--fg)}
-.f2-tag{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--rec-line);color:#2b2400;margin-left:4px}
-.f2-bar:not(.win) .f2-bv{font-weight:500}
-.f2-bv{text-align:right;font-size:15px;white-space:nowrap}
 .f2-mnote{margin:8px 0 0}
-@media (max-width:640px){.f2-bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.f2-bt{grid-row:2;grid-column:1/-1;height:16px}}
 @media (max-width:640px){.fz-tabs.f2-tabs{width:100%}.fz-tabs.f2-tabs button{flex:1 1 auto;padding:6px 2px;font-size:12.5px;white-space:nowrap}}
 .f2-sub{margin:14px 0 0;font-size:14px}
 .f2-empty{color:var(--muted);font-size:14px;line-height:1.6}
@@ -844,6 +846,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (max-width:560px){.fz-chart{padding-left:38px}.fz-plot{height:220px}.fz-btot{display:none}.fz-bar.min .fz-btot{display:block}.fz-grps,.fz-glabs{gap:3px}.fz-grp{gap:2px;padding:0}.fz-glab b{font-size:11.5px}.fz-star{bottom:calc(100% + 13px)}}
 .fz-basis{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13px}
 .fz-basis select{border:1px solid var(--line-strong);background:var(--bg);color:var(--fg);border-radius:8px;padding:5px 8px;font:inherit}
+/* 융화재료 계산기 버튼·입력칸·카드 = 테마 강조색 (1안+3안 섞음, 2026-12-24 사용자 선택): 입력칸·고르는 칸은 밑줄만, 버튼·카드는 짙은 유리, 고른 물품만 강조색으로 채움 */
+.f2 .fz-field input,.f2 .fz-basis select{background:transparent;border:0;border-bottom:2px solid color-mix(in srgb,var(--accent-fg) 65%,transparent);border-radius:0}
+.f2 .fz-field input:focus-visible,.f2 .fz-basis select:focus-visible{outline:none;border-bottom-color:var(--accent-fg);background:color-mix(in srgb,var(--accent-fg) 10%,transparent)}
+.f2 .fz-basis option{background:var(--bg);color:var(--fg)}
+.f2 .f2-way,.f2 .fz-btn,.f2 .fz-tabs{background:color-mix(in srgb,var(--bg) 38%,transparent);border-color:color-mix(in srgb,var(--accent-fg) 30%,transparent)}
+.f2 .f2-way.win{border-color:var(--rec-line)}
+.f2 .fz-btn{color:var(--accent-fg)}
+.f2 .fz-tabs button[aria-selected="true"]{background:var(--accent-fg);color:var(--bg);box-shadow:none}
 .fz-foot{color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;gap:4px}
 .fz-foot p{margin:0}
 @media (max-width:820px){.fz-need{grid-template-columns:minmax(0,1fr)}.fz-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.fz-routes{grid-template-columns:minmax(0,1fr)}}
@@ -2034,8 +2044,8 @@ function menuPanel(){
 /* ───────────── 거래소 가격 불러오기 (융화재료 계산기에서 씀) ───────────── */
 // 거래소 API는 최저가에 몇 개가 올라와 있는지(등록 수량)는 알려주지 않음 → 최저가가 전일 평균보다 많이 싸면 물량이 적을 수 있어서 '안전' 기준을 기본으로
 const FZ_BASIS = { safe:"안전 (최저가·전일 평균가 중 높은 값)", min:"최저가", avg:"전일 평균가", recent:"최근 거래가" };
-// 최저가가 전일 평균가보다 10% 넘게 싸면 '물량 적을 수 있음' 표시
-const fzThin = q => q && q.avg && q.min < q.avg * 0.9;
+// 최저가가 전일 평균가와 최근 거래가 둘 다보다 10% 넘게 싸면 '물량 적을 수 있음' 표시 (전일 평균만 보면 시세가 내린 날 모두 떠서 2026-12-24 고침)
+const fzThin = q => { const refs = [q?.avg, q?.recent].filter(v=>v > 0); return refs.length > 0 && q.min < Math.min(...refs) * 0.9; };
 /* 거래소 최저가 (100개 기준 가격으로 맞춤). 2부(2026-12-23)에서 거래소 분류가 바뀌어(공식 공지 13623) 분류 번호를 믿을 수 없음
    → ① 지난번에 찾은 분류·예전 분류(cats)에서 먼저 찾고 ② 없으면 거래소가 알려주는 지금 분류 목록(GET /markets/options)을 하나씩 모두 찾음.
    perUnit: true면 1개 가격, 아니면 100개 가격. 결과: {q, cat} 또는 {why} (못 찾은 까닭 — 화면에 보여 줌) */
@@ -2150,25 +2160,25 @@ function f2Input(el){
 }
 function f2Update(){ const r = document.getElementById("f2-result"); if(r) r.innerHTML = f2Result();
   const b = document.getElementById("f2-bars"); if(b) b.innerHTML = f2Bars(); }
-/* 제작 vs 구매 가로 막대그래프 (2026-12-22): 융화재료 1개를 얻는 데 드는 골드. 왼쪽에서 시작, 비쌀수록 오른쪽으로 길어짐 → 짧은 쪽이 이득
-   제작 막대 = 1개에 들어가는 생명의 결정 값 + 제작 골드 (두 색을 이어 붙임) */
+/* 제작 vs 구매 세로 그래프 (C안, 2026-12-24 사용자 선택): 물품마다 막대 하나 = 1개 제작 비용(생명의 결정 값 + 제작 골드), 점선 = 거래소 구매 가격.
+   막대가 점선보다 낮으면 제작이 이득. 높이는 물품 안에서만 비교 (물품마다 값 차이가 커서) */
 function f2Bars(){
-  const rows = F2_ITEMS.map(it=>({it, c:f2Calc(it)}));
-  const pc = f2Price(F2_CRYSTAL), n1 = v => Number(v).toLocaleString("ko-KR",{maximumFractionDigits:2});
-  const line = (win, name, sub, segs, v) => `<div class="f2-bar ${win?"win":""}">
-      <span class="f2-bn"><b>${name}${win?` <i class="f2-tag">이득</i>`:""}</b><small>${sub}</small></span>
-      <span class="f2-bt">${segs}</span><b class="f2-bv num">${v==null ? "-" : f2Num(v,2)+" G"}</b></div>`;
-  const group = ({it, c}) => {
-    const max = Math.max(c.make||0, c.buy||0) || 1, w = v => `${Math.max(0, v/max*100)}%`;   // 막대 길이는 물품 안에서만 비교 (물품마다 값 차이가 커서)
-    const both = c.make!=null && c.buy!=null, mk = both && c.make < c.buy, by = both && !mk;
-    const cr = c.ok ? c.r.cr / c.yEff : 0, crG = cr * (c.pc||0) / 100, g = c.ok ? c.gEff / c.yEff : 0;
-    const segs = c.make==null ? "" : `<i class="cr" data-bkey="f2-${it.k}-cr" style="width:${w(crG)}" title="생명의 결정 ${n1(cr)}개 = ${f2Num(crG,2)}골드"></i><i class="gd" data-bkey="f2-${it.k}-g" style="width:${w(g)}" title="제작 골드 ${f2Num(g,2)}골드"></i>`;
-    return `<div class="f2-grp" role="group" aria-label="${it.name} 1개 제작과 구매 비교"><h4>${it.name} 1개</h4>
-      ${line(mk, "제작", c.ok ? `결정 ${n1(cr)}개 ${f2Num(crG,2)} + 골드 ${f2Num(g,2)}` : "아래 제작법 칸을 채워 주세요", segs, c.make)}
-      ${line(by, "구매", c.buy==null ? "거래소 값 없음" : F2.manual[it.name] > 0 ? "직접 넣은 값" : `거래소 가격${fzThin(F2.raw[it.name]) ? " · ⚠ 물량 적을 수 있음" : ""}`, c.buy==null ? "" : `<i class="by" data-bkey="f2-${it.k}-b" style="width:${w(c.buy)}" title="거래소 ${f2Num(c.buy,2)}골드"></i>`, c.buy)}</div>`; };
-  return `<div class="f2-lg"><span><i class="cr"></i>생명의 결정</span><span><i class="gd"></i>제작 골드</span><span><i class="by"></i>구매 가격</span>
+  const pc = f2Price(F2_CRYSTAL);
+  const col = it => {
+    const c = f2Calc(it), both = c.make!=null && c.buy!=null, mk = both && c.make < c.buy;
+    const crG = c.make==null ? 0 : c.r.cr / c.yEff * c.pc / 100, g = c.make==null ? 0 : c.gEff / c.yEff;
+    const max = Math.max(c.make||0, c.buy||0) || 1, h = v => v / max * 100, diff = both ? Math.abs(c.buy - c.make) : 0;
+    const seg = (k, name, v) => `<i class="${k}" style="height:${h(v)}%" title="${name} ${f2Num(v,2)}골드">${h(v) > 17 ? `${k==="cr"?"결정":"골드"}<br>${f2Num(v,1)}` : ""}</i>`;
+    const note = [F2.manual[it.name] > 0 ? "구매 가격은 직접 넣은 값" : fzThin(F2.raw[it.name]) ? "⚠ 거래소 물량이 적을 수 있음" : "", c.buy==null ? "거래소 값 없음" : "", !c.ok ? "아래 제작법 칸을 채워 주세요" : c.pc==null ? "생명의 결정 가격 없음" : ""].filter(Boolean);
+    return `<div class="f2-col" role="group" aria-label="${it.name} 1개: 제작 ${f2Num(c.make,2)}골드, 구매 ${f2Num(c.buy,2)}골드"><h4>${it.name}</h4>
+      <div class="f2-plot">${c.make==null ? "" : `<div class="f2-stk">${seg("gd","제작 골드",g)}${seg("cr","생명의 결정",crG)}</div>`}
+        ${c.buy==null ? "" : `<div class="f2-line ${both && !mk ? "over" : ""}" style="bottom:${h(c.buy)}%"><b class="num"><span>구매 </span>${f2Num(c.buy,2)}</b></div>`}</div>
+      <b class="f2-mk num">제작 ${c.make==null ? "-" : f2Num(c.make,2)+"G"}</b>
+      ${!both ? "" : diff < 0.005 ? `<span class="f2-pill">같음</span>` : `<span class="f2-pill">${mk?"제작":"구매"} <span>이득 </span>−${f2Num(diff/max*100)}%</span>`}
+      ${note.map(n=>`<small>${n}</small>`).join("")}</div>`; };
+  return `<div class="f2-lg"><span><i class="cr"></i>생명의 결정</span><span><i class="gd"></i>제작 골드</span><span><i class="ln"></i>구매 가격</span>
       <span class="f2-cp">생명의 결정 100개 <b class="num">${f2Num(pc)}</b>골드${pc==null ? "" : F2.manual[F2_CRYSTAL] > 0 ? " (직접 넣은 값)" : " (거래소)"}</span></div>
-    ${rows.map(group).join("")}`;
+    <div class="f2-cols">${F2_ITEMS.map(col).join("")}</div>`;
 }
 function f2Result(){
   const it = f2Item(), c = f2Calc(it), pl = f2Plan(it);
@@ -2205,10 +2215,10 @@ function fusion2Page(){
   return `<div class="page fz f2">
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>융화재료 계산기 <small>루멘테르 융화 재료 · 마력핵</small></h2></div>
     <section class="fz-panel">
-      <div class="fz-head"><h3>제작 vs 구매 <small class="fz-note">1개에 드는 골드 · 물품마다 막대가 짧은 쪽이 이득</small></h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
+      <div class="fz-head"><h3>제작 vs 구매 <small class="fz-note">1개에 드는 골드 · 막대가 점선보다 낮으면 제작이 이득</small></h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
         <button class="fz-btn" data-act="f2-refresh" ${f2Loading?"disabled":""}>새로고침</button></span></div>
       ${f2Error ? `<div class="fz-err">${esc(f2Error)}</div>` : ""}
-      <div class="f2-bars" id="f2-bars" role="group" aria-label="제작과 구매 비교 막대그래프">${f2Bars()}</div>
+      <div class="f2-bars" id="f2-bars" role="group" aria-label="제작과 구매 비교 그래프">${f2Bars()}</div>
       ${ui.f2Man ? `<div class="fz-fields f2-2">${priceFld(F2_CRYSTAL, "생명의 결정", "100개")}${F2_ITEMS.map(x=>priceFld(x.name, x.name, "1개")).join("")}</div><p class="fz-note f2-mnote">칸을 비워 두면 거래소 값, 숫자를 넣으면 그 값으로 계산해요.</p>` : ""}
       <div class="fz-basis"><label for="f2-basis">거래소 가격 기준</label><select id="f2-basis">${Object.entries(FZ_BASIS).map(([k,t])=>`<option value="${k}" ${F2.basis===k?"selected":""}>${t}</option>`).join("")}</select>
         <button class="fz-btn" data-act="f2-man" aria-expanded="${!!ui.f2Man}">${ui.f2Man ? "직접 입력 닫기" : "가격 직접 입력"}</button></div>
@@ -3229,7 +3239,8 @@ function f2Colors(set, dark){
   return {cr:cr.c, gd:last.c, by:by.c, score:best.s};
 }
 function f2Paint(root){ const set = LOOK.pal===6 ? LOOK.custom : LOOK.pal>=1 ? sceneOf(LOOK.bg).set[LOOK.pal] : PAL_SET[0];
-  for(const m of ["l","d"]){ const c = f2Colors(set, m==="d"); for(const k of ["cr","gd","by"]) root.style.setProperty(`--f2-${k}-${m}`, c[k]); } }
+  for(const m of ["l","d"]){ const c = f2Colors(set, m==="d"); for(const k of ["cr","gd","by"]) root.style.setProperty(`--f2-${k}-${m}`, c[k]);
+    for(const k of ["cr","gd"]) root.style.setProperty(`--f2-${k}i-${m}`, f2Lum(c[k]) > .2 ? "#10160C" : "#FFFFFF"); } }
 let bgEl = null, bgTick = false;
 function applyLook(){
   LOOK.palBy[LOOK.bg] = LOOK.pal; LOOK.customBy[LOOK.bg] = {...LOOK.custom};   // 지금 배경의 선택을 늘 기억
