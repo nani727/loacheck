@@ -2970,10 +2970,13 @@ function s2Tab(e){
   const list = cells(), next = list[list.findIndex(x=>x.id===id) + (e.shiftKey ? -1 : 1)];
   if(next){ e.preventDefault(); next.focus(); }
 }
-// 세부효과 종류 바꾸기
+// 세부효과 종류 바꾸기. 마력 주입은 등급을 유지하고 값만 새 종류의 값으로 (2026-12-24 사용자 요청). 연마는 등급을 저장하지 않으므로 값은 0부터
 function s2SetFx(sel){
-  const it = S2[sel.dataset.side][sel.dataset.k], i = Number(sel.dataset.i), arr = it[sel.dataset.g || "fx"] || [];
-  if(arr[i] && arr[i].k!==sel.value) arr[i] = {k:sel.value, v:0};   // 종류가 바뀌면 값은 0부터
+  const {side, k} = sel.dataset, g = sel.dataset.g || "fx", it = S2[side][k], i = Number(sel.dataset.i), arr = it[g] || [], f = arr[i];
+  if(f && f.k!==sel.value){
+    const gr = s2IsPol(side, g) || !sel.value ? null : s2InjGrade(k, it, f) || f.g, v = gr ? s2InjVal(k, sel.value, gr, s2Phase(it)) : null;
+    arr[i] = v==null ? {k:sel.value, v:0} : {k:sel.value, v, g:gr};
+  }
   s2Save(); render();
 }
 
