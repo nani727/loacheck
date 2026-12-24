@@ -2035,31 +2035,47 @@ function menuPanel(){
 const FZ_BASIS = { safe:"안전 (최저가·전일 평균가 중 높은 값)", min:"최저가", avg:"전일 평균가", recent:"최근 거래가" };
 // 최저가가 전일 평균가보다 10% 넘게 싸면 '물량 적을 수 있음' 표시
 const fzThin = q => q && q.avg && q.min < q.avg * 0.9;
-// 거래소 최저가 (100개 기준 가격으로 맞춤)
-// perUnit: true면 1개 가격, 아니면 100개 가격. cats: 찾아볼 거래소 분류 (생활 90000, 강화 재료 50000)
-async function fzMarketPrice(name, perUnit=false, cats=[90000]){
-  for(const cat of cats){
-    const q = await fzMarketPriceIn(name, cat);
-    if(q!=null){ if(perUnit){ q.min/=100; q.avg/=100; q.recent/=100; } return q; }
-  }
-  return null;
+/* 거래소 최저가 (100개 기준 가격으로 맞춤). 2부(2026-12-23)에서 거래소 분류가 바뀌어(공식 공지 13623) 분류 번호를 믿을 수 없음
+   → ① 지난번에 찾은 분류·예전 분류(cats)에서 먼저 찾고 ② 없으면 거래소가 알려주는 지금 분류 목록(GET /markets/options)을 하나씩 모두 찾음.
+   perUnit: true면 1개 가격, 아니면 100개 가격. 결과: {q, cat} 또는 {why} (못 찾은 까닭 — 화면에 보여 줌) */
+const fzName = s => String(s||"").replace(/\s+/g,"");              // 띄어쓰기 차이는 무시
+let fzCatsReq = null;                                             // 분류 목록은 새로고침 한 번에 한 번만 요청
+const fzCats = () => fzCatsReq ||= loaGet("/markets/options").then(o => (o?.Categories||[]).filter(c=>c.Code!=null).map(c=>({code:c.Code, name:c.CodeName||String(c.Code)})));
+async function fzMarketPrice(name, perUnit=false, cats=[]){
+  const tried = new Set(), like = new Set(); let listed = false;
+  const look = async (word, cat) => {
+    const items = await fzMarketItems(word, cat);
+    for(const x of items) if(x.Name) like.add(x.Name);
+    const it = items.find(x=>x.Name===name) || items.find(x=>fzName(x.Name)===fzName(name));
+    if(!it) return null;
+    listed = true;
+    const k = (perUnit ? 1 : 100) / (Number(it.BundleCount)||1);  // 묶음 가격 → 1개 또는 100개 가격
+    const [min, avg, recent] = [it.CurrentMinPrice, it.YDayAvgPrice, it.RecentPrice].map(v=>(Number(v)||0)*k);
+    const base = min || recent || avg;                            // 지금 올라온 물건이 없으면 최근 거래가 → 전일 평균가
+    return base ? {q:{min:base, avg, recent}, cat} : null;
+  };
+  for(const cat of cats){ if(cat==null || tried.has(cat)) continue; tried.add(cat); const r = await look(name, cat); if(r) return r; }
+  const all = await fzCats();
+  for(const {code} of all){ if(tried.has(code)) continue; tried.add(code); const r = await look(name, code); if(r) return r; }
+  if(listed) return {why:"거래소에 있지만 지금 올라온 물건과 거래 기록이 없어요"};
+  // 이름이 다를 수도 있으니 앞 단어만으로 한 번 더 찾아서 비슷한 이름을 보여 줌
+  for(const {code} of all){ const r = await look(name.split(" ")[0], code); if(r) return r; }
+  return {why: like.size ? `비슷한 이름: ${[...like].slice(0,6).join(", ")}` : `비슷한 이름도 없음, 찾아본 분류: ${all.map(c=>c.name).join(", ") || "분류 목록을 받지 못함"}`};
 }
-async function fzMarketPriceIn(name, cat){
+async function fzMarketItems(word, cat){
   let res;
   try{
     res = await fetch(`${LOA_API}/markets/items`, {method:"POST",
       headers:{accept:"application/json","content-type":"application/json", authorization:"bearer "+S.apiKey},
-      body: JSON.stringify({Sort:"CURRENT_MIN_PRICE", SortCondition:"ASC", CategoryCode:cat, ItemName:name, PageNo:1})});
+      body: JSON.stringify({Sort:"CURRENT_MIN_PRICE", SortCondition:"ASC", CategoryCode:cat, ItemName:word, PageNo:1})});
   }catch(e){ throw new Error("로스트아크 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
   if(res.status===401) throw new Error("API 키가 올바르지 않아요. 설정에서 키를 확인해 주세요.");
   if(res.status===429) throw new Error("요청이 너무 많아요. 1분 뒤 다시 시도해 주세요.");
   if(res.status===503) throw new Error("로스트아크 서버 점검 중이에요.");
-  if(!res.ok) throw new Error(`가격을 불러오지 못했어요. (오류 ${res.status})`);
+  if(res.status>=500) throw new Error(`가격을 불러오지 못했어요. (오류 ${res.status})`);
+  if(!res.ok) return [];                                          // 없어진 분류 번호면 그 분류만 건너뜀
   const data = await res.json().catch(()=>null);
-  const it = (data?.Items||[]).find(x=>x.Name===name);
-  if(!it || it.CurrentMinPrice==null) return null;
-  const k = 100 / (Number(it.BundleCount)||1);   // 100개 기준으로 맞춤
-  return { min: Number(it.CurrentMinPrice)*k, avg: (Number(it.YDayAvgPrice)||0)*k, recent: (Number(it.RecentPrice)||0)*k };
+  return data?.Items || [];
 }
 
 /* ───────────── 융화재료 계산기 — 생활 개편 뒤: 생활 재료가 모두 '생명의 결정' 하나로 ─────────────
@@ -2073,7 +2089,7 @@ let F2 = {basis:"safe", recipe:{lu:{...F2_RECIPE.lu}}, own:0, N:100, raw:{}, ts:
 try{ const v = JSON.parse(localStorage.getItem(F2_KEY)||"{}"); Object.assign(F2, v);
   F2.recipe = {lu:{...F2_RECIPE.lu, ...Object.fromEntries(Object.entries(v.recipe?.lu||{}).filter(([,x])=>x!=null))}};   // 빈칸으로 저장된 값은 기본값으로
   delete F2.item; }catch(e){}   // 예전 아비도스 제작법(ab·up)은 버림
-F2.raw ||= {}; F2.manual ||= {};
+F2.raw ||= {}; F2.manual ||= {}; F2.cat ||= {};
 const f2Save = () => { try{ localStorage.setItem(F2_KEY, JSON.stringify(F2)); }catch(e){} };
 let f2Loading = false, f2Error = "";
 // 가격: 직접 고친 값이 있으면 그 값, 없으면 거래소 값(가격 기준에 따라). 결정은 100개 가격, 융화재료는 1개 가격
@@ -2085,11 +2101,12 @@ async function f2Load(force){
   if(!S.apiKey){ f2Error = "설정 → 로스트아크 API에서 키를 먼저 저장해 주세요."; if(ui.page==="fusion2") render(); return; }
   if(!force && Date.now()-F2.ts < 10*60e3 && [F2_CRYSTAL, ...F2_ITEMS.map(x=>x.name)].every(n=>F2.raw[n])) return;
   f2Loading = true; f2Error = ""; if(ui.page==="fusion2") render();
+  fzCatsReq = null;
   const list = [ [F2_CRYSTAL, false, [90000, 50000]], ...F2_ITEMS.map(x=>[x.name, true, [50000, 90000]]) ];
-  const out = await Promise.all(list.map(([n,per,cats])=>fzMarketPrice(n, per, cats).then(v=>({v}), e=>({e}))));
+  const out = await Promise.all(list.map(([n,per,cats])=>fzMarketPrice(n, per, [F2.cat[n], ...cats]).catch(e=>({e}))));
   const err = out.find(o=>o.e)?.e, miss = [];
-  list.forEach(([n],i)=>{ if(out[i].v!=null) F2.raw[n] = out[i].v; else if(!out[i].e) miss.push(n); });
-  if(out.some(o=>o.v!=null)) F2.ts = Date.now();
+  list.forEach(([n],i)=>{ const o = out[i]; if(o.q){ F2.raw[n] = o.q; F2.cat[n] = o.cat; } else if(!o.e) miss.push(`${n} (${o.why})`); });   // cat = 찾은 분류를 기억해 다음엔 바로 찾음
+  if(out.some(o=>o.q)) F2.ts = Date.now();
   f2Save(); f2Loading = false;
   f2Error = err ? err.message : miss.length ? `거래소에서 못 찾았어요: ${miss.join(", ")} — 가격을 직접 입력해 주세요.` : "";
   if(ui.page==="fusion2") render();
