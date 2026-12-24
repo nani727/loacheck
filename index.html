@@ -785,6 +785,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .f2-bv{text-align:right;font-size:15px;white-space:nowrap}
 .f2-mnote{margin:8px 0 0}
 @media (max-width:640px){.f2-bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.f2-bt{grid-row:2;grid-column:1/-1;height:16px}}
+@media (max-width:640px){.fz-tabs.f2-tabs{width:100%}.fz-tabs.f2-tabs button{flex:1 1 auto;padding:6px 2px;font-size:12.5px;white-space:nowrap}}
 .f2-sub{margin:14px 0 0;font-size:14px}
 .f2-empty{color:var(--muted);font-size:14px;line-height:1.6}
 .f2-res{display:flex;flex-direction:column;gap:14px}
@@ -2040,7 +2041,7 @@ const fzThin = q => q && q.avg && q.min < q.avg * 0.9;
    perUnit: true면 1개 가격, 아니면 100개 가격. 결과: {q, cat} 또는 {why} (못 찾은 까닭 — 화면에 보여 줌) */
 const fzName = s => String(s||"").replace(/\s+/g,"");              // 띄어쓰기 차이는 무시
 let fzCatsReq = null;                                             // 분류 목록은 새로고침 한 번에 한 번만 요청
-const fzCats = () => fzCatsReq ||= loaGet("/markets/options").then(o => (o?.Categories||[]).filter(c=>c.Code!=null).map(c=>({code:c.Code, name:c.CodeName||String(c.Code)})));
+const fzCats = () => fzCatsReq ||= loaGet("/markets/options").then(o => (o?.Categories||[]).filter(c=>c.Code!=null).map(c=>({code:c.Code, name:c.CodeName||String(c.Code)}))).catch(()=>[]);
 async function fzMarketPrice(name, perUnit=false, cats=[]){
   const tried = new Set(), like = new Set(); let listed = false;
   const look = async (word, cat) => {
@@ -2058,11 +2059,14 @@ async function fzMarketPrice(name, perUnit=false, cats=[]){
   const all = await fzCats();
   for(const {code} of all){ if(tried.has(code)) continue; tried.add(code); const r = await look(name, code); if(r) return r; }
   if(listed) return {why:"거래소에 있지만 지금 올라온 물건과 거래 기록이 없어요"};
-  // 이름이 다를 수도 있으니 앞 단어만으로 한 번 더 찾아서 비슷한 이름을 보여 줌
-  for(const {code} of all){ const r = await look(name.split(" ")[0], code); if(r) return r; }
+  // 이름이 다를 수도 있으니 한 단어(가장 긴 것)만으로 한 번 더 찾아서 비슷한 이름을 보여 줌. 요청이 너무 많아졌으면 건너뜀
+  const word = name.split(" ").reduce((a,b)=>b.length>=a.length ? b : a);
+  for(const {code} of all){ if(fzSeen.size > 70) break; const r = await look(word, code); if(r) return r; }
   return {why: like.size ? `비슷한 이름: ${[...like].slice(0,6).join(", ")}` : `비슷한 이름도 없음, 찾아본 분류: ${all.map(c=>c.name).join(", ") || "분류 목록을 받지 못함"}`};
 }
-async function fzMarketItems(word, cat){
+let fzSeen = new Map();                                           // 새로고침 한 번 안에서 같은 검색을 되풀이하지 않게 기억
+function fzMarketItems(word, cat){ const k = cat+"|"+word; if(!fzSeen.has(k)) fzSeen.set(k, fzMarketAsk(word, cat)); return fzSeen.get(k); }
+async function fzMarketAsk(word, cat){
   let res;
   try{
     res = await fetch(`${LOA_API}/markets/items`, {method:"POST",
@@ -2083,13 +2087,15 @@ async function fzMarketItems(word, cat){
    2026-12-24: 아비도스·상급 아비도스가 없어지고 '루멘테르 융화 재료' 하나만 남음.
    제작법: 생명의 결정 120개는 공식 공지 13631(12/24 임시 점검, 200→120)에서 확인. 제작 골드 447·한 번에 10개는 사용자가 게임에서 확인. 화면에서 고치면 그 값을 씀 (이 기기 localStorage loacheck-fusion2) */
 const F2_KEY = "loacheck-fusion2", F2_CRYSTAL = "생명의 결정";
-const F2_ITEMS = [ {k:"lu", name:"루멘테르 융화 재료"} ];
-const F2_RECIPE = { lu:{cr:120, g:447, y:10} };                // 기본 제작법 (사용자가 게임에서 확인, 2026-12-24)
-let F2 = {basis:"safe", recipe:{lu:{...F2_RECIPE.lu}}, own:0, N:100, raw:{}, ts:0, manual:{}};
+const F2_ITEMS = [ {k:"lu", name:"루멘테르 융화 재료"}, {k:"ac", name:"장신구 마력핵"}, {k:"bo", name:"보구 마력핵"} ];
+const F2_RECIPE = { lu:{cr:120, g:447, y:10}, ac:{cr:300, g:516, y:10}, bo:{cr:900, g:1548, y:10} };   // 기본 제작법 (사용자가 게임에서 확인, 2026-12-24)
+let F2 = {item:"lu", basis:"safe", recipe:Object.fromEntries(F2_ITEMS.map(({k})=>[k, {...F2_RECIPE[k]}])), own:0, T:10, raw:{}, ts:0, manual:{}};
 try{ const v = JSON.parse(localStorage.getItem(F2_KEY)||"{}"); Object.assign(F2, v);
-  F2.recipe = {lu:{...F2_RECIPE.lu, ...Object.fromEntries(Object.entries(v.recipe?.lu||{}).filter(([,x])=>x!=null))}};   // 빈칸으로 저장된 값은 기본값으로
-  delete F2.item; }catch(e){}   // 예전 아비도스 제작법(ab·up)은 버림
+  F2.recipe = Object.fromEntries(F2_ITEMS.map(({k})=>[k, {...F2_RECIPE[k], ...Object.fromEntries(Object.entries(v.recipe?.[k]||{}).filter(([,x])=>x!=null))}]));   // 빈칸으로 저장된 값은 기본값으로
+  if(v.T==null && v.N > 0) F2.T = Math.ceil(v.N / (F2.recipe.lu.y || 10));   // 예전 "필요한 개수"(N) → 제작 횟수(T): 100개 = 10회
+  delete F2.N; }catch(e){}   // 예전 아비도스 제작법(ab·up)은 버림
 F2.raw ||= {}; F2.manual ||= {}; F2.cat ||= {};
+const f2Item = () => F2_ITEMS.find(x=>x.k===F2.item) || F2_ITEMS[0];   // 아래 제작법·결과 칸에서 보고 있는 물품
 const f2Save = () => { try{ localStorage.setItem(F2_KEY, JSON.stringify(F2)); }catch(e){} };
 let f2Loading = false, f2Error = "";
 // 가격: 직접 고친 값이 있으면 그 값, 없으면 거래소 값(가격 기준에 따라). 결정은 100개 가격, 융화재료는 1개 가격
@@ -2101,11 +2107,13 @@ async function f2Load(force){
   if(!S.apiKey){ f2Error = "설정 → 로스트아크 API에서 키를 먼저 저장해 주세요."; if(ui.page==="fusion2") render(); return; }
   if(!force && Date.now()-F2.ts < 10*60e3 && [F2_CRYSTAL, ...F2_ITEMS.map(x=>x.name)].every(n=>F2.raw[n])) return;
   f2Loading = true; f2Error = ""; if(ui.page==="fusion2") render();
-  fzCatsReq = null;
-  const list = [ [F2_CRYSTAL, false, [90000, 50000]], ...F2_ITEMS.map(x=>[x.name, true, [50000, 90000]]) ];
-  const out = await Promise.all(list.map(([n,per,cats])=>fzMarketPrice(n, per, [F2.cat[n], ...cats]).catch(e=>({e}))));
+  fzCatsReq = null; fzSeen = new Map();
+  const list = [ [F2_CRYSTAL, false], ...F2_ITEMS.map(x=>[x.name, true]) ], out = [];
+  for(const [n,per] of list){                                       // 차례로 찾음: 앞에서 찾은 분류를 다음 물품에도 먼저 써서 요청 수를 줄임 (API 한도 1분 100번)
+    const o = await fzMarketPrice(n, per, [F2.cat[n], ...out.map(x=>x.cat), 50000, 90000]).catch(e=>({e}));
+    out.push(o); if(o.e) break; }
   const err = out.find(o=>o.e)?.e, miss = [];
-  list.forEach(([n],i)=>{ const o = out[i]; if(o.q){ F2.raw[n] = o.q; F2.cat[n] = o.cat; } else if(!o.e) miss.push(`${n} (${o.why})`); });   // cat = 찾은 분류를 기억해 다음엔 바로 찾음
+  list.forEach(([n],i)=>{ const o = out[i]; if(!o) return; if(o.q){ F2.raw[n] = o.q; F2.cat[n] = o.cat; } else if(!o.e) miss.push(`${n} (${o.why})`); });   // cat = 찾은 분류를 기억해 다음엔 바로 찾음
   if(out.some(o=>o.q)) F2.ts = Date.now();
   f2Save(); f2Loading = false;
   f2Error = err ? err.message : miss.length ? `거래소에서 못 찾았어요: ${miss.join(", ")} — 가격을 직접 입력해 주세요.` : "";
@@ -2123,9 +2131,9 @@ function f2Calc(it){
   return {r, pc, pf, ok, yEff, gEff, make, buy, even, sellProfit};
 }
 function f2Plan(it){
-  const c = f2Calc(it), N = Math.max(0, F2.N|0);
-  if(!c.ok || !N) return null;
-  const crafts = Math.ceil(N / c.yEff);                            // 필요한 제작 횟수
+  const c = f2Calc(it), crafts = Math.max(0, F2.T|0);            // 제작 횟수 (직접 입력)
+  if(!c.ok || !crafts) return null;
+  const N = crafts * c.yEff;                                       // 만들어지는 개수
   const need = crafts * c.r.cr, buyCr = Math.max(0, need - Math.max(0, F2.own|0));
   const makeCost = c.pc!=null ? buyCr * c.pc/100 + crafts * c.gEff : null;
   const buyCost = c.pf!=null ? N * c.pf : null;
@@ -2146,12 +2154,12 @@ function f2Update(){ const r = document.getElementById("f2-result"); if(r) r.inn
    제작 막대 = 1개에 들어가는 생명의 결정 값 + 제작 골드 (두 색을 이어 붙임) */
 function f2Bars(){
   const rows = F2_ITEMS.map(it=>({it, c:f2Calc(it)}));
-  const max = Math.max(...rows.flatMap(({c})=>[c.make||0, c.buy||0])) || 1, w = v => `${Math.max(0, v/max*100)}%`;
   const pc = f2Price(F2_CRYSTAL), n1 = v => Number(v).toLocaleString("ko-KR",{maximumFractionDigits:2});
   const line = (win, name, sub, segs, v) => `<div class="f2-bar ${win?"win":""}">
       <span class="f2-bn"><b>${name}${win?` <i class="f2-tag">이득</i>`:""}</b><small>${sub}</small></span>
       <span class="f2-bt">${segs}</span><b class="f2-bv num">${v==null ? "-" : f2Num(v,2)+" G"}</b></div>`;
   const group = ({it, c}) => {
+    const max = Math.max(c.make||0, c.buy||0) || 1, w = v => `${Math.max(0, v/max*100)}%`;   // 막대 길이는 물품 안에서만 비교 (물품마다 값 차이가 커서)
     const both = c.make!=null && c.buy!=null, mk = both && c.make < c.buy, by = both && !mk;
     const cr = c.ok ? c.r.cr / c.yEff : 0, crG = cr * (c.pc||0) / 100, g = c.ok ? c.gEff / c.yEff : 0;
     const segs = c.make==null ? "" : `<i class="cr" data-bkey="f2-${it.k}-cr" style="width:${w(crG)}" title="생명의 결정 ${n1(cr)}개 = ${f2Num(crG,2)}골드"></i><i class="gd" data-bkey="f2-${it.k}-g" style="width:${w(g)}" title="제작 골드 ${f2Num(g,2)}골드"></i>`;
@@ -2163,12 +2171,12 @@ function f2Bars(){
     ${rows.map(group).join("")}`;
 }
 function f2Result(){
-  const it = F2_ITEMS[0], c = f2Calc(it), pl = f2Plan(it);
-  if(!c.ok) return `<div class="f2-empty">위 <b>제작법</b>에서 비어 있는 칸을 채우면 어느 쪽이 이득인지 계산돼요. 게임 영지의 제작 공방에서 루멘테르 융화 재료를 누르면 나오는 숫자예요.</div>`;
+  const it = f2Item(), c = f2Calc(it), pl = f2Plan(it);
+  if(!c.ok) return `<div class="f2-empty">위 <b>제작법</b>에서 비어 있는 칸을 채우면 어느 쪽이 이득인지 계산돼요. 게임 영지의 제작 공방에서 ${it.name}${it.k==="lu"?"를":"을"} 누르면 나오는 숫자예요.</div>`;
   if(c.pc==null || c.pf==null) return `<div class="f2-empty">가격이 없어요. 새로고침하거나 '가격 직접 입력'을 눌러 넣어 주세요.</div>`;
   const makeWin = c.make < c.buy, diff = Math.abs(c.buy - c.make), pct = diff / Math.max(c.buy, c.make) * 100;
   const card = (win, title, big, sub) => `<div class="f2-way ${win?"win":""}">${win?`<span class="f2-badge">이득</span>`:""}<h4>${title}</h4><b class="mono">${big}</b><small>${sub}</small></div>`;
-  return `<div class="f2-verdict ${makeWin?"make":"buy"}"><b>${makeWin ? "생명의 결정을 사서 만드는 게 이득" : "융화재료를 바로 사는 게 이득"}</b>
+  return `<div class="f2-verdict ${makeWin?"make":"buy"}"><b>${makeWin ? "생명의 결정을 사서 만드는 게 이득" : `${it.name}${it.k==="lu"?"를":"을"} 바로 사는 게 이득`}</b>
       <span>1개당 <b class="mono">${f2Num(diff,2)}</b>골드 (${f2Num(pct,1)}%) 아껴요</span></div>
     <div class="f2-ways">
       ${card(!makeWin, "바로 사기", `${f2Num(c.buy,2)} G`, "거래소 1개 가격")}
@@ -2176,10 +2184,10 @@ function f2Result(){
       ${card(makeWin, "결정 사서 만들기", `${f2Num(c.make,2)} G`, `1개당 (결정 ${f2Num(c.r.cr)}개 + 골드 ${f2Num(c.gEff)}) ÷ ${f2Num(c.yEff)}개`)}
     </div>
     <div class="f2-even">생명의 결정 100개 가격이 <b class="mono">${f2Num(c.even)}</b>골드보다 싸면 만드는 게 이득이에요. <span class="fz-note">(지금 ${f2Num(c.pc)}골드)</span></div>
-    ${pl ? `<div class="f2-plan"><h4>${f2Num(pl.N)}개 준비할 때</h4><dl>
-      <div><dt>바로 사기</dt><dd class="mono">${f2Num(pl.buyCost)} G</dd></div>
-      <div><dt>만들기</dt><dd class="mono">${f2Num(pl.makeCost)} G</dd></div>
-      <div><dt>제작 횟수</dt><dd class="mono">${f2Num(pl.crafts)}회</dd></div>
+    ${pl ? `<div class="f2-plan"><h4>${f2Num(pl.crafts)}회 제작할 때 <span class="fz-note">${it.name} ${f2Num(pl.N)}개</span></h4><dl>
+      <div><dt>${f2Num(pl.N)}개 바로 사기</dt><dd class="mono">${f2Num(pl.buyCost)} G</dd></div>
+      <div><dt>${f2Num(pl.crafts)}회 만들기</dt><dd class="mono">${f2Num(pl.makeCost)} G</dd></div>
+      <div><dt>만들어지는 개수</dt><dd class="mono">${f2Num(pl.N)}개</dd></div>
       <div><dt>필요한 결정</dt><dd class="mono">${f2Num(pl.need)}개 <small>(살 것 ${f2Num(pl.buyCr)}개)</small></dd></div>
       <div><dt>제작 골드</dt><dd class="mono">${f2Num(pl.gold)} G</dd></div>
       <div><dt>차이</dt><dd class="mono ${pl.makeCost<pl.buyCost?"plus":"minus"}">${pl.makeCost<pl.buyCost?"만들기":"바로 사기"}가 ${f2Num(Math.abs(pl.buyCost-pl.makeCost))} G 싸요</dd></div>
@@ -2193,11 +2201,11 @@ function fusion2Page(){
     return fld(`f2-p-${n===F2_CRYSTAL?"c":F2_ITEMS.findIndex(x=>x.name===n)}`, "p:"+n, `${label} <small class="fz-note">${unit}</small>`, F2.manual[n] || "",
       F2.manual[n] > 0 ? `직접 넣은 값 (지우면 거래소 ${auto!=null?f2Num(auto, unit==="1개"?2:0):"-"})` : auto!=null ? `거래소 ${f2Num(auto, unit==="1개"?2:0)}${q && fzThin(q) ? " ⚠ 물량 적을 수 있음" : ""}` : "거래소 값 없음",
       auto!=null ? f2Num(auto, unit==="1개"?2:0).replace(/,/g,"") : ""); };
-  const it = F2_ITEMS[0], r = F2.recipe[it.k], sv = v => v==null ? "" : String(v);
+  const it = f2Item(), r = F2.recipe[it.k], sv = v => v==null ? "" : String(v);
   return `<div class="page fz f2">
-    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>융화재료 계산기 <small>루멘테르 융화 재료</small></h2></div>
+    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>융화재료 계산기 <small>루멘테르 융화 재료 · 마력핵</small></h2></div>
     <section class="fz-panel">
-      <div class="fz-head"><h3>제작 vs 구매 <small class="fz-note">융화재료 1개에 드는 골드 · 막대가 짧은 쪽이 이득</small></h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
+      <div class="fz-head"><h3>제작 vs 구매 <small class="fz-note">1개에 드는 골드 · 물품마다 막대가 짧은 쪽이 이득</small></h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
         <button class="fz-btn" data-act="f2-refresh" ${f2Loading?"disabled":""}>새로고침</button></span></div>
       ${f2Error ? `<div class="fz-err">${esc(f2Error)}</div>` : ""}
       <div class="f2-bars" id="f2-bars" role="group" aria-label="제작과 구매 비교 막대그래프">${f2Bars()}</div>
@@ -2206,14 +2214,15 @@ function fusion2Page(){
         <button class="fz-btn" data-act="f2-man" aria-expanded="${!!ui.f2Man}">${ui.f2Man ? "직접 입력 닫기" : "가격 직접 입력"}</button></div>
     </section>
     <section class="fz-panel">
-      <div class="fz-head"><h3>제작법 (1회) <small class="fz-note">게임 영지의 제작 공방에 나오는 숫자</small></h3></div>
+      <div class="fz-head"><h3>제작법 (1회) <small class="fz-note">게임 영지의 제작 공방에 나오는 숫자</small></h3>
+        <div class="fz-tabs f2-tabs" role="tablist" aria-label="물품 고르기">${F2_ITEMS.map(x=>`<button role="tab" aria-selected="${it.k===x.k}" data-act="f2-item" data-v="${x.k}">${x.name}</button>`).join("")}</div></div>
       <div class="fz-fields f2-3">
         ${fld(`f2-r-${it.k}-cr`, `r:${it.k}:cr`, "생명의 결정 (개)", sv(r.cr), "", String(F2_RECIPE[it.k].cr))}
         ${fld(`f2-r-${it.k}-g`, `r:${it.k}:g`, "제작 골드", sv(r.g), "", String(F2_RECIPE[it.k].g))}
         ${fld(`f2-r-${it.k}-y`, `r:${it.k}:y`, "만들어지는 개수", sv(r.y), "", String(F2_RECIPE[it.k].y))}
       </div>
       <div class="fz-fields f2-2">
-        ${fld("f2-N", "N", "필요한 융화재료 (개)", F2.N, "", "100")}
+        ${fld("f2-T", "T", "제작 횟수 (회)", F2.T, "", "10")}
         ${fld("f2-own", "own", "보유 생명의 결정 (개)", F2.own, "", "0")}
       </div>
     </section>
@@ -3440,6 +3449,7 @@ document.addEventListener("click", e=>{
     case "s2-unsel": ui.s2Sel[b.dataset.side] = null; render(); break;
     case "go-fusion2": goPage("fusion2"); f2Load(false); break;
     case "f2-refresh": f2Load(true); break;
+    case "f2-item": F2.item = b.dataset.v; f2Save(); render(); break;
     case "f2-man": ui.f2Man = !ui.f2Man; render(); break;
     case "go-history": ui.page="history"; pushNav(); render(); window.scrollTo(0,0); break;
     case "open-spec": ui.page="spec2"; ui.spec2Id=id; ui.drafts={}; pushNav(); render(); window.scrollTo(0,0); break;
