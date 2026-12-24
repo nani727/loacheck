@@ -1241,7 +1241,7 @@ const REQUEST_MAX=5, REP_MAX=5;   // 모험가 의뢰(캐릭터 일일, 하루 5
 const MAX_LIFE=11500, LIFE_TICK=30, TICK_MS=600000, LIFE_USE=4240;
 const COOKIE_MAX=144000;   // 쿠키 공방은 2026-12-23 화면에서 삭제. 저장값(cookie)만 지키려고 남겨 둠
 const DAYS=["일","월","화","수","목","금","토"];
-const FISH_MAX=30;   // 바다 낚시: 일주일에 30번 (원정대 공통)
+const FISH_MAX=30;   // 미끼 교환: 일주일에 30번 (원정대 공통)
 const BOSS_DAYS=[2,5,0];   // 월드 보스: 화·금·일
 
 /* ───────────── 로아 시간 (한국 06:00 기준) ───────────── */
@@ -1967,16 +1967,16 @@ function dailyCard(c){
 // 주간 원정대 숙제 (체크 하나씩, 수요일 06시 초기화). k = 설정 키이자 expedition 저장 키
 const EXP_WEEKLY = [
   {k:"estateBox", name:"영지 활동 지원 상자 구입", ico:"영지", cls:"estate"},
-  {k:"fish", name:"바다 낚시", ico:"낚시", cls:"fish"},   // 체크 대신 횟수 입력 (fishRow)
+  {k:"fish", name:"미끼 교환", ico:"미끼", cls:"fish"},   // 체크 대신 횟수 입력 (fishRow)
   {k:"compass", name:"황금 나침반", ico:"나침반", cls:"compass"},
 ];
 const expWDone = k => k==="fish" ? S.expedition.fish >= FISH_MAX : !!S.expedition[k];
-// 바다 낚시: 생활의 기운처럼 숫자를 눌러 이번 주에 한 횟수를 입력, 30이면 완료
+// 미끼 교환: 생활의 기운처럼 숫자를 눌러 이번 주에 한 횟수를 입력, 30이면 완료
 function fishRow(x){
   const v = S.expedition.fish, on = v >= FISH_MAX;
   return `<div class="row xr fish ${on?"on":""} ${ui.fishEditing?"editing":""}"><span class="ico glass"><span class="in xr-txt ${x.cls}">${x.ico}</span></span><span class="xr-name">${x.name}</span>
     <div class="bar"><i data-bkey="fish" style="width:${v/FISH_MAX*100}%"></i></div>
-    <span class="num life-nums"><input id="fish-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="이번 주 바다 낚시 횟수 (눌러서 고치기)" value="${ui.fishEditing ? esc(ui.fishInput) : v}" size="2"><span class="note">/ ${FISH_MAX}</span></span>
+    <span class="num life-nums"><input id="fish-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="이번 주 미끼 교환 횟수 (눌러서 고치기)" value="${ui.fishEditing ? esc(ui.fishInput) : v}" size="2"><span class="note">/ ${FISH_MAX}</span></span>
     <button class="pbtn sm save" id="fish-save" data-act="fish-save">저장</button></div>`;
 }
 function weeklyPanel(){
@@ -1996,7 +1996,7 @@ function weeklyPanel(){
   </section>`;
 }
 
-/* ── 원정대 주간 숙제 카드: 영지 활동 지원 상자 구입 · 바다 낚시 · 황금 나침반 ──
+/* ── 원정대 주간 숙제 카드: 영지 활동 지원 상자 구입 · 미끼 교환 · 황금 나침반 ──
    일일 원정대 카드와 같음: 끝낸 줄은 숨기고 '완료한 숙제 N개 보기'로 한꺼번에 펼침 (ui.showWExpDone) */
 function expWeeklyCard(){
   const items = EXP_WEEKLY.filter(x=>S.settings[x.k]!==false); if(!items.length) return "";
@@ -3094,7 +3094,7 @@ function settingsSheet(){
       ${sw("island","모험 섬","일일 · 원정대 공통 (오늘의 섬은 로스트아크 API로 불러옴)")}
       ${sw("voyage","항해 협동","일일 · 원정대 공통 (오늘 열리는 날만, 로스트아크 API로 불러옴)")}
       ${sw("estateBox","영지 활동 지원 상자 구입","주간 · 원정대 공통")}
-      ${sw("fish","바다 낚시","주간 30회 · 원정대 공통")}
+      ${sw("fish","미끼 교환","주간 30회 · 원정대 공통")}
       ${sw("compass","황금 나침반","주간 · 원정대 공통")}
     </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">알림 (이 브라우저)</h3><div class="group">
@@ -3939,7 +3939,7 @@ document.addEventListener("focusout", e=>{
   ui.lifeEditing = false; ui.lifeInput = "";      // 저장 안 하고 나가면 원래 값으로
   e.target.value = fmt(lifeStatus().cur); e.target.closest(".life-top")?.classList.remove("editing");
 });
-// 바다 낚시 횟수 고치기 (생활의 기운과 같은 방식)
+// 미끼 교환 횟수 고치기 (생활의 기운과 같은 방식)
 function fishSave(){
   const v = parseInt(ui.fishInput, 10), el = document.getElementById("fish-cur");
   ui.fishEditing = false; ui.fishInput = "";
