@@ -919,9 +919,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .isl-chip i.t-card{color:#8E6FD8}
 .isl-chip i.t-silling{color:var(--muted)}
 .isl-chip i.t-coin{color:#2E9E8F}
-.isl-times{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.isl-times .past{opacity:.5;text-decoration:line-through}
-.isl-times .next{color:var(--accent-fg);font-weight:700}
 .isl-msg{font-size:12.5px;color:var(--muted)}
 .isl-list.voy .isl-chip b{font-weight:700;font-size:12px;margin-right:2px}
 .isl-list.voy .isl-chip.past{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
@@ -1260,7 +1257,7 @@ function dayLabel(d){ const x=new Date(d*86400e3); return `${x.getUTCMonth()+1}�
 const INV_DEFAULT = [{id:"r1", name:"지옥 열쇠"}, {id:"r2", name:"큐브 입장권"}];
 function freshState(){
   return { v:1,
-    settings:{guardian:true, kurzan:true, request:true, rep:true, guild:true, winter:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, fish:true, compass:true, serka:true, rapport:true, frontier:true, dispatch:true, island:true, voyage:true, sortOnlyAll:false},
+    settings:{guardian:true, kurzan:true, request:true, rep:true, guild:true, winter:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, fish:true, compass:true, serka:true, rapport:true, frontier:true, dispatch:true, island:true, isl30:true, voyage:true, sortOnlyAll:false},
     roster: DEFAULT_ROSTER.map(c=>({...c})), progress:{},
     expedition:{chaos:false, field:false, world:false, fish:0, compass:false, estateBox:false, serka:false, rapport:[], dispatch:0, guild:false, winter:false, island:false, voyage:false},
     life:{energy:MAX_LIFE, ts:Date.now()},
@@ -1273,7 +1270,7 @@ function freshState(){
 function normalize(d){
   const s=freshState(); if(!d || typeof d!=="object") return s;
   return { v:1,
-    settings:{...s.settings, ...(d.settings||{})},
+    settings:{...s.settings, ...(d.settings||{}), ...(d.settings?.isl30 ? {} : {island:true, isl30:true})},   // isl30: 매일 30분마다 나오는 모험 섬으로 바뀐 뒤 처음 한 번만 다시 켬
     roster: Array.isArray(d.roster) ? d.roster.map(c=>({id:String(c.id), name:String(c.name??""), job:String(c.job??""), level:Number(c.level)||0, chaNum:Number(c.chaNum)||0})) : s.roster,
     progress: (d.progress && typeof d.progress==="object") ? d.progress : {},
     expedition:{chaos:!!d.expedition?.chaos, field:!!d.expedition?.field, world:!!d.expedition?.world, fish:Math.max(0,Math.min(FISH_MAX,Math.floor(Number(d.expedition?.fish)||0))), compass:!!d.expedition?.compass, estateBox:!!d.expedition?.estateBox, serka:!!d.expedition?.serka, rapport:Array.isArray(d.expedition?.rapport) ? d.expedition.rapport.filter(x=>typeof x==="string") : [], island:!!d.expedition?.island, voyage:!!d.expedition?.voyage, dispatch:Math.max(0,Math.min(DISPATCH_MAX,Number(d.expedition?.dispatch)||0)),
@@ -1333,7 +1330,7 @@ const ui = { page:"main", menu:false, drafts:{}, showClearedDaily:new Set(), sho
   apiKeyInput:"", apiName:"", apiFound:null, apiChecked:new Set(), apiMsg:"", apiErr:false, apiBusy:false,
   authReady:false, user:null, signUp:false, loginEmail:"", loginPw:"", loginMsg:"", loginOk:false, busy:false };
 try{ const u=JSON.parse(localStorage.getItem("loacheck-ui")||"{}"); ui.view=u.view==="weekly"?"weekly":"daily"; ui.sortSlot=!!u.sortSlot; ui.pin=u.pin||null; }catch(e){}
-const saveUi = () => { try{ localStorage.setItem("loacheck-ui", JSON.stringify({view:ui.view, sortSlot:ui.sortSlot, alarm:ui.alarm!==false, volume:ui.volume, pin:ui.pin||null})); }catch(e){} };
+const saveUi = () => { try{ localStorage.setItem("loacheck-ui", JSON.stringify({view:ui.view, sortSlot:ui.sortSlot, alarm:ui.alarm!==false, alarmIsl:ui.alarmIsl!==false, volume:ui.volume, pin:ui.pin||null})); }catch(e){} };
 
 /* ───────────── 초기화 (매일 06시 / 수요일 06시) ───────────── */
 function applyResets(){
@@ -1907,22 +1904,21 @@ function guildRow(){
   const on = !!S.expedition.guild;
   return `<div class="row xr ${on?"on":""}"><span class="ico glass"><span class="in xr-txt guild">길드</span></span><span class="xr-name">길드 출석</span><span class="spacer"></span>${chk(on,"exp",`data-k="guild"`,"길드 출석 완료")}</div>`;
 }
-// 모험 섬 (오늘의 섬 목록·시간은 로스트아크 API 캘린더에서)
+// 모험 섬: 매일 06:30 ~ 다음 날 05:30, 30분마다 등장 (공지 13623). 오늘의 섬 이름은 로스트아크 API 캘린더에 있을 때만 보여 줌
+const ISL_STEP = 30*60e3;
+function islandNext(now=Date.now()){
+  let t = (Math.floor(now/ISL_STEP) + 1)*ISL_STEP;
+  if(new Date(t + 9*3600e3).getUTCHours()===6 && t % 3600e3 === 0) t += ISL_STEP;   // 오전 6시 정각에는 등장하지 않음
+  return t;
+}
 function islandRow(){
-  const done = !!S.expedition.island;
-  const isl = islandsToday(), now = Date.now();
-  const times = [...new Set(isl.flatMap(i=>i.times))].sort((a,b)=>a-b);
-  const next = times.find(t=>t > now);
-  const hm = t => { const d = new Date(t + 9*3600e3); return `${String(d.getUTCHours()).padStart(2,"0")}:${String(d.getUTCMinutes()).padStart(2,"0")}`; };
-  let info;
-  if(!S.apiKey) info = `<small class="isl-msg">설정 → 로스트아크 API에 키를 넣으면 오늘의 모험 섬이 보여요.</small>`;
-  else if(!isl.length) info = `<small class="isl-msg">${CALS.loading ? "불러오는 중…" : CALS.err ? esc(CALS.err) : "오늘 모험 섬 정보가 없어요."}</small>`;
-  else info = `<div class="isl-list">${isl.map(i=>`<span class="isl-chip ${i.tags.includes("골드")?"gold":""}">${esc(i.name)}${i.tags.map(t=>`<i class="t-${ISL_TAG_CLS[t]}">${t}</i>`).join("")}</span>`).join("")}</div>
-    <small class="isl-times">${times.map(t=>`<span class="${t===next?"next":t<now?"past":""}">${hm(t)}</span>`).join("")}</small>`;
+  const done = !!S.expedition.island, isl = S.apiKey ? islandsToday() : [], d = new Date(islandNext() + 9*3600e3);
+  const next = `${String(d.getUTCHours()).padStart(2,"0")}:${String(d.getUTCMinutes()).padStart(2,"0")}`;
+  const info = isl.length ? `<div class="isl-list">${isl.map(i=>`<span class="isl-chip ${i.tags.includes("골드")?"gold":""}">${esc(i.name)}${i.tags.map(t=>`<i class="t-${ISL_TAG_CLS[t]}">${t}</i>`).join("")}</span>`).join("")}</div>` : "";
   const icon = (isl.find(i=>i.tags.includes("골드")) || isl[0])?.icon;
-  return `<div class="row xr island ${done?"on":""}">
+  return `<div class="row xr ${info?"island":""} ${done?"on":""}">
     <span class="ico glass">${icon ? `<img class="in" src="${esc(icon)}" alt="">` : `<span class="in isl-txt">섬</span>`}</span>
-    <div class="isl-info"><div class="isl-top"><b>모험 섬</b><span class="isl-next">${next ? `다음 ${hm(next)}` : isl.length ? "오늘 일정 끝" : ""}</span></div>${info}</div>
+    <div class="isl-info"><div class="isl-top"><b>모험 섬</b><span class="isl-next">다음 ${next}</span></div>${info}</div>
     ${chk(done,"island","",`모험 섬 완료`)}</div>`;
 }
 
@@ -2439,6 +2435,8 @@ function s2Ilv(d){
 // 연마 효과·마력 주입 옵션 = 공식 확률 정보 공개 페이지(/Probability '장비, 장신구 연마'·'마력 주입', 2026-12-23 수정본) 그대로. 순서도 공식 표 순서
 const FX_POL = { ext:{name:"극대화 / 가호", fmt:"int", c:"--fx-orange"}, mast:{name:"숙련도 / 성흔", fmt:"int", c:"--fx-orange"}, wpn:{name:"무기공격력", fmt:"pct", c:"--fx-red"}, atk:{name:"기본공격력", fmt:"int", c:"--fx-blue"},
   stat:{name:"힘 / 민첩 / 지능", fmt:"int", c:"--fx-purple"}, mana:{name:"최대 마나", fmt:"int", c:"--fx-teal"}, hp:{name:"최대 생명력", fmt:"int", c:"--fx-yellow"}, brk:{name:"무력화 피해", fmt:"pct", c:"--fx-green"} };
+/* 마력 주입 종류 드롭다운에서 숨길 것 = 서폿 옵션 (캐릭터가 모두 딜러라서, 2026-12-24 사용자 요청). 다시 보이게 하려면 [] 로. 이미 저장된 줄에서는 계속 보임 */
+const S2_INJ_HIDE = ["skillS", "dmgS"];
 const FX_AC = { skill:{name:"스킬 위력", fmt:"pct", c:"--fx-green"}, skillS:{name:"스킬 위력 지원", fmt:"pct", c:"--fx-green"}, dmg:{name:"스킬 피해", fmt:"pct", c:"--fx-red"}, dmgS:{name:"스킬 피해 지원", fmt:"pct", c:"--fx-red"}, atk:{name:"기본공격력", fmt:"int", c:"--fx-blue"},
   stat:{name:"힘 / 민첩 / 지능", fmt:"int", c:"--fx-purple"}, mana:{name:"최대 마나", fmt:"int", c:"--fx-teal"}, pdef:{name:"물리 방어력", fmt:"int", c:"--fx-yellow"}, mdef:{name:"마법 방어력", fmt:"int", c:"--fx-pink"} };
 /* 연마 효과 수치 [하급, 상급, 번뜩임]. big = 무기·완갑·성물·인장, small = 나머지 12부위. a = 1·2·4번째 줄, b = 3·5번째 줄.
@@ -2738,7 +2736,7 @@ function s2OptRow(side, sel, g, f, i){
   const pol = s2IsPol(side, g), all = pol ? FX_POL : FX_AC, d = all[f.k], can = pol ? s2PolDefs(side, sel, i) : FX_AC;
   const label = `${pol?"연마":"마력주입"} ${i+1}번째 줄`, at = `data-side="${side}" data-k="${sel}" data-g="${g}" data-i="${i}"`;
   const opt = (v, t, on, c) => `<option value="${v}" ${on?"selected":""} style="color:var(${c||"--fg"})">${esc(t)}</option>`;
-  const kinds = opt("", "효과 선택", !d, "--muted") + Object.keys(all).filter(k=>can[k]).map(k=>opt(k, all[k].name, k===f.k)).join("")
+  const kinds = opt("", "효과 선택", !d, "--muted") + Object.keys(all).filter(k=>can[k] && (pol || k===f.k || !S2_INJ_HIDE.includes(k))).map(k=>opt(k, all[k].name, k===f.k)).join("")
     + (d && !can[f.k] ? opt(f.k, `${d.name} (예전 값)`, true) : "");   // 그 줄에 나올 수 없는 예전 저장값
   let vals = "";
   if(d){
@@ -3088,14 +3086,15 @@ function settingsSheet(){
       ${sw("rep","동료 평판 포인트 획득","일일 · 원정대 공통, 모든 캐릭터의 모험가 의뢰를 더해 자동으로 채워짐 (5번이면 완료)")}
       ${sw("guild","길드 출석","일일 · 원정대 공통, 1번")}
       ${sw("winter","겨울 이벤트 참여","일일 · 원정대 공통, 1번 (이벤트가 끝나면 꺼 주세요)")}
-      ${sw("island","모험 섬","일일 · 원정대 공통 (오늘의 섬은 로스트아크 API로 불러옴)")}
+      ${sw("island","모험 섬","일일 · 원정대 공통, 1번 (오전 6시 30분부터 30분마다 등장)")}
       ${sw("voyage","항해 협동","일일 · 원정대 공통 (오늘 열리는 날만, 로스트아크 API로 불러옴)")}
       ${sw("estateBox","영지 활동 지원 상자 구입","주간 · 원정대 공통")}
       ${sw("fish","미끼 제작","주간 · 원정대 공통")}
       ${sw("compass","황금 나침반","주간 · 원정대 공통")}
     </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">알림 (이 브라우저)</h3><div class="group">
-      <div class="opt"><div><b>월드 보스 · 모험 섬 · 항해 협동 알림</b><small>안 한 날, 시작 2분 전에 알려줘요. 이 사이트를 (다른 탭이어도) 열어둬야 해요.</small></div><button class="sw" role="switch" aria-checked="${ui.alarm!==false}" aria-label="월드 보스 알림" data-act="alarm-toggle"></button></div>
+      <div class="opt"><div><b>월드 보스 · 모험 섬 · 항해 협동 알림</b><small>안 한 날, 시작 2분 전에 알려줘요. 이 사이트를 (다른 탭이어도) 열어둬야 해요.</small></div><button class="sw" role="switch" aria-checked="${ui.alarm!==false}" aria-label="숙제 알림" data-act="alarm-toggle"></button></div>
+      ${ui.alarm!==false ? `<div class="opt"><div><b>모험 섬 알림</b><small>30분마다 울려요. 모험 섬을 완료하면 그날은 더 울리지 않아요. 끄면 모험 섬만 안 울려요.</small></div><button class="sw" role="switch" aria-checked="${ui.alarmIsl!==false}" aria-label="모험 섬 알림" data-act="alarm-isl"></button></div>` : ""}
       <div class="opt"><div><b>PC 화면 위에 알림 띄우기</b><small>${notifText()}</small></div>${notifPerm()==="default" ? `<button class="tool" data-act="notif-allow">허용하기</button>` : ""}</div>
       <div class="opt"><div><b>알림 소리</b><small id="vol-text">${ui.volume>0 ? `음량 ${ui.volume}%` : "소리 끔"}</small></div><input id="alarm-vol" class="vol" type="range" min="0" max="100" step="5" value="${ui.volume}" aria-label="알림 소리 크기"></div>
       <div class="opt"><div><b>테스트</b><small>'5초 뒤'를 누르고 게임 화면으로 돌아가서 알림이 보이는지 확인해 보세요.</small></div><button class="tool" data-act="alarm-test">지금</button><button class="tool" data-act="alarm-test5">5초 뒤</button></div>
@@ -3534,6 +3533,7 @@ document.addEventListener("click", e=>{
       const t=document.getElementById(b.dataset.t), left=(t?.dataset.items||"").split(",").filter(k=>k && k!==b.dataset.k);
       if(!left.length) closeToast(b.dataset.t); else { t.dataset.items=left.join(","); b.remove(); t.querySelector("p").textContent = "아직 안 한 숙제: " + left.map(k=>EXP_NAME[k]).join(" · "); }
       break; }
+    case "alarm-isl": ui.alarmIsl = ui.alarmIsl===false; saveUi(); render(); break;
     case "alarm-toggle": ui.alarm = !ui.alarm; saveUi(); render(); break;
     case "alarm-test": testAlarm(0); break;
     case "alarm-test5": testAlarm(5000); break;
@@ -3814,10 +3814,10 @@ function voyageSoon(now=Date.now()){
 }
 // 2분 안에 시작하는 모험 섬 시각 (오늘 안 했을 때만)
 function islandSoon(now=Date.now()){
-  if(S.settings.island===false) return null;
+  if(S.settings.island===false || ui.alarmIsl===false) return null;
   if(S.expedition.island && loaDay(now)===S.lastDaily) return null;
-  const t = [...new Set(islandsToday().flatMap(i=>i.times))].sort((a,b)=>a-b).find(t=>t > now && t - now <= 150000);
-  return t ?? null;
+  const t = islandNext(now);
+  return t - now <= 150000 ? t : null;
 }
 
 /* ───────────── 월드 보스·모험 섬 알림 (웹 전용) ───────────── */
@@ -3841,7 +3841,7 @@ function checkAlarm(force){
     const key = now.toISOString().slice(0,13);
     if(force || lastAlarm !== key){ items = expTodo(nowMs + 120000); if(items.length) lastAlarm = key; }
   }
-  // 모험 섬: 오늘 섬 시작 2분 전 (API 캘린더 시각 기준)
+  // 모험 섬: 등장 2분 전 (매시 28분·58분, 오전 6시 정각은 제외)
   const isl = islandSoon(nowMs);
   if(isl && lastIsland !== isl){
     lastIsland = isl; items.push("island");
@@ -3912,7 +3912,7 @@ function closeToast(id){
   const el = document.getElementById(id); if(!el || el.classList.contains("out")) return;
   el.classList.add("out"); setTimeout(()=>el.remove(), 230);
 }
-try{ const u = JSON.parse(localStorage.getItem("loacheck-ui")||"{}"); ui.alarm = u.alarm !== false; ui.volume = Number.isFinite(u.volume) ? u.volume : 60; }catch(e){ ui.alarm = true; ui.volume = 60; }
+try{ const u = JSON.parse(localStorage.getItem("loacheck-ui")||"{}"); ui.alarm = u.alarm !== false; ui.alarmIsl = u.alarmIsl !== false; ui.volume = Number.isFinite(u.volume) ? u.volume : 60; }catch(e){ ui.alarm = true; ui.volume = 60; }
 scheduleAlarm();
 
 let flashTimer=null;
