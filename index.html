@@ -2513,6 +2513,11 @@ function s2InjGrade(part, it, f){
   if(f.g) return !f.v || Array.from({length:S2_PHASE_TOP}, (_,i)=>i+1).some(p=>s2Cent(s2InjVal(part, f.k, f.g, p))===s2Cent(f.v)) ? f.g : null;
   return f.v ? S2_INJ.find(([g])=>s2Cent(s2InjVal(part, f.k, g, s2Phase(it)))===s2Cent(f.v))?.[0] || null : null;
 }
+// 한 줄의 등급 색(CSS 변수 이름) = 값 드롭다운 글자 색과 같음. 값을 아직 안 골랐거나 등급을 알 수 없으면 null
+function s2InjColor(part, it, f){
+  const g = s2InjGrade(part, it, f) || (FX_AC[f.k] && f.v ? f.g : null);
+  return S2_INJ.find(x=>x[0]===g)?.[2] || null;
+}
 // 위상을 바꾸면 등급을 아는 줄의 값도 새 위상 값으로 저장
 function s2SetPhase(part, it, lv){
   const gs = it.fx.map(f=>s2InjGrade(part, it, f)); it.lv = lv;
@@ -2732,9 +2737,11 @@ function s2PolPic(it, name){
 function s2Item(side, k, name){
   const it = S2[side][k], defs = s2Fx(side), rows = side==="eq" ? S2_EQ_ROWS : S2_AC_ROWS;
   const dotRow = (arr, d, n) => Array.from({length:n}, (_,i)=>{ const f = arr[i]; return `<i style="background:${f && d[f.k] ? `var(${d[f.k].c})` : "var(--fx-lock)"}"></i>`; }).join("");
+  // 마력 주입 점 = 고른 값의 등급 색 (2026-12-25 사용자 요청). 연마 점은 효과 종류 색
+  const injRow = () => Array.from({length:rows}, (_,i)=>`<i style="background:var(${it.fx[i] && s2InjColor(k, it, it.fx[i]) || "--fx-lock"})"></i>`).join("");
   // 장신구는 윗줄 연마(5) · 아랫줄 마력주입(3). 고대가 아니면 연마 옵션은 해금 전이라 전부 회색
   const opts = it.grade==="ancient" ? it[s2OptKey(side)]||[] : [];
-  const dots = side==="ac" ? `<span class="s2-dline">${dotRow(opts, FX_POL, S2_EQ_ROWS)}</span><span class="s2-dline">${dotRow(it.fx, defs, rows)}</span>` : dotRow(opts, defs, rows);
+  const dots = side==="ac" ? `<span class="s2-dline">${dotRow(opts, FX_POL, S2_EQ_ROWS)}</span><span class="s2-dline">${injRow()}</span>` : dotRow(opts, defs, rows);
   const gems = Array.from({length:S2_POL_MAX}, (_,i)=>i+1).map(i=>`<button class="s2-gem" data-act="s2-gem" data-side="${side}" data-k="${k}" data-i="${i}" aria-label="${name} 연마 ${i}단계"><img src="${i<=it.gems?GEM_ON:GEM_OFF}" alt=""></button>`).join("");
   const id = `s2-${side}-${k}`;
   const lvTxt = it.lv==null ? "" : String(it.lv);
