@@ -378,6 +378,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pips i{flex:1;height:5px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat,var(--gauge-empty);transition:background-size .3s ease}
 .pips i.on{background-size:100% 100%}
 .raid .rg{font-size:12px;color:var(--gold-fg);font-weight:600;width:88%;text-align:center;word-break:keep-all}   /* 앞장 그림 가운데 아래 */
+/* 관문·골드 글자 앞의 보상 아이콘 (rlReward, 등급은 RL_REWARD) */
+.raid .rg{display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.25}.raid .rl-w{box-sizing:border-box;width:22px;border-radius:5px}
+@media (max-width:620px){.raid .rg{width:90%;gap:4px;letter-spacing:-.03em}.raid .rl-w{width:20px}}
 .goldrow{display:flex;align-items:center;gap:12px}
 /* 가디언 프론티어: 한 줄에 세 칸. 왼쪽 그림이 오른쪽으로 갈수록 흐려지고, 남은 자리에 이름 */
 /* --fm: 그림이 흐려지는 정도. 끊겨 보이지 않게 S자 곡선으로 여러 단계 */
@@ -398,7 +401,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rl-pw{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
 .rl-t{position:relative;min-height:54px;border-radius:10px;overflow:hidden;background:#1B202D;color:#fff;--dc:#2B7DE9;--dt:#7DB8FF}
 .rl-t[data-diff="hard"]{--dc:#F5BC2E;--dt:#FFCB4D}.rl-t[data-diff="master"]{--dc:#DB2446;--dt:#FF7C90}
-.rl-t img{position:absolute;left:0;top:0;height:100%;width:62%;object-fit:cover;object-position:50% var(--py);-webkit-mask-image:var(--fm);mask-image:var(--fm);pointer-events:none;user-select:none}
+.rl-t>img{position:absolute;left:0;top:0;height:100%;width:62%;object-fit:cover;object-position:50% var(--py);-webkit-mask-image:var(--fm);mask-image:var(--fm);pointer-events:none;user-select:none}
 .rl-n{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .rl-n b{font-size:15px;font-weight:700}.rl-n small{font-size:12.5px;font-weight:700}
 .rl-c{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:6px;min-width:0}
@@ -419,6 +422,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rl-coin{flex:none;width:1.25em;height:1.25em;background:var(--coin) center/contain no-repeat}
 .rl-gi{display:inline-flex;align-items:center;gap:3px;color:#fff;margin-left:6px;font-weight:700}.rl-n small{display:flex;align-items:center}
 @media (max-width:620px){.rl-n small{flex-direction:column;align-items:flex-end;line-height:1.2}.rl-gi{margin-left:0}}
+/* 보상 아이콘: 공식 이미지 서버의 버서커 '운명의 상의'·'운명의 목걸이' 그림 + 등급 배경색 */
+.rl-w{--top:url("https://cdn-lostark.game.onstove.com/efui_iconatlas/bk_item/bk_item_01_214.png");--neck:url("https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_215.png");--gb:linear-gradient(135deg,#111f2c,#113d5d);
+  display:block;flex:none;width:40px;aspect-ratio:1;border-radius:7px;border:1px solid var(--gl);background:var(--top) center/cover no-repeat,var(--gb)}
+.rl-w[data-w="acc"]{background:var(--neck) center/cover no-repeat,var(--gb)}
+.rl-w[data-w="both"]{background:var(--neck) 100% 58.5%/70% no-repeat,var(--top) -15.7% 33.9%/70% no-repeat,var(--gb)}
+.rl-w[data-g="hero"]{--gb:linear-gradient(135deg,#261331,#480d5d)}.rl-w[data-g="legend"]{--gb:linear-gradient(135deg,#362003,#9e5f04)}
+.rl-w[data-g="relic"]{--gb:linear-gradient(135deg,#341a09,#a24006)}.rl-w[data-g="ancient"]{--gb:linear-gradient(135deg,#3d3325,#dcc999)}
+.rl-g{grid-template-columns:52px 52px minmax(0,300px) minmax(0,1fr)}
+.rl-t>.rl-w{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px}.rl-n{right:57px}.rl-t>img{width:52%}
+@media (max-width:620px){.rl-g{grid-template-columns:38px 38px minmax(0,138px) minmax(0,1fr)}.rl-t>.rl-w{position:absolute;left:5px;right:auto;top:auto;transform:none;bottom:5px;width:26px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.6)}.rl-n{right:8px}.rl-t>img{width:62%}}
 .cleared-toggle{display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--muted);font-size:12.5px;padding:2px 0 0;margin-bottom:-4px}
 .cleared-toggle svg{width:16px;height:16px;transition:transform .2s}
 .cleared-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -1209,7 +1222,7 @@ const FRONTIER = [
 // 주간 레이드(엔드 콘텐츠) 입장 조건과 관문별 골드 — 2026-12-23 로스트아크 2부 공식 표 (패치로 바뀌면 여기 숫자만 수정)
 // 난이도는 노말·하드·마스터만 씀 (나이트메어 제외, 사용자 결정). lv = 필요 아이템 레벨, pw = 최소 전투력, gold = 1·2관문 골드(귀속 골드 포함)
 const DIFF_NAME = {normal:"노말", hard:"하드", master:"마스터"};
-// 레이드 순서 = 골드가 같을 때 먼저 고르는 순서 (귀속이 아닌 골드를 더 많이 주는 쪽부터)
+// 골드 순위: 골드 합계 → 같으면 요구 전투력이 큰 쪽 → 그래도 같으면 이 표의 순서
 const RAIDS = {
   "벨가르딘":   {normal:{lv:1715,pw:2000,gold:[16000,24000]}, hard:{lv:1740,pw:3400,gold:[20000,30000]}, master:{lv:1765,pw:5700,gold:[24800,37200]}},
   "세르카":     {normal:{lv:1700,pw:1250,gold:[13500,16500]}, hard:{lv:1715,pw:2650,gold:[16500,25500]}, master:{lv:1740,pw:4400,gold:[20000,30000]}},
@@ -1223,7 +1236,7 @@ const raidArt = (t, i) => RAID_ART[t] && i < RAID_ART_GATES ? `${RAID_ART[t]}_${
 const sumGold = g => g.reduce((a,b)=>a+b,0);
 // 아이템 레벨과 전투력을 둘 다 만족하는 가장 높은 난이도 (없으면 null)
 const bestDiff = (t, lv, pw) => ["master","hard","normal"].find(k=>lv>=RAIDS[t][k].lv && pw>=RAIDS[t][k].pw) || null;
-// 이 캐릭터의 이번 주 레이드 [{t, diff, paid}] 최대 3개: 조건에 맞는 레이드 중 골드 합계가 큰 순서.
+// 이 캐릭터의 이번 주 레이드 [{t, diff, paid}] 최대 3개, 요구 전투력이 작은 것부터(왼쪽 → 오른쪽). 골드는 합계가 큰 2개만 받음.
 // 이번 주에 이미 관문을 깬 레이드는 그때 난이도(progress[id].raidDiff)로 먼저 자리를 차지함 → 주중에 스펙이 올라도 깬 기록이 사라지지 않음
 // paid = 골드를 받는 레이드. 깨기 시작할 때 progress[id].raidPaid에 고정해서, 주중에 순위가 바뀌어도 이미 받은 골드가 바뀌지 않음
 function raidPicks(c){
@@ -1231,15 +1244,15 @@ function raidPicks(c){
   const all = Object.keys(RAIDS).map((t,i)=>{
     const begun = (p.raids[t]||0) > 0, kept = begun && RAIDS[t][p.raidDiff[t]] ? p.raidDiff[t] : null;
     const diff = kept || bestDiff(t, lv, pw);
-    return {t, i, diff, begun, gold: diff ? sumGold(RAIDS[t][diff].gold) : 0};
+    return {t, i, diff, begun, gold: diff ? sumGold(RAIDS[t][diff].gold) : 0, pw: diff ? RAIDS[t][diff].pw : 0};
   });
-  const byGold = (a,b)=>(b.gold-a.gold) || (a.i-b.i);
+  const byGold = (a,b)=>(b.gold-a.gold) || (b.pw-a.pw) || (a.i-b.i);   // 골드가 같으면 요구 전투력이 큰 쪽이 먼저
   const list = all.filter(x=>x.diff)
-    .sort((a,b)=>(b.begun-a.begun) || (b.gold-a.gold) || (a.i-b.i)).slice(0, RAID_SHOW).sort(byGold);
+    .sort((a,b)=>(b.begun-a.begun) || byGold(a,b)).slice(0, RAID_SHOW).sort(byGold);
   let left = RAID_PICK;
   for(const x of list) if(x.begun){ x.paid = left>0 && p.raidPaid[x.t]!==false; if(x.paid) left--; }   // 값이 없으면(예전 기록) 골드를 받은 것
   for(const x of list) if(!x.begun){ x.paid = left>0; if(x.paid) left--; }
-  return list;
+  return list.sort((a,b)=>(a.pw-b.pw) || (b.i-a.i));   // 화면 순서: 요구 전투력이 클수록 오른쪽 (사용자 결정 2026-12-25)
 }
 // 전투력을 아직 안 넣어서 레이드를 고를 수 없는 캐릭터
 const needsPower = c => !fin(S.specs[c.id]?.power) && !raidPicks(c).length;
@@ -2033,7 +2046,7 @@ function weeklyCard(c){
   const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" data-diff="${r.diff}" title="${esc(r.title)} ${DIFF_NAME[r.diff]}" style="grid-column:${raids.indexOf(r)+1}"
       aria-label="${esc(c.name)} ${esc(r.title)} ${DIFF_NAME[r.diff]} ${r.cleared}/${r.gates.length}관문${r.paid ? ", 골드 받음" : ", 골드 없음"}. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
       ${raidStack(r)}
-      <span class="rg num">${r.full ? "완료 · 누르면 되돌림" : r.paid ? `${r.cleared+1}관 +${fmt(r.gates[r.cleared])}` : `${r.cleared+1}관`}</span>
+      <span class="rg num">${rlReward(r.title, r.diff)}<span>${r.full ? "완료 · 누르면 되돌림" : r.paid ? `${r.cleared+1}관 +${fmt(r.gates[r.cleared])}` : `${r.cleared+1}관`}</span></span>
     </button>`).join("");
   const extras = [];
   if(S.settings.paradise && (showCleared || !paraDone)) extras.push(`<div class="row"><span class="lbl">낙원:천상</span>${slideGauge("para",c.id,"",p.paradise,PARADISE_MAX,1,"--guardian",`${c.name} 낙원`)}<span class="spacer"></span>
@@ -2858,6 +2871,17 @@ function s2ArkGrid(c){
 }
 // 레이드 입장표: RAIDS 표에서 줄을 만들고, 캐릭터는 레벨·전투력을 둘 다 만족하는 가장 높은 줄에 놓음
 const RL_POS = {"벨가르딘":"27%", "세르카":"42%", "지평의 성당":"33%"};   // 그림에서 얼굴이 보이는 세로 위치
+// 레이드 보상 (사용자 지정 2026-12-25): w = both 장비+장신구 / acc 장신구 / gear 장비, 등급은 난이도별
+const RL_REWARD = {
+  "벨가르딘":   {w:"gear", normal:"hero", hard:"legend", master:"ancient"},
+  "세르카":     {w:"acc",  normal:"hero", hard:"legend", master:"relic"},
+  "지평의 성당": {w:"both", normal:"rare", hard:"hero",   master:"legend"}
+};
+const RL_WNAME = {gear:"장비", acc:"장신구", both:"장비·장신구"};
+function rlReward(t, k){
+  const r = RL_REWARD[t], g = S2_GRADE[r[k]], tip = `보상: ${g.name} ${RL_WNAME[r.w]}`;
+  return `<span class="rl-w" role="img" aria-label="${tip}" title="${tip}" data-w="${r.w}" data-g="${g.k}" style="--gl:${g.line}"></span>`;
+}
 function raidLadder(){
   const open = !!ui.rlOpen;   // 처음엔 닫힘 (원정대 스펙과 같음)
   const head = `<button class="s2x-head" data-act="rl-toggle" aria-expanded="${open}"><b>레이드 입장표</b><span class="s2x-sum"></span>${ICON.chev}</button>`;
@@ -2878,7 +2902,7 @@ function raidLadder(){
   const rows = steps.map((s,i)=>{
     const first = !i || steps[i-1].lv!==s.lv, span = steps.filter(x=>x.lv===s.lv).length;
     return `${first?`<div class="rl-lv num" style="grid-row:span ${span}">${s.lv}</div>`:""}<div class="rl-pw num">${s.pw}</div>
-      <div class="rl-t" data-diff="${s.k}"><img src="raid/${RAID_ART[s.t]}_1.webp" alt="" style="--py:${RL_POS[s.t]}" draggable="false"><span class="rl-n"><b>${s.t}</b><small>${DIFF_NAME[s.k]}<span class="rl-gi num"><i class="rl-coin"></i>${fmt(sumGold(s.gold))}</span></small></span></div>${chips(at[i])}`; }).join("");
+      <div class="rl-t" data-diff="${s.k}"><img src="raid/${RAID_ART[s.t]}_1.webp" alt="" style="--py:${RL_POS[s.t]}" draggable="false"><span class="rl-n"><b>${s.t}</b><small>${DIFF_NAME[s.k]}<span class="rl-gi num"><i class="rl-coin"></i>${fmt(sumGold(s.gold))}</span></small></span>${rlReward(s.t,s.k)}</div>${chips(at[i])}`; }).join("");
   return `<section class="s2x rl">${head}
     <div class="rl-b"><div class="rl-g"><div class="rl-h">레벨</div><div class="rl-h">전투력</div><div class="rl-h">레이드</div><div class="rl-h me">내 캐릭터</div>${rows}
     <div class="rl-0">아직 입장 전</div>${chips(none)}</div></div></section>`;
