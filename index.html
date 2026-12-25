@@ -891,6 +891,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .row.xr.on .ico.glass .in{opacity:.55;filter:grayscale(.4)}
 .ico.glass .in.xr-txt{color:#fff;font-size:11px;font-weight:700}
 .ico.glass .in.xr-txt.estate{background:linear-gradient(160deg,#3E9A5A,#174A2A)}
+.xr-note{display:inline-block;margin-left:8px;font-size:12.5px;color:var(--muted)}
 .xr-name.wide{width:auto;flex:1 1 auto;min-width:0;white-space:normal}
 .ico.glass .in.xr-txt.voyage{background:linear-gradient(160deg,#2B9DB0,#0D4250)}
 .row.xr.island{align-items:flex-start;padding:4px 0}
@@ -1191,7 +1192,7 @@ const auth = getAuth(fbApp);
 const fdb = getFirestore(fbApp);
 
 /* ───────────── 고정 데이터 ───────────── */
-// 가디언 프론티어 (캐릭터 주간): 가디언마다 숙제 하나. progress[id].frontier = {rego:true, ...} (웹만, 수요일 초기화)
+// 가디언 프론티어 (캐릭터 주간): 셋 중 하나만 깨도 모두 완료 (사용자 결정 2026-12-25). progress[id].frontier = {rego:true, ...} (웹만, 수요일 초기화)
 const COMPASS_LV = 1700;   // 황금 나침반 캐릭터 미션: 아이템 레벨 1700 이상 (공지 13623)
 const FRONTIER_LV = 50;   // 입장 조건: 전투 레벨 (아이템 레벨 아님)
 const FRONTIER = [
@@ -1257,7 +1258,7 @@ function dayLabel(d){ const x=new Date(d*86400e3); return `${x.getUTCMonth()+1}�
 const INV_DEFAULT = [{id:"r1", name:"지옥 열쇠"}, {id:"r2", name:"큐브 입장권"}];
 function freshState(){
   return { v:1,
-    settings:{guardian:true, kurzan:true, request:true, rep:true, guild:true, winter:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, fish:true, compass:true, serka:true, rapport:true, frontier:true, dispatch:true, island:true, isl30:true, voyage:true, sortOnlyAll:false},
+    settings:{guardian:true, kurzan:true, request:true, rep:true, guild:true, winter:true, world:true, raids:true, paradise:false, medal:false, sign:false, honor:true, hourglass:true, blood:true, estateBox:true, fish:true, compass:true, serka:true, rapport:true, frontier:true, dispatch:true, island:true, isl30:true, voyage:true, sortOnlyAll:false},
     roster: DEFAULT_ROSTER.map(c=>({...c})), progress:{},
     expedition:{chaos:false, field:false, world:false, fish:0, compass:false, estateBox:false, serka:false, rapport:[], dispatch:0, guild:false, winter:false, island:false, voyage:false},
     life:{energy:MAX_LIFE, ts:Date.now()},
@@ -1515,8 +1516,9 @@ const dailyDone = c => shownDaily(c).every(k=>hwDone(c,k));
 // 가디언 프론티어를 보여줄 캐릭터: 전투 레벨 50 이상. 전투 레벨을 아직 모르면 보여줌
 const frontierOn = c => { const lv = SPEC(c.id).charLv; return S.settings.frontier!==false && (lv==null || lv>=FRONTIER_LV); };
 const compassOn = c => S.settings.compass!==false && c.level>=COMPASS_LV;
+const frontierDone = p => FRONTIER.some(f=>p.frontier[f.k]);
 const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || (raidsOf(c).every(r=>r.full) && !needsPower(c))) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal) && (!compassOn(c)||p.compass)
-  && (S.settings.honor===false||p.honor===0) && (!frontierOn(c)||FRONTIER.every(f=>p.frontier[f.k])); };
+  && (S.settings.honor===false||p.honor===0) && (!frontierOn(c)||frontierDone(p)); };
 // 아이템 레벨 표시: 1712.50 (앱 formatItemLevel과 같음)
 const fmtLv = v => (Number(v)||0).toFixed(2);
 const goldOf = c => raidsOf(c).reduce((a,r)=>({earned:a.earned+r.earned, max:a.max+r.max}), {earned:0,max:0});
@@ -1862,11 +1864,10 @@ function dailyPanel(){
   </section>`;
 }
 
-/* ── 원정대 일일 숙제 카드: 월드 보스 · 모험 섬 · 항해 협동 · 동료 평판 · 길드 출석 · 겨울 이벤트 참여 ──
+/* ── 원정대 일일 숙제 카드: 모험 섬 · 항해 협동 · 동료 평판 · 길드 출석 · 겨울 이벤트 참여 ──
    캐릭터 카드처럼 끝낸 줄은 스르륵 숨기고, 아래 '완료한 숙제 N개 보기'를 누르면 한꺼번에 펼침 (ui.showExpDone) */
 function expRows(){
-  const d = dow(loaDay()), x = S.expedition, rows = [];
-  if(BOSS_DAYS.includes(d)) rows.push({k:"world", done:!!x.world});
+  const x = S.expedition, rows = [];
   if(S.settings.island!==false) rows.push({k:"island", done:!!x.island});
   // 항해 협동: 캘린더를 아직 못 받았으면 보여주고, 받았는데 오늘 없으면 숨김
   if(S.settings.voyage!==false && (!S.apiKey || !CAL?.voyages || voyagesToday().length)) rows.push({k:"voyage", done:!!x.voyage});
@@ -1880,7 +1881,6 @@ function expCard(){
   const doneN = rows.filter(r=>r.done).length, all = doneN===rows.length, show = !!ui.showExpDone;
   if(!doneN) ui.showExpDone = false;
   const html = rows.filter(r=>show || !r.done).map(r=>
-    r.k==="world" ? simpleExpRow("world", "월드 보스", ICON_BOSS) :
     r.k==="island" ? islandRow() : r.k==="voyage" ? voyageRow() :
     r.k==="rep" ? repRow() : r.k==="winter" ? winterRow() : guildRow()).join("");
   return `<article class="card expd ${all?"done":""}" data-card="expd">
@@ -1888,11 +1888,6 @@ function expCard(){
     ${html}
     ${doneN ? `<button class="cleared-toggle" data-act="show-exp-done" aria-expanded="${show}">${show ? "완료한 숙제 숨기기" : `완료한 숙제 ${doneN}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
   </article>`;
-}
-// 월드 보스 한 줄
-function simpleExpRow(k, name, icon){
-  const on = !!S.expedition[k];
-  return `<div class="row xr ${on?"on":""}"><span class="ico glass"><img class="in" src="${icon}" alt=""></span><span class="xr-name">${name}</span><span class="spacer"></span>${chk(on,"exp",`data-k="${k}"`,`${name} 완료`)}</div>`;
 }
 // 동료 평판 포인트 획득: 모험가 의뢰 합계를 자동으로 보여 줌 (직접 고치는 버튼 없음), 5/5면 완료
 function repRow(){
@@ -1971,6 +1966,7 @@ function dailyCard(c){
 
 // 주간 원정대 숙제 (체크 하나씩, 수요일 06시 초기화). k = 설정 키이자 expedition 저장 키
 const EXP_WEEKLY = [
+  {k:"world", name:"월드 보스", img:ICON_BOSS, note:"화·금·일"},   // 등장 요일은 BOSS_DAYS, 알림은 expTodo
   {k:"estateBox", name:"영지 활동 지원 상자 구입", ico:"영지", cls:"estate"},
   {k:"fish", name:"미끼 제작", ico:"미끼", cls:"fish"},
 ];
@@ -1992,14 +1988,14 @@ function weeklyPanel(){
   </section>`;
 }
 
-/* ── 원정대 주간 숙제 카드: 영지 활동 지원 상자 구입 · 미끼 제작 ──
+/* ── 원정대 주간 숙제 카드: 월드 보스 · 영지 활동 지원 상자 구입 · 미끼 제작 ──
    일일 원정대 카드와 같음: 끝낸 줄은 숨기고 '완료한 숙제 N개 보기'로 한꺼번에 펼침 (ui.showWExpDone) */
 function expWeeklyCard(){
   const items = EXP_WEEKLY.filter(x=>S.settings[x.k]!==false); if(!items.length) return "";
   const doneN = items.filter(x=>expWDone(x.k)).length, all = doneN===items.length, show = !!ui.showWExpDone;
   if(!doneN) ui.showWExpDone = false;
   const rows = items.filter(x=>show || !expWDone(x.k)).map(x=>{ const on = expWDone(x.k);
-    return `<div class="row xr ${on?"on":""}"><span class="ico glass"><span class="in xr-txt ${x.cls}">${x.ico}</span></span><span class="xr-name wide">${x.name}</span><span class="spacer"></span>${chk(on,"exp",`data-k="${x.k}"`,`${x.name} 완료`)}</div>`; }).join("");
+    return `<div class="row xr ${on?"on":""}"><span class="ico glass">${x.img ? `<img class="in" src="${x.img}" alt="">` : `<span class="in xr-txt ${x.cls}">${x.ico}</span>`}</span><span class="xr-name wide">${x.name}${x.note ? `<small class="xr-note">${x.note}</small>` : ""}</span><span class="spacer"></span>${chk(on,"exp",`data-k="${x.k}"`,`${x.name} 완료`)}</div>`; }).join("");
   return `<article class="card expd ${all?"done":""}" data-card="wexpd">
     <div class="chead"><span class="cname">원정대 주간 숙제</span>${all?`<span class="ctag">완료</span>`:""}</div>
     ${rows}
@@ -2017,7 +2013,7 @@ function weeklyCard(c){
   const paraDone = p.paradise===0, honorDone = p.honor===0;
   const honorOn = S.settings.honor!==false;
   const clearedCount = (raidsOn ? raids.filter(r=>r.full).length : 0) + (S.settings.paradise && paraDone ? 1 : 0) + (S.settings.medal && p.medal ? 1 : 0) + (compassOn(c) && p.compass ? 1 : 0)
-    + (honorOn && honorDone ? 1 : 0) + (frontierOn(c) ? FRONTIER.filter(f=>p.frontier[f.k]).length : 0);
+    + (honorOn && honorDone ? 1 : 0) + (frontierOn(c) && frontierDone(p) ? 1 : 0);
 
   const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" data-diff="${r.diff}" title="${esc(r.title)} ${DIFF_NAME[r.diff]}" style="grid-column:${raids.indexOf(r)+1}"
       aria-label="${esc(c.name)} ${esc(r.title)} ${DIFF_NAME[r.diff]} ${r.cleared}/${r.gates.length}관문. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
@@ -2045,13 +2041,12 @@ function weeklyCard(c){
   </article>`;
 }
 
-// 가디언 프론티어 한 줄: 끝낸 칸은 비워 두고 나머지는 자리를 유지. 셋 다 끝내면 줄 전체를 숨김
+// 가디언 프론티어 한 줄: 하나만 깨도 셋 다 완료 → 줄 전체를 숨김
 function frontierRow(c, showCleared){
-  const f = P(c.id).frontier;
-  if(!frontierOn(c) || (!showCleared && FRONTIER.every(x=>f[x.k]))) return "";
-  return `<div class="fr">${FRONTIER.map(x=>{ const on = !!f[x.k], nm = x.name.join(" ");
-    return on && !showCleared ? `<span class="fr-gap"></span>`
-      : `<button class="fr-t ${on?"on":""}" data-act="frontier" data-id="${c.id}" data-k="${x.k}" aria-pressed="${on}" aria-label="${esc(c.name)} 가디언 프론티어 ${nm}${on?" 완료 취소":" 완료"}"><img src="${x.art}" alt="" draggable="false"><span class="fr-n">${x.name.map(t=>`<span>${t}</span>`).join("")}</span></button>`; }).join("")}</div>`;
+  const on = frontierDone(P(c.id));
+  if(!frontierOn(c) || (!showCleared && on)) return "";
+  return `<div class="fr">${FRONTIER.map(x=>{ const nm = x.name.join(" ");
+    return `<button class="fr-t ${on?"on":""}" data-act="frontier" data-id="${c.id}" data-k="${x.k}" aria-pressed="${on}" aria-label="${esc(c.name)} 가디언 프론티어 ${nm}${on?" 완료 취소":" 완료"}"><img src="${x.art}" alt="" draggable="false"><span class="fr-n">${x.name.map(t=>`<span>${t}</span>`).join("")}</span></button>`; }).join("")}</div>`;
 }
 
 /* ───────────── 메뉴 패널 ───────────── */
@@ -3090,12 +3085,13 @@ function settingsSheet(){
       ${sw("medal","클리어 메달 교환","주간")}
       ${sw("honor","명예 부여","주간 · 캐릭터당 3번")}
       ${sw("compass","황금 나침반","주간 · 아이템 레벨 1700 이상 캐릭터마다 1번")}
-      ${sw("frontier","가디언 프론티어","주간 · 전투 레벨 50 이상 캐릭터마다 가디언 3마리")}
+      ${sw("frontier","가디언 프론티어","주간 · 전투 레벨 50 이상, 가디언 하나만 깨도 완료")}
       ${sw("rep","동료 평판 포인트 획득","일일 · 원정대 공통, 모든 캐릭터의 모험가 의뢰를 더해 자동으로 채워짐 (5번이면 완료)")}
       ${sw("guild","길드 출석","일일 · 원정대 공통, 1번")}
       ${sw("winter","겨울 이벤트 참여","일일 · 원정대 공통, 1번 (이벤트가 끝나면 꺼 주세요)")}
       ${sw("island","모험 섬","일일 · 원정대 공통, 1번 (오전 6시 30분부터 30분마다 등장)")}
       ${sw("voyage","항해 협동","일일 · 원정대 공통 (오늘 열리는 날만, 로스트아크 API로 불러옴)")}
+      ${sw("world","월드 보스","주간 · 원정대 공통, 1번 (화·금·일 등장)")}
       ${sw("estateBox","영지 활동 지원 상자 구입","주간 · 원정대 공통")}
       ${sw("fish","미끼 제작","주간 · 원정대 공통")}
     </div></div>
@@ -3532,7 +3528,7 @@ document.addEventListener("click", e=>{
     case "pal-reset": LOOK.custom = palBaseSet(); PALPICK = null; applyLook(); render(); break;
     case "dh-eye": { const m = P(id).dhide, k = b.dataset.k; if(m[k]) delete m[k]; else m[k] = true; commit(); break; }
     case "exp": { const k = b.dataset.k;
-      if(k==="world" || k==="guild" || k==="winter"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
+      if(k==="guild" || k==="winter"){ finishRow(b.closest(".row"), !S.expedition[k] && !ui.showExpDone, ()=>{ S.expedition[k] = !S.expedition[k]; }); break; }
       if(EXP_WEEKLY.some(x=>x.k===k)){ const row = b.closest(".row"); finishRow(row, !expWDone(k) && !ui.showWExpDone, ()=>{ S.expedition[k] = k==="fish" ? (expWDone(k) ? 0 : FISH_MAX) : !S.expedition[k]; }); break; }
       S.expedition[k]=!S.expedition[k]; commit(); break; }
     case "show-wexp-done": ui.showWExpDone = !ui.showWExpDone; render(); break;
@@ -3571,14 +3567,14 @@ document.addEventListener("click", e=>{
     case "para": { const p=P(id), v = b.dataset.v!=null ? 0 : Math.max(0,Math.min(PARADISE_MAX,p.paradise+Number(b.dataset.d))); setWeekly(b, id, "para", v); break; }
     case "medal": { const p=P(id); finishRow(b.closest(".row"), !p.medal && !ui.showCleared.has(id), ()=>{ p.medal=!p.medal; }); break; }
     case "compass": { const p=P(id); finishRow(b.closest(".row"), !p.compass && !ui.showCleared.has(id), ()=>{ p.compass=!p.compass; }); break; }
-    case "frontier": { const f = P(id).frontier, k = b.dataset.k, set = ()=>{ if(f[k]) delete f[k]; else f[k] = true; };
-      if(f[k] || ui.showCleared.has(id) || matchMedia("(prefers-reduced-motion: reduce)").matches){ set(); commit(); break; }
-      // 누른 칸만 스르륵 사라짐. 마지막 칸이면 이어서 줄도 접힘
-      b.style.pointerEvents = "none"; b.dataset.going = "1";
-      b.animate([{opacity:1, transform:"none", filter:"blur(0)"},{opacity:0, transform:"scale(.96)", filter:"blur(3px)"}], {duration:380, easing:"ease", fill:"forwards"});
-      const row = b.closest(".fr"), last = !row.querySelector(".fr-t:not([data-going])");
-      if(last) setTimeout(()=>collapseRow(row), 340);
-      delayedApply(set, last ? 640 : 390); break; }
+    case "frontier": { const p = P(id), was = frontierDone(p), set = ()=>{ p.frontier = was ? {} : Object.fromEntries(FRONTIER.map(x=>[x.k,true])); };
+      if(was || ui.showCleared.has(id) || matchMedia("(prefers-reduced-motion: reduce)").matches){ set(); commit(); break; }
+      // 누른 칸이 먼저 스르륵 사라지고 → 나머지 칸이 함께 사라지고 → 줄이 접힘
+      const row = b.closest(".fr"); row.style.pointerEvents = "none";
+      const fade = (el, delay) => el.animate([{opacity:1, transform:"none", filter:"blur(0)"},{opacity:0, transform:"scale(.96)", filter:"blur(3px)"}], {duration:380, delay, easing:"ease", fill:"forwards"});
+      row.querySelectorAll(".fr-t").forEach(el=>fade(el, el===b ? 0 : 380));
+      setTimeout(()=>collapseRow(row), 740);
+      delayedApply(set, 1040); break; }
     case "honor": { const p=P(id); setWeekly(b, id, "honor", Math.max(0,Math.min(HONOR_MAX,p.honor+Number(b.dataset.d)))); break; }
     case "setting": S.settings[b.dataset.k]=!S.settings[b.dataset.k]; commit(); break;
     case "life-use": { const now=Date.now(), st=lifeStatus(now); S.life={energy:Math.max(0, Math.round((st.exact-LIFE_USE)*1000)/1000), ts:now}; flash("use"); commit(); break; }
@@ -3838,7 +3834,7 @@ function expTodo(at=Date.now()){
   const out = [];
   // 월드 보스: 오전 11시 ~ 다음 날 오전 2시에만 등장, 이번 주에 이미 했으면 알리지 않음
   const h = new Date(at + 9*3600e3).getUTCHours();
-  if(BOSS_DAYS.includes(d) && (h >= 11 || h <= 2) && (S.lastWeekly < weekStart(day) || !S.expedition.world)) out.push("world");
+  if(S.settings.world!==false && BOSS_DAYS.includes(d) && (h >= 11 || h <= 2) && (S.lastWeekly < weekStart(day) || !S.expedition.world)) out.push("world");
   return out;
 }
 function checkAlarm(force){
