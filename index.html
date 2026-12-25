@@ -381,6 +381,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* 관문·골드 글자 앞의 보상 아이콘 (rlReward, 등급은 RL_REWARD) */
 .raid .rg{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;width:fit-content;min-width:88%;max-width:100%;text-align:left}.raid .rl-w{box-sizing:border-box;width:29px;border-radius:6px}
 @media (max-width:620px){.raid .rg{gap:5px;letter-spacing:-.03em}.raid .rl-w{width:26px;border-radius:6px}}
+/* 보상 확률 말풍선 (roShow) */
+.ro-a{display:block;font-style:normal;flex:none;cursor:help}
+.ro{position:fixed;z-index:9999;pointer-events:none;color:#fff;font-weight:700;font-size:12px;line-height:1.2}
+.ro-l{display:flex;justify-content:center;gap:8px}.ro-l>span{display:flex;flex-direction:column;align-items:center;gap:3px}.ro .rl-w{box-sizing:border-box;width:38px;border-radius:7px}
+.ro-f{font-size:10.5px;font-weight:500;color:#aeb7c8;text-align:center;white-space:nowrap}
+.ro{padding:9px 11px 7px;border-radius:10px;background:rgba(16,20,30,.96);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.5)}.ro-f{margin-top:5px}
+.ro::after{content:"";position:absolute;left:calc(var(--ax) - 6px);bottom:-6.5px;width:11px;height:11px;transform:rotate(45deg);background:rgb(16,20,30);border:solid rgba(255,255,255,.16);border-width:0 1px 1px 0}.ro.dn::after{bottom:auto;top:-6.5px;border-width:1px 0 0 1px}
 .goldrow{display:flex;align-items:center;gap:12px}
 /* 가디언 프론티어: 한 줄에 세 칸. 왼쪽 그림이 오른쪽으로 갈수록 흐려지고, 남은 자리에 이름 */
 /* --fm: 그림이 흐려지는 정도. 끊겨 보이지 않게 S자 곡선으로 여러 단계 */
@@ -432,6 +439,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rl-g{grid-template-columns:52px 52px minmax(0,300px) minmax(0,1fr)}
 .rl-t>.rl-w{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px}.rl-n{right:57px}.rl-t>img{width:52%}
 @media (max-width:620px){.rl-g{grid-template-columns:38px 38px minmax(0,138px) minmax(0,1fr)}.rl-t>.rl-w{position:absolute;left:5px;right:auto;top:auto;transform:none;bottom:5px;width:26px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.6)}.rl-n{right:8px}.rl-t>img{width:62%}}
+/* 등급별 확률 (공식 '더보기' 보상 기준). 휴대폰은 레이드 칸 아래 띠 */
+.rl-ob{display:none}
+.rl-g{grid-template-columns:52px 52px minmax(0,372px) minmax(0,1fr)}.rl-t>img{width:44%}
+.rl-t>.rl-w{display:none}.rl-n{right:134px}
+.rl-od{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:116px;display:flex;justify-content:flex-start;gap:5px;font-size:11px;font-weight:700;color:#fff;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.rl-od>span{display:flex;flex-direction:column;align-items:center;gap:1px}.rl-od .rl-w{width:34px;border-radius:6px}
+@media (max-width:620px){.rl-g{grid-template-columns:38px 38px minmax(0,138px) minmax(0,1fr)}.rl-0{grid-column:1/4}.rl-t>img{width:62%}.rl-od,.rl-ho{display:none}
+  .rl-t{min-height:72px;padding-bottom:18px}.rl-t>img{height:calc(100% - 18px)}.rl-n{right:8px;top:calc(50% - 9px)}.rl-t>.rl-w{display:block;right:auto;bottom:22px}
+  .rl-ob{position:absolute;left:0;right:0;bottom:0;height:18px;display:flex;align-items:center;justify-content:center;gap:4px;justify-content:space-evenly;background:rgba(0,0,0,.42);font-size:10px;font-weight:600;letter-spacing:-.04em;white-space:nowrap}.rl-ob b{color:#fff}}
 .cleared-toggle{display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--muted);font-size:12.5px;padding:2px 0 0;margin-bottom:-4px}
 .cleared-toggle svg{width:16px;height:16px;transition:transform .2s}
 .cleared-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -2046,7 +2062,7 @@ function weeklyCard(c){
   const tiles = shownRaids.map(r=>`<button class="raid" data-act="raid" data-id="${c.id}" data-r="${esc(r.title)}" data-diff="${r.diff}" title="${esc(r.title)} ${DIFF_NAME[r.diff]}" style="grid-column:${raids.indexOf(r)+1}"
       aria-label="${esc(c.name)} ${esc(r.title)} ${DIFF_NAME[r.diff]} ${r.cleared}/${r.gates.length}관문${r.paid ? ", 골드 받음" : ", 골드 없음"}. ${r.full?"누르면 0관문으로 되돌림":"누르면 다음 관문 클리어"}">
       ${raidStack(r)}
-      <span class="rg num">${rlReward(r.title, r.diff)}<span>${r.full ? "완료 · 누르면 되돌림" : r.paid ? `${r.cleared+1}관 +${fmt(r.gates[r.cleared])}` : `${r.cleared+1}관`}</span></span>
+      <span class="rg num"><i class="ro-a" data-t="${esc(r.title)}" data-k="${r.diff}">${noTip(rlReward(r.title, r.diff))}</i><span>${r.full ? "완료 · 누르면 되돌림" : r.paid ? `${r.cleared+1}관 +${fmt(r.gates[r.cleared])}` : `${r.cleared+1}관`}</span></span>
     </button>`).join("");
   const extras = [];
   if(S.settings.paradise && (showCleared || !paraDone)) extras.push(`<div class="row"><span class="lbl">낙원:천상</span>${slideGauge("para",c.id,"",p.paradise,PARADISE_MAX,1,"--guardian",`${c.name} 낙원`)}<span class="spacer"></span>
@@ -2884,11 +2900,42 @@ const RL_REWARD = {
   "세르카":     {w:"acc",  normal:"hero", hard:"legend", master:"relic"},
   "지평의 성당": {w:"both", normal:"rare", hard:"hero",   master:"legend"}
 };
+// 등급별 확률(%): 로스트아크 공식 확률 정보의 '더보기' 보상 표 (2026-12-23 수정본). 일반 클리어 보상 확률은 비공개. 높은 등급부터
+const RL_ODDS = {
+  "벨가르딘":   {normal:{hero:10,rare:90}, hard:{legend:10,hero:90}, master:{ancient:15,relic:25,legend:60}},
+  "세르카":     {normal:{hero:10,rare:90}, hard:{legend:10,hero:90}, master:{relic:30,legend:70}},
+  "지평의 성당": {normal:{rare:100},        hard:{hero:20,rare:80},   master:{legend:20,hero:80}}
+};
+const rlOdds = (t, k, f) => Object.entries(RL_ODDS[t][k]).map(([g,p])=>f(S2_GRADE[g], p)).join("");
 const RL_WNAME = {gear:"장비", acc:"장신구", both:"장비·장신구"};
-function rlReward(t, k){
-  const r = RL_REWARD[t], g = S2_GRADE[r[k]], tip = `보상: ${g.name} ${RL_WNAME[r.w]}`;
+function rlReward(t, k, gk){   // gk = 등급을 따로 지정할 때
+  const r = RL_REWARD[t], g = S2_GRADE[gk || r[k]], tip = `보상: ${g.name} ${RL_WNAME[r.w]}` + (gk ? ` ${RL_ODDS[t][k][gk]}% (더보기 기준)` : "");
   return `<span class="rl-w" role="img" aria-label="${tip}" title="${tip}" data-w="${r.w}" data-g="${g.k}" style="--gl:${g.line}"></span>`;
 }
+/* 숙제 탭 레이드 카드: 보상 아이콘에 마우스를 올리면(휴대폰은 누르면) 등급별 확률 말풍선 (사용자 선택 2026-12-25).
+   카드에 잘리지 않게 body에 말풍선 하나를 만들어 아이콘 위(자리가 없으면 아래)에 놓음. 확률은 RL_ODDS */
+const noTip = h => h.replace(/ title="[^"]*"/, "");   // 브라우저 기본 말풍선과 겹치지 않게
+const RO = {el:null, at:null};
+function roHide(){ RO.el?.remove(); RO.el = RO.at = null; }
+function roShow(a){
+  if(RO.at===a) return;
+  roHide();
+  const {t, k} = a.dataset, el = document.createElement("div");
+  el.className = "ro"; el.setAttribute("role","tooltip");
+  el.innerHTML = `<div class="ro-l num">${rlOdds(t, k, (g,p)=>`<span>${noTip(rlReward(t, k, g.k))}${p}%</span>`)}</div><div class="ro-f">더보기 보상 기준</div>`;
+  document.body.append(el); RO.el = el; RO.at = a;
+  const r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, mid = r.left + r.width/2;
+  const x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, mid - w/2)), up = r.top - h - 9 > 4;
+  el.style.left = x+"px"; el.style.top = (up ? r.top-h-9 : r.bottom+9)+"px";
+  el.style.setProperty("--ax", (mid-x)+"px"); el.classList.toggle("dn", !up);
+}
+document.addEventListener("pointerover", e=>{ if(e.pointerType==="touch") return; const a = e.target.closest?.(".ro-a"); a ? roShow(a) : roHide(); });
+// 휴대폰: 아이콘을 누르면 관문은 깨지 않고 확률만 보여 줌. 다른 곳을 누르거나 화면을 밀면 닫힘
+document.addEventListener("click", e=>{
+  const a = e.target.closest?.(".ro-a");
+  if(a && matchMedia("(hover:none)").matches){ e.stopPropagation(); e.preventDefault(); RO.at===a ? roHide() : roShow(a); } else roHide();
+}, true);
+addEventListener("scroll", roHide, {passive:true, capture:true});
 function raidLadder(){
   const open = !!ui.rlOpen;   // 처음엔 닫힘 (원정대 스펙과 같음)
   const head = `<button class="s2x-head" data-act="rl-toggle" aria-expanded="${open}"><b>레이드 입장표</b><span class="s2x-sum"></span>${ICON.chev}</button>`;
@@ -2909,7 +2956,7 @@ function raidLadder(){
   const rows = steps.map((s,i)=>{
     const first = !i || steps[i-1].lv!==s.lv, span = steps.filter(x=>x.lv===s.lv).length;
     return `${first?`<div class="rl-lv num" style="grid-row:span ${span}">${s.lv}</div>`:""}<div class="rl-pw num">${s.pw}</div>
-      <div class="rl-t" data-diff="${s.k}"><img src="raid/${RAID_ART[s.t]}_1.webp" alt="" style="--py:${RL_POS[s.t]}" draggable="false"><span class="rl-n"><b>${s.t}</b><small>${DIFF_NAME[s.k]}<span class="rl-gi num"><i class="rl-coin"></i>${fmt(sumGold(s.gold))}</span></small></span>${rlReward(s.t,s.k)}</div>${chips(at[i])}`; }).join("");
+      <div class="rl-t" data-diff="${s.k}"><img src="raid/${RAID_ART[s.t]}_1.webp" alt="" style="--py:${RL_POS[s.t]}" draggable="false"><span class="rl-n"><b>${s.t}</b><small>${DIFF_NAME[s.k]}<span class="rl-gi num"><i class="rl-coin"></i>${fmt(sumGold(s.gold))}</span></small></span>${rlReward(s.t,s.k)}<span class="rl-od num" title="공식 '더보기' 보상 기준 확률">${rlOdds(s.t,s.k,(g,p)=>`<span>${rlReward(s.t,s.k,g.k)}${p}%</span>`)}</span><span class="rl-ob num">${rlOdds(s.t,s.k,(g,p)=>`<span style="color:${g.ink}">${g.name} <b>${p}%</b></span>`)}</span></div>${chips(at[i])}`; }).join("");
   return `<section class="s2x rl">${head}
     <div class="rl-b"><div class="rl-g"><div class="rl-h">레벨</div><div class="rl-h">전투력</div><div class="rl-h">레이드</div><div class="rl-h me">내 캐릭터</div>${rows}
     <div class="rl-0">아직 입장 전</div>${chips(none)}</div></div></section>`;
