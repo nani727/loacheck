@@ -149,7 +149,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 :root[data-bg="reef"] :is(.panel-head,.page-head){background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 :root[data-bg="reef"] .page-head h2{font-size:17px}
 /* 스펙 현황: 배경 위에 바로 놓인 내용 뒤에 카드와 같은 유리 상자 */
-:root[data-bg="reef"] :is(.s2-top,.s2-col,.s2-dock,.sec,.s2x){background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+:root[data-bg="reef"] :is(.s2-top,.s2-col,.sec,.s2x){background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 :root[data-bg="reef"] .s2-top{padding:10px 18px}
 :root[data-bg="reef"] .s2-col{padding:16px 14px 18px}
 :root[data-bg="reef"] .page-head .tool{height:32px}
@@ -981,27 +981,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-item .s2-ref{justify-content:flex-start}
 .s2-item{height:34px}
 .s2-item.on .s2-badge{box-shadow:0 0 0 1.5px var(--g-line),0 0 12px color-mix(in srgb,var(--g-line) 45%,transparent);font-weight:700}
-/* 왼쪽 장비|장신구 칸: 벽(가운데 선)이 좌우로 움직이며 한쪽은 펼치고 한쪽은 네모 요약으로 접음 */
-.s2-dock{--mini:58px;--wall:var(--line);display:flex;container-type:inline-size;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);box-shadow:var(--shadow);min-width:0}
-.s2-pane{position:relative;display:flex;overflow:hidden;min-width:0;flex:0 0 var(--mini);transition:flex-basis .55s cubic-bezier(.65,0,.3,1),background .45s}
-/* 접힌 칸은 더 어둡게 */
-.s2-dock:not(.ac-open) .s2-pane.ac,.s2-dock.ac-open .s2-pane.eq{background:rgba(0,0,0,.2)}
-.s2-dock:not(.ac-open) .s2-pane.eq,.s2-dock.ac-open .s2-pane.ac{flex-basis:calc(100% - var(--mini))}
-.s2-pane.eq{border-right:1px solid var(--wall);justify-content:flex-start}
-.s2-pane.ac{justify-content:flex-end}
-.s2-full{flex:none;width:calc(100cqw - var(--mini) - 1px);box-sizing:border-box;padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px;transition:opacity .3s .2s}
-.s2-mini{position:absolute;left:0;top:0;bottom:0;width:var(--mini);display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0 20px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s}
-.s2-mini:hover{background:var(--surface-done)}
-.s2-mini .s2-h.ghost{display:block;visibility:hidden;padding-left:0;padding-right:0;width:1px;overflow:hidden;white-space:nowrap}
-.s2-mgrid{display:flex;flex-direction:column;gap:10px}
 /* 무기·완갑 | 방어구, 성물·인장 | 장신구 사이 점선 (펼친 칸·접힌 칸 같은 높이) */
 .s2-split{display:block;align-self:stretch;height:0;border-top:2px dashed color-mix(in srgb,var(--fg) 32%,transparent)}
-.s2-mgrid span{height:34px;display:grid;place-items:center}
-.s2-mgrid i{width:22px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-/* 연마 횟수 아이콘 (2026-12-24 사각형 → 오각형): 테두리 = 등급 색, 연마 1번마다 맨 위 꼭짓점부터 시계방향으로 한 조각(1/5)씩 채움 */
-.s2-mgrid svg.pol{display:block;width:28px;height:28px;overflow:visible;stroke:var(--g);stroke-linejoin:round}
-.s2-mgrid svg.pol .f{fill:var(--g);stroke-width:.4}
-.s2-mgrid svg.pol .o{fill:none;stroke-width:2.8}
 /* 캐릭터 각인 레벨 5개 (장비·장신구 칸 아래) */
 .s2-left{display:flex;flex-direction:column;gap:14px;min-width:0}
 .s2-right{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -1077,26 +1058,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (max-width:480px){.s2-eorb{width:34px;height:34px}.s2-elab{font-size:10.5px}}
 
 /* 접힌 쪽: 내용은 벽에 가려지며 흐려지고, 네모 요약이 나타남 */
-.s2-dock:not(.ac-open) .s2-pane.ac .s2-full,.s2-dock.ac-open .s2-pane.eq .s2-full{opacity:0;transition:opacity .2s .3s}
-.s2-dock:not(.ac-open) .s2-pane.ac .s2-mini,.s2-dock.ac-open .s2-pane.eq .s2-mini{opacity:1;pointer-events:auto;transition:opacity .3s .3s,background .15s}
-@media (prefers-reduced-motion:reduce){.s2-pane,.s2-full,.s2-mini{transition:none!important}}
-/* 오른쪽 칸: 등급 + 연마/마력주입 */
 .s2-info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px 22px;gap:16px}
 .s2-grades{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .s2-grades .s2-badge{max-width:none;height:32px;font-size:15px;background:none;color:color-mix(in srgb,var(--g-line) 52%,var(--fg))}
 .s2-grades .s2-badge:hover{background:color-mix(in srgb,var(--g-line) 16%,transparent)}
 .s2-grades .s2-badge.cur{background:linear-gradient(135deg,color-mix(in srgb,var(--g-line) 62%,transparent),color-mix(in srgb,var(--g-line) 30%,transparent));color:var(--fg);font-weight:800}
-.s2-info .s2-dh{max-width:340px;margin:0 auto}
 /* 연마 / 마력 주입 묶음 = 색으로 구분(시안 C-3, 2026-12-24 사용자 선택). 묶음 색은 아래 두 변수에서만 정함 — 제목·테두리·줄 사이 선·가운데 선이 모두 따라감.
    --s2-pol(연마) = 테마 강조색, --s2-inj(마력 주입) = 테마 기본 글자색(사용자 선택). 위상 막대는 따로 게이지 4(--honor) */
 .page.s2{--s2-pol:color-mix(in srgb,var(--accent-fg) 82%,#000);--s2-inj:var(--fg)}
 :root[data-theme="dark"] .page.s2{--s2-pol:var(--accent-fg)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .page.s2{--s2-pol:var(--accent-fg)}}
-.s2-groups{display:flex;flex-direction:column;gap:18px}
 .s2-grp{--gc:var(--s2-pol);display:flex;flex-direction:column;gap:8px;border:1px solid color-mix(in srgb,var(--gc) 38%,transparent);border-top:3px solid var(--gc);border-radius:4px 4px 12px 12px;padding:12px 13px 8px}
 .s2-grp.inj{--gc:var(--s2-inj)}
 .s2-gt{margin:0;font-size:16px;font-weight:700;text-align:center;color:color-mix(in srgb,var(--gc) 62%,var(--fg))}
-.s2-info .s2-sub{font-size:19px;font-weight:800;color:var(--fg);border:0;padding:8px 0 4px;margin:0}
 /* 등급·부위 이름 박스 (2026-12-24 시안 C): 테두리 없이 등급 색이 왼쪽에서 오른쪽으로 옅어짐. 바탕이 비쳐서 테마·밝은 화면에 맞음 */
 .s2-badge{width:100%;max-width:120px;height:32px;border-radius:8px;border:0;background:linear-gradient(90deg,color-mix(in srgb,var(--g-line) 46%,transparent),color-mix(in srgb,var(--g-line) 8%,transparent));color:var(--fg);font-weight:600;font-size:14px;transition:box-shadow .15s;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s2-badge:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--g-line) 60%,transparent),color-mix(in srgb,var(--g-line) 18%,transparent))}
@@ -1147,8 +1121,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2x-gem input:focus{outline:none;border-bottom-color:var(--accent)}
 @media (max-width:760px){.s2x-engs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px){.s2x-engs{grid-template-columns:repeat(2,minmax(0,1fr))}.s2x-gpair{gap:2px}.s2x-gem{width:58px}.s2x-grow.mid{gap:5px}.gic{width:56px;height:56px}.gic-full.plain,.gic-full.off{inset:7px;width:42px;height:42px}}
-.s2-sub{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding:6px 2px 2px;border-bottom:1px dashed var(--line);margin-bottom:2px}
-.s2-sub:first-child{padding-top:0}
 .s2-gems{display:flex;gap:1px}
 .s2-gem{border:0;background:none;padding:0;width:21px;height:21px;display:grid;place-items:center;border-radius:4px}
 .s2-gem img{width:19px;height:19px;display:block}
@@ -1158,14 +1130,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-ref input:focus{outline:none;background:color-mix(in srgb,var(--s2-num) 14%,transparent)}
 .s2-ref .big{width:2.1ch;font-size:19px;text-align:right}
 .s2-ref .small{width:4.6ch;font-size:11.5px;text-align:left}
-.s2-det{display:flex;flex-direction:column;gap:12px;margin-top:6px}
-.s2-dh{display:block;width:100%;min-height:36px;border-radius:9px;border:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--g-line,#C2A866) 38%,transparent) 50%,transparent);color:var(--fg);font-weight:700;font-size:17px;text-align:center;padding:6px 10px}
-.s2-dh .s2-plv{font-size:12px;font-weight:600;opacity:.8;margin-left:4px;font-variant-numeric:tabular-nums}
 .spec-card.edit .s2-ilv-auto{display:inline;font-size:14px;font-weight:700;color:var(--fg)}
-.s2-dh.empty{--g-line:#2F91C7;font-weight:600}
-.s2-pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:420px;width:100%;margin:0 auto}
-.s2-pick .s2-badge{grid-column:span 2;max-width:none}
-.s2-pick .s2-badge:nth-child(7){grid-column:2 / span 2}
 .s2-rows{display:flex;flex-direction:column}
 /* 옵션 한 줄: 종류(오른쪽 정렬) | 값(왼쪽 정렬). 가운데 선 = 칸의 정중앙 */
 .s2-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;position:relative;min-height:34px;font-size:15px;border-bottom:1px solid color-mix(in srgb,var(--gc) 16%,transparent)}
@@ -1189,8 +1154,41 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-pop{position:fixed;left:0;top:0;visibility:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,92px));gap:8px 10px;background:#373C47;border:3px solid #fff;border-radius:22px;padding:24px 26px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .s2-badge.big{height:42px;max-width:none;font-size:18px;background:#5B5F68;color:var(--g-ink);border:3px solid var(--g-line);border-radius:9px}
 .s2-badge.big.cur{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-@media (max-width:480px){.s2-row select{font-size:13px}.s2-row .s2-fxs{font-size:14px}.s2-dock{--mini:40px}.s2-full{padding:14px 8px 16px}.s2-mgrid{gap:8px}.s2-mgrid i{width:18px;height:18px}.s2-info{padding:14px 12px 16px}.s2-grades{grid-template-columns:repeat(3,minmax(0,1fr))}.s2-grid{gap:8px}.s2-item{grid-template-columns:62px 58px auto auto;gap:6px}.s2-dots{gap:4px;padding:2px}.s2-dline{gap:4px}.s2-dots i{width:7px;height:7px}.s2-badge{font-size:13px;height:30px}.s2-gem{width:18px;height:18px}.s2-gem img{width:16px;height:16px}.s2-h{font-size:22px}.s2-top{font-size:18px}}
+@media (max-width:480px){.s2-row select{font-size:13px}.s2-row .s2-fxs{font-size:14px}.s2-info{padding:14px 12px 16px}.s2-grades{grid-template-columns:repeat(3,minmax(0,1fr))}.s2-grid{gap:8px}.s2-item{grid-template-columns:62px 58px auto auto;gap:6px}.s2-dots{gap:4px;padding:2px}.s2-dline{gap:4px}.s2-dots i{width:7px;height:7px}.s2-badge{font-size:13px;height:30px}.s2-gem{width:18px;height:18px}.s2-gem img{width:16px;height:16px}.s2-h{font-size:22px}.s2-top{font-size:18px}}
 @media (max-width:380px){.s2-gems{gap:0}.s2-item{gap:4px}.s2-gem{width:17px}}
+/* ── 장비 왼쪽 · 장신구 오른쪽, 누른 부위 아래로 펼침 ── */
+.s2-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:820px){.s2-cols{grid-template-columns:minmax(0,1fr)}}
+:root .page.s2 .s2-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 24px 22px}
+.s2-grid{align-items:stretch}
+.s2-item{display:block;height:auto;position:relative}
+.s2-item::before{content:"";position:absolute;inset:-6px -13px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .35s;background:color-mix(in srgb,var(--g-line) 7%,transparent);border:1px solid color-mix(in srgb,var(--g-line) 42%,transparent)}
+.s2-item.on::before{opacity:1}
+.s2-item.on{padding-bottom:6px;margin-block:4px}
+.s2-item.on .s2-badge{box-shadow:none}
+.s2-line{position:relative;display:grid;grid-template-columns:96px 82px auto 76px;justify-content:space-between;align-items:center;height:34px}
+.s2-line.wide{grid-template-columns:minmax(0,1fr)}
+.s2-line.wide .s2-ref{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+.s2-line.wide .s2-badge{max-width:none;font-size:16px;font-weight:700}
+.s2-plv{font-size:12px;font-weight:600;opacity:.8;margin-left:4px;font-variant-numeric:tabular-nums}
+.s2-more{position:relative;overflow:hidden}
+.s2-in{display:flex;flex-direction:column;gap:14px;padding-top:12px}
+.s2-in .s2-badge{height:30px;font-size:14px}
+.s2-gt{position:relative}
+.s2-gt .s2-gems{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.s2-grp.only{padding:8px 13px}
+.s2-phase-top{align-items:baseline}
+.s2-phase-top input{border:0;border-bottom:1px dashed color-mix(in srgb,var(--s2-num) 55%,transparent);background:transparent;color:var(--s2-num);font:inherit;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;padding:0 1px;font-size:15px}
+.s2-phase-top input.big{width:2.2ch;font-size:17px}.s2-phase-top input.small{width:5.4ch;text-align:right}
+.s2-phase-top input:focus{outline:none;border-bottom-style:solid}
+.s2-orow{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center}
+.s2-orow>.s2-row{min-width:0}
+.s2-orow.inj>i{width:9px;height:9px;border-radius:50%;justify-self:center}
+.s2-grp:not(.only){padding-inline:8px}
+.s2-orow+.s2-orow{border-top:1px solid color-mix(in srgb,var(--gc) 16%,transparent)}
+.s2-orow .s2-row{border-bottom:0}
+.s2-ghost{position:absolute;left:0;top:0;margin:0;z-index:3;pointer-events:none}
+@media (max-width:480px){:root .page.s2 .s2-list{padding:14px 18px 18px}.s2-item::before{inset:-5px -10px}.s2-line:not(.wide){grid-template-columns:66px 58px auto 66px}.s2-in .s2-grades{grid-template-columns:repeat(6,minmax(0,1fr))}.s2-in .s2-grades .s2-badge{font-size:13px;padding:0}.s2-grp{padding-inline:8px}.s2-orow{grid-template-columns:20px minmax(0,1fr) 20px}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .page.pw{max-width:1520px}
@@ -2513,9 +2511,10 @@ const S2_INJV = {
 const S2_PHASE_TOP = 11, s2Phase = it => Math.max(1, Math.min(S2_PHASE_TOP, it.lv|0));
 // 다음 위상까지 필요한 마력 포획도 (공식 확률 공개 페이지): 1위상 10000, 위상마다 +1000, 10위상 19000. 11위상(최대)은 더 쌓이지 않음 → null
 const s2PhaseNeed = it => s2Phase(it)>=S2_PHASE_TOP ? null : 9000 + 1000*s2Phase(it);
-function s2PhaseBar(it){
-  const need = s2PhaseNeed(it), pct = need ? Math.max(0, Math.min(1, (it.exp||0)/need)) : 1;
-  return `<div class="s2-phase"><div class="s2-phase-top"><span>제 ${it.lv ?? 0}위상</span><span class="num">${need ? `${it.exp||0}/${need}` : "최대 위상"}</span></div><div class="s2-pbar"><i style="width:${pct*100}%"></i></div></div>`;
+// 위상 숫자 두 칸(위상·포획도)을 바로 고칠 수 있음
+function s2PhaseBar(k, name, it){
+  const need = s2PhaseNeed(it), pct = need ? Math.max(0, Math.min(1, (it.exp||0)/need)) : 1, [lv, exp] = s2RefInputs("ac", k, name);
+  return `<div class="s2-phase"><div class="s2-phase-top"><span>제 ${lv} 위상</span><span class="num">${need ? `${exp} / ${need}` : "최대 위상"}</span></div><div class="s2-pbar"><i style="width:${pct*100}%"></i></div></div>`;
 }
 function s2InjVal(part, kind, g, phase){
   const b = S2_INJV[part==="relic"||part==="seal" ? "big" : "small"][kind]?.[S2_INJ.findIndex(x=>x[0]===g)]; if(b==null) return null;
@@ -2646,7 +2645,7 @@ try{ if(!localStorage.getItem("loacheck-s2-belt0")){
   localStorage.setItem("loacheck-s2-belt0", "1"); } }catch(e){}
 const s2For = id => (S2ALL[id] ||= (S2TPL ? JSON.parse(JSON.stringify(S2TPL)) : s2Default()));
 let S2 = s2Default();
-function s2Use(id){ if(s2Cur===id && S2ALL[id]===S2){ s2EnsureBase(); return; } s2Cur = id; S2 = s2For(id); S2.ilv = s2Ilv(S2); s2EnsureBase(); ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null; }
+function s2Use(id){ if(s2Cur===id && S2ALL[id]===S2){ s2EnsureBase(); return; } s2Cur = id; S2 = s2For(id); S2.ilv = s2Ilv(S2); s2EnsureBase(); ui.s2Grade = null; }
 /* 전투력을 공유 값(specs[id].power) 하나로 합침 (2026-12-22, 이 기기에서 한 번만).
    공유 값이 비어 있을 때만 이 기기에 넣어 둔 전투력을 옮김. 예시 값(여러 캐릭터가 똑같은 값 포함)은 안 옮김. 서버 기록을 받은 뒤에만 부름 */
 function s2MovePower(){
@@ -2731,10 +2730,8 @@ const s2Save = () => {
   s2Local(); s2Share();
   S.updatedAt = Date.now(); saveLocal(); dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500);
 };
-ui.s2Sel = {eq:null, ac:null}; ui.s2Grade = null;
-ui.s2Pick = {side:"eq", k:"weapon"}; ui.s2Side = "eq";
+ui.s2Grade = null;
 
-const s2Fx = side => side==="eq" ? FX_POL : FX_AC;
 const s2Names = side => side==="eq" ? S2_EQ : S2_AC;
 const s2Name = (side, k) => s2Names(side).find(x=>x[0]===k)[1];
 function s2FmtVal(f, v){
@@ -2743,42 +2740,6 @@ function s2FmtVal(f, v){
   return f.fmt==="int" ? sign + Math.round(a) : f.fmt==="pct" ? sign + a.toFixed(2) + "%" : sign + a.toFixed(2);
 }
 const s2Gcls = g => `style="--g-line:${S2_GRADE[g].line};--g-ink:${S2_GRADE[g].ink}"`;
-/* 접힌 칸의 연마 아이콘: 오각형 다섯 조각 = 연마 5단계 */
-const S2_PENT = Array.from({length:5}, (_,i)=>{ const a = (i*72-90)*Math.PI/180; return `${(14+11.6*Math.cos(a)).toFixed(2)},${(14.9+11.6*Math.sin(a)).toFixed(2)}`; });
-function s2PolPic(it, name){
-  const n = Math.max(0, Math.min(S2_POL_MAX, it.gems|0)), t = `${name} · 연마 ${n}단계`;
-  const fill = n ? `<polygon class="f" points="${n>=S2_POL_MAX ? S2_PENT.join(" ") : ["14,14.9", ...S2_PENT.slice(0, n+1)].join(" ")}"/>` : "";
-  return `<svg class="pol" viewBox="0 0 28 28" style="--g:${S2_GRADE[it.grade].line}" role="img" aria-label="${t}"><title>${t}</title>${fill}<polygon class="o" points="${S2_PENT.join(" ")}"/></svg>`;
-}
-function s2Item(side, k, name){
-  const it = S2[side][k], defs = s2Fx(side), rows = side==="eq" ? S2_EQ_ROWS : S2_AC_ROWS;
-  const dotRow = (arr, d, n) => Array.from({length:n}, (_,i)=>{ const f = arr[i]; return `<i style="background:${f && d[f.k] ? `var(${d[f.k].c})` : "var(--fx-lock)"}"></i>`; }).join("");
-  // 마력 주입 점 = 고른 값의 등급 색 (2026-12-25 사용자 요청). 연마 점은 효과 종류 색
-  const injRow = () => Array.from({length:rows}, (_,i)=>`<i style="background:var(${it.fx[i] && s2InjColor(k, it, it.fx[i]) || "--fx-lock"})"></i>`).join("");
-  // 장신구는 윗줄 연마(5) · 아랫줄 마력주입(3). 고대가 아니면 연마 옵션은 해금 전이라 전부 회색
-  const opts = it.grade==="ancient" ? it[s2OptKey(side)]||[] : [];
-  const dots = side==="ac" ? `<span class="s2-dline">${dotRow(opts, FX_POL, S2_EQ_ROWS)}</span><span class="s2-dline">${injRow()}</span>` : dotRow(opts, defs, rows);
-  const gems = Array.from({length:S2_POL_MAX}, (_,i)=>i+1).map(i=>`<button class="s2-gem" data-act="s2-gem" data-side="${side}" data-k="${k}" data-i="${i}" aria-label="${name} 연마 ${i}단계"><img src="${i<=it.gems?GEM_ON:GEM_OFF}" alt=""></button>`).join("");
-  const id = `s2-${side}-${k}`;
-  const lvTxt = it.lv==null ? "" : String(it.lv);
-  const expTxt = side==="eq" ? (it.exp>0 ? f2(it.exp) : "") : String(it.exp||0);
-  const on = ui.s2Pick.side===side && ui.s2Pick.k===k;
-  /* 장비 재련은 공유 문서 specs[id].refine 값 (applySpecInput이 저장 → 히스토리에 기록). 허리띠는 공유 문서에 없어서 이 기기 저장값 */
-  let refHtml;
-  if(side==="eq" && s2Cur && S2_REFINE_KEY[k]){
-    const pk = S2_REFINE_KEY[k], r = SPEC(s2Cur).refine[pk], lvId = `sp-r-${s2Cur}-${pk}`, exId = `sp-e-${s2Cur}-${pk}`;
-    refHtml = `<input class="big" id="${lvId}" data-spec="lv" data-id="${s2Cur}" data-k="${pk}" inputmode="numeric" maxlength="2" value="${esc(draftVal(lvId, r.lv??""))}" placeholder="-" aria-label="${name} 재련 단계">
-      <input class="small" id="${exId}" data-spec="exp" data-id="${s2Cur}" data-k="${pk}" inputmode="decimal" maxlength="6" value="${esc(draftVal(exId, r.exp>0?f2(r.exp):""))}" placeholder="0.00" aria-label="${name} 장인의 기운">`;
-  }
-  else refHtml = `<input class="big" id="${id}-lv" data-spec="s2" data-f="lv" data-side="${side}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(id+"-lv", lvTxt))}" placeholder="-" aria-label="${name} ${side==="eq"?"재련 단계":"위상 단계"}">
-      <input class="small" id="${id}-exp" data-spec="s2" data-f="exp" data-side="${side}" data-k="${k}" inputmode="${side==="eq"?"decimal":"numeric"}" maxlength="${side==="eq"?6:5}" ${side==="ac" && !s2PhaseNeed(it) ? `disabled title="최대 위상이라 더 쌓이지 않아요" value="" placeholder="최대"` : `value="${esc(draftVal(id+"-exp", expTxt))}" placeholder="${side==="eq"?"0.00":"0"}"`} aria-label="${name} ${side==="eq"?"장인의 기운":"마력 포획도"}">`;
-  return `<div class="s2-item ${on?"on":""}">
-    <button class="s2-badge" ${s2Gcls(it.grade)} data-act="s2-pick" data-side="${side}" data-k="${k}" aria-pressed="${on}" aria-label="${name} 효과 보기 (${S2_GRADE[it.grade].name})">${name}</button>
-    <button class="s2-dots ${side==="ac"?"two":""}" data-act="s2-pick" data-side="${side}" data-k="${k}" aria-label="${name} 효과 보기">${dots}</button>
-    <div class="s2-gems">${gems}</div>
-    <div class="s2-ref">${refHtml}</div>
-  </div>`;
-}
 /* 옵션 한 줄: 종류 드롭다운 | 값 드롭다운 (글자 색 = 등급, 2026-12-24). g = "fx"(장비 연마 / 장신구 마력주입) 또는 "pol"(장신구 연마)
    마력주입은 등급(fx[i].g)을 저장하고 값은 위상에 맞춰 계산, 연마는 값을 저장. 목록에 없는 예전 값은 지우지 않고 맨 아래에 보여줌 */
 const s2IsPol = (side, g) => side==="eq" || g==="pol";
@@ -2800,59 +2761,94 @@ function s2OptRow(side, sel, g, f, i){
   }
   return `<div class="s2-row"><select class="s2-fxk ${d?"":"none"}" ${at} aria-label="${label} 종류">${kinds}</select>${vals || "<span></span>"}</div>`;
 }
-// 연마 5줄: 연마 1단계마다 한 줄씩 열림 (공식). 연마 횟수보다 뒤에 있어도 이미 넣은 값은 보여줌
-const s2PolRows = (side, sel, it) => { const g = s2OptKey(side);
-  return s2BlankOpts().map((e,i)=>{ const f = it[g]?.[i] || e; return i<it.gems || f.k ? s2OptRow(side, sel, g, f, i) : `<div class="s2-row locked">연마 ${i+1}단계 시 해금</div>`; }).join(""); };
-const s2InjRows = (sel, it) => it.fx.map((f,i)=>s2OptRow("ac", sel, "fx", f, i)).join("");
-function s2Detail(side){
-  const sel = ui.s2Sel[side], what = side==="eq" ? "장비" : "장신구";
-  if(!sel) return `<div class="s2-det">
-    <div class="s2-dh empty">연마옵션을 확인할 ${what}를 선택하세요</div>
-    <div class="s2-pick">${s2Names(side).map(([k,name])=>`<button class="s2-badge" ${s2Gcls(S2[side][k].grade)} data-act="s2-sel" data-side="${side}" data-k="${k}">${name}</button>`).join("")}</div>
-  </div>`;
-  const it = S2[side][sel], name = s2Name(side, sel);
-  let rows = "";
-  if(side==="eq") rows = s2PolRows(side, sel, it);
-  else {
-    rows = `<div class="s2-sub">연마</div>${s2PolRows(side, sel, it)}<div class="s2-sub">마력주입</div>${s2InjRows(sel, it)}`;
-    rows += s2PhaseBar(it);
+/* ── 장비 왼쪽 · 장신구 오른쪽, 누른 부위 바로 아래로 등급·연마·마력 주입을 펼침 (2026-12-27 시안 3).
+   ui.s2Open = 칸마다 펼친 부위 하나. 펼치면 보석은 연마 줄 앞, 점은 마력 주입 줄 앞, 위상 숫자는 막대 위로 옮겨 감 ── */
+ui.s2Open = {eq:null, ac:null}; 
+const s2IsOpen = (side, k) => ui.s2Open[side]===k;
+// 재련(위상) 입력칸 두 개를 따로 돌려줌: [큰 숫자, 작은 숫자]
+function s2RefInputs(side, k, name){
+  const it = S2[side][k], id = `s2-${side}-${k}`;
+  if(side==="eq" && s2Cur && S2_REFINE_KEY[k]){
+    const pk = S2_REFINE_KEY[k], r = SPEC(s2Cur).refine[pk], lvId = `sp-r-${s2Cur}-${pk}`, exId = `sp-e-${s2Cur}-${pk}`;
+    return [`<input class="big" data-fly="lv" id="${lvId}" data-spec="lv" data-id="${s2Cur}" data-k="${pk}" inputmode="numeric" maxlength="2" value="${esc(draftVal(lvId, r.lv??""))}" placeholder="-" aria-label="${name} 재련 단계">`,
+      `<input class="small" data-fly="exp" id="${exId}" data-spec="exp" data-id="${s2Cur}" data-k="${pk}" inputmode="decimal" maxlength="6" value="${esc(draftVal(exId, r.exp>0?f2(r.exp):""))}" placeholder="0.00" aria-label="${name} 장인의 기운">`];
   }
-  return `<div class="s2-det">
-    <button class="s2-dh" ${s2Gcls(it.grade)} data-act="s2-unsel" data-side="${side}" title="다른 ${what} 고르기">${name}</button>
-    <div class="s2-rows">${rows}</div>
-  </div>`;
+  const eq = side==="eq", max = !eq && !s2PhaseNeed(it);
+  return [`<input class="big" data-fly="lv" id="${id}-lv" data-spec="s2" data-f="lv" data-side="${side}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(draftVal(id+"-lv", it.lv==null?"":String(it.lv)))}" placeholder="-" aria-label="${name} ${eq?"재련 단계":"위상 단계"}">`,
+    `<input class="small" data-fly="exp" id="${id}-exp" data-spec="s2" data-f="exp" data-side="${side}" data-k="${k}" inputmode="${eq?"decimal":"numeric"}" maxlength="${eq?6:5}" ${max ? `disabled title="최대 위상이라 더 쌓이지 않아요" value="" placeholder="최대"` : `value="${esc(draftVal(id+"-exp", eq ? (it.exp>0?f2(it.exp):"") : String(it.exp||0)))}" placeholder="${eq?"0.00":"0"}"`} aria-label="${name} ${eq?"장인의 기운":"마력 포획도"}">`];
 }
-/* 스펙 현황 오른쪽 칸: 고른 부위의 등급 버튼 + 연마 (+ 장신구는 마력주입·위상) — 2026-12-07 */
-function s2Panel(){
-  const pk = ui.s2Pick, side = pk.side, sel = pk.k, it = S2[side][sel], name = s2Name(side, sel);
-  let rows;
-  /* 묶음(연마 / 마력 주입) 하나 = 가운데 가로 제목 + 옵션 줄 (+ 마력 주입은 위상 막대). 제목·옵션의 중앙 = 칸의 중앙 */
-  const grp = (cls, t, inner, tail) => `<div class="s2-grp ${cls}"><h4 class="s2-gt">${t}</h4><div class="s2-rows">${inner}</div>${tail||""}</div>`;
-  // 연마 옵션은 고대 등급부터 (2026-12-22): 그 아래 등급은 연마 칸을 숨김. 옵션 값은 s2SetGrade에서 비움
-  const canPol = it.grade==="ancient";
-  if(side==="eq") rows = !canPol ? "" : grp("pol", "연마", s2PolRows(side, sel, it));
-  else {
-    rows = (canPol ? grp("pol", "연마", s2PolRows(side, sel, it)) : "")
-      + grp("inj", "마력 주입", s2InjRows(sel, it), s2PhaseBar(it));
-  }
-  return `<section class="s2-col s2-info">
-    <div class="s2-grades" role="group" aria-label="${name} 등급">${S2_GRADES.map(x=>`<button class="s2-badge ${x.k===it.grade?"cur":""}" ${s2Gcls(x.k)} data-act="s2-grade-set" data-g="${x.k}" aria-pressed="${x.k===it.grade}">${x.name}</button>`).join("")}</div>
-    ${rows ? `<div class="s2-dh" ${s2Gcls(it.grade)}>${name} <small class="s2-plv">Lv.${s2PartIlv(it)}</small></div>
-    <div class="s2-groups">${rows}</div>` : ""}
-  </section>`;
+const s2GemBtn = (side, k, name, i) => `<button class="s2-gem" data-fly="gem${i}" data-act="s2-gem" data-side="${side}" data-k="${k}" data-i="${i}" aria-label="${name} 연마 ${i}단계"><img src="${i<=S2[side][k].gems?GEM_ON:GEM_OFF}" alt=""></button>`;
+const s2Gems = (side, k, name) => `<div class="s2-gems">${[1,2,3,4,5].map(i=>s2GemBtn(side, k, name, i)).join("")}</div>`;
+function s2Dots(side, k, name){
+  const it = S2[side][k], opts = it.grade==="ancient" ? it[s2OptKey(side)]||[] : [];
+  const pol = Array.from({length:5}, (_,i)=>`<i style="background:var(${FX_POL[opts[i]?.k]?.c||"--fx-lock"})"></i>`).join("");
+  const inj = side==="ac" ? it.fx.map((f,i)=>`<i data-fly="inj${i}" style="background:var(${s2InjColor(k, it, f)||"--fx-lock"})"></i>`).join("") : "";
+  return `<button class="s2-dots ${side==="ac"?"two":""}" data-act="s2-pick" data-side="${side}" data-k="${k}" aria-label="${name} 효과 보기">${side==="ac" ? `<span class="s2-dline">${pol}</span><span class="s2-dline">${inj}</span>` : pol}</button>`;
 }
-/* 왼쪽 칸: 장비 | 장신구 두 칸 사이 벽이 좌우로 움직임. 접힌 쪽은 등급 색 네모만 (누르면 펼침) */
-function s2Dock(){
-  const pane = (side, title) => {
-    const open = ui.s2Side===side;
-    const mini = s2Names(side).map(([k,n],i)=>{ const it = S2[side][k];
-      return `${s2Split(i)}<span>${s2PolPic(it, n)}</span>`; }).join("");
-    return `<div class="s2-pane ${side}">
-      <div class="s2-full" ${open?"":"inert"}><h3 class="s2-h">${title}</h3><div class="s2-grid">${s2Names(side).map(([k,name],i)=>s2Split(i)+s2Item(side,k,name)).join("")}</div></div>
-      <button class="s2-mini" data-act="s2-side" data-side="${side}" aria-label="${title} 펼치기" ${open?'tabindex="-1"':""}><span class="s2-h ghost" aria-hidden="true">${title}</span><span class="s2-mgrid">${mini}</span></button>
-    </div>`;
-  };
-  return `<div class="s2-dock ${ui.s2Side==="ac"?"ac-open":""}">${pane("eq","장비")}${pane("ac","장신구")}</div>`;
+// 부위 한 줄. 접혔을 때 = 이름 | 점 | 보석 | 숫자, 펼쳤을 때 = 가운데 제목 (장비는 오른쪽 끝에 재련 숫자)
+function s2Line(side, k, name, open){
+  const it = S2[side][k], ref = () => `<div class="s2-ref">${s2RefInputs(side, k, name).join("")}</div>`;
+  const badge = `<button class="s2-badge" data-act="s2-pick" data-side="${side}" data-k="${k}" aria-expanded="${open}" aria-label="${name} (${S2_GRADE[it.grade].name}) ${open?"접기":"펼치기"}">${name}${open ? ` <small class="s2-plv">Lv.${s2PartIlv(it)}</small>` : ""}</button>`;
+  if(open) return `<div class="s2-line wide">${badge}${side==="eq" ? ref() : ""}</div>`;
+  return `<div class="s2-line">${badge}${s2Dots(side, k, name)}${s2Gems(side, k, name)}${ref()}</div>`;
+}
+// 펼친 칸: 등급 + 연마 + (장신구) 마력 주입
+function s2More(side, k, name){
+  const it = S2[side][k], G = s2OptKey(side);
+  // 연마 5줄: 연마 1단계마다 한 줄씩 열림 (공식). 연마 횟수보다 뒤에 있어도 이미 넣은 값은 보여줌. 줄 앞의 보석 = 그 단계
+  const polRow = (e, i) => { const f = it[G]?.[i] || e;
+    return `<div class="s2-orow">${s2GemBtn(side, k, name, i+1)}${i<it.gems || f.k ? s2OptRow(side, k, G, f, i) : `<div class="s2-row locked">연마 ${i+1}단계 시 해금</div>`}</div>`; };
+  // 연마 옵션은 고대 등급부터 (2026-12-22): 그 아래 등급은 제목 옆에 보석만
+  const pol = it.grade==="ancient" ? `<div class="s2-grp pol"><h4 class="s2-gt">연마</h4><div class="s2-rows">${s2BlankOpts().map(polRow).join("")}</div></div>`
+    : `<div class="s2-grp pol only"><h4 class="s2-gt">연마${s2Gems(side, k, name)}</h4></div>`;
+  const inj = side!=="ac" ? "" : `<div class="s2-grp inj"><h4 class="s2-gt">마력 주입</h4><div class="s2-rows">${it.fx.map((f,i)=>`<div class="s2-orow inj"><i data-fly="inj${i}" style="background:var(${s2InjColor(k, it, f)||"--fx-lock"})"></i>${s2OptRow("ac", k, "fx", f, i)}</div>`).join("")}</div>${s2PhaseBar(k, name, it)}</div>`;
+  return `<div class="s2-more"><div class="s2-in"><div class="s2-grades" role="group" aria-label="${name} 등급">${S2_GRADES.map(x=>`<button class="s2-badge ${x.k===it.grade?"cur":""}" ${s2Gcls(x.k)} data-act="s2-grade-set" data-side="${side}" data-k="${k}" data-g="${x.k}" aria-pressed="${x.k===it.grade}">${x.name}</button>`).join("")}</div>${pol}${inj}</div></div>`;
+}
+const s2ItemIn = (side, k, name) => { const o = s2IsOpen(side, k); return s2Line(side, k, name, o) + (o ? s2More(side, k, name) : ""); };
+const s2ItemN = (side, k, name) => `<div class="s2-item ${s2IsOpen(side,k)?"on":""}" data-side="${side}" data-k="${k}" ${s2Gcls(S2[side][k].grade)}>${s2ItemIn(side, k, name)}</div>`;
+const s2List = (side, title) => `<section class="s2-col s2-list"><h3 class="s2-h">${title}</h3><div class="s2-grid">${s2Names(side).map(([k,n],i)=>s2Split(i)+s2ItemN(side, k, n)).join("")}</div></section>`;
+
+/* 펼치기·접기 애니메이션: 칸은 높이가 늘고 줄며, 같은 조각(보석·숫자·점)은 예전 자리에서 새 자리로 날아감 */
+const S2_EASE = "cubic-bezier(.3,.75,.25,1)", S2_MS = 460;
+function s2Morph(el, open){
+  const {side, k} = el.dataset, name = s2Name(side, k);
+  el.querySelectorAll(".s2-ghost").forEach(x=>x.remove());
+  el.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  const base = () => el.getBoundingClientRect();
+  const snap = () => { const b = base(), m = new Map(); el.querySelectorAll("[data-fly]").forEach(x=>{ const r = x.getBoundingClientRect(); m.set(x.dataset.fly, {x, l:r.left-b.left, t:r.top-b.top, w:r.width, h:r.height}); }); return m; };
+  const bw = () => el.querySelector(".s2-line .s2-badge").offsetWidth;
+  const h0 = el.offsetHeight, from = snap(), w0 = bw(), oldMore = el.querySelector(".s2-more"), oldDots = el.querySelector(".s2-line .s2-dots");
+  from.forEach(f=>{ const g = f.x.cloneNode(true), c = getComputedStyle(f.x); g.removeAttribute("id"); g.removeAttribute("data-fly"); g.classList.add("s2-ghost");
+    Object.assign(g.style, {width:f.w+"px", height:f.h+"px", fontSize:c.fontSize, fontWeight:c.fontWeight, fontFamily:c.fontFamily, fontVariantNumeric:"tabular-nums", color:c.color, textAlign:c.textAlign, border:"0", borderRadius:c.borderRadius, background:c.background}); f.g = g; });
+  const dots = oldDots?.cloneNode(true), db = oldDots && (()=>{ const r = oldDots.getBoundingClientRect(), b = base(); return [r.left-b.left, r.top-b.top, r.width]; })();
+  el.classList.toggle("on", open);
+  el.innerHTML = s2Line(side, k, name, open) + (open ? s2More(side, k, name) : "");
+  const h1 = el.offsetHeight, to = snap(), w1 = bw();
+  const opt = {duration:S2_MS, easing:S2_EASE, fill:"backwards"};
+  // 접을 때는 펼친 칸을 잠깐 남겨 두고 줄임
+  if(!open && oldMore){ oldMore.inert = true; oldMore.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id")); oldMore.querySelectorAll("[data-fly]").forEach(x=>{ if(to.has(x.dataset.fly)) x.style.visibility = "hidden"; }); el.append(oldMore);
+    oldMore.firstElementChild.animate([{opacity:1},{opacity:0}], {duration:S2_MS*.55, fill:"forwards"}); }
+  const more = el.querySelector(".s2-more");
+  if(more){ const H = more.scrollHeight, a = more.animate([{height:(open?0:H)+"px"},{height:(open?H:0)+"px"}], {...opt, fill:"both"}); a.onfinish = ()=>{ a.cancel(); if(!open) more.remove(); }; }
+  if(open) [...more.firstElementChild.children].forEach((c,i)=>c.animate([{opacity:0, transform:"translateY(-12px)"},{opacity:1, transform:"none"}], {duration:340, delay:70+i*80, easing:"ease-out", fill:"backwards"}));
+  const b = el.querySelector(".s2-line .s2-badge"); if(w0!==w1) b.animate([{width:w0+"px"},{width:w1+"px"}], opt);
+  to.forEach((t, key)=>{ const f = from.get(key); if(!f || (Math.abs(f.l-t.l)<1 && Math.abs(f.t-t.t)<1)) return;
+    const i = Number(key.match(/\d/)?.[0]||0), dl = i*22; f.g.style.position = "absolute"; el.append(f.g);
+    t.x.animate([{opacity:0},{opacity:0}], {duration:S2_MS+dl});
+    const a = f.g.animate([{transform:`translate(${f.l}px,${f.t}px)`},{transform:`translate(${t.l+(t.w-f.w)/2}px,${t.t+(t.h-f.h)/2}px)`}], {...opt, delay:dl, fill:"both"}); a.onfinish = ()=>f.g.remove(); });
+  if(dots){ dots.classList.add("s2-ghost"); dots.querySelectorAll("[data-fly]").forEach(x=>{ if(to.has(x.dataset.fly)) x.style.visibility = "hidden"; x.removeAttribute("data-fly"); }); Object.assign(dots.style, {left:db[0]+"px", top:db[1]+"px", width:db[2]+"px"}); el.append(dots);
+    dots.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"}).onfinish = ()=>dots.remove(); }
+  const nd = el.querySelector(".s2-line .s2-dots:not(.s2-ghost)"); nd?.animate([{opacity:0},{opacity:1}], {duration:260, delay:open?60:220, fill:"backwards"});
+}
+function s2Toggle(side, k){
+  const cur = ui.s2Open[side], q = x => document.querySelector(`.s2-item[data-side="${side}"][data-k="${x}"]`);
+  ui.s2Open[side] = cur===k ? null : k;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){ render(); return; }
+  savePage();
+  if(cur) s2Morph(q(cur), false);
+  if(cur!==k){ const el = q(k); s2Morph(el, true);
+    setTimeout(()=>{ if(!s2IsOpen(side, k)) return; const n = q(k), r = n?.getBoundingClientRect(), top = (document.querySelector(".top")?.offsetHeight||0)+16; if(r && r.top<top) scrollTo({top:scrollY+r.top-top, behavior:"smooth"}); }, S2_MS+60); }
+  q(k)?.querySelector(".s2-badge")?.focus({preventScroll:true});
 }
 /* 캐릭터별 각인 레벨 5개 (원 하나 = 각인 하나, 누를 때마다 Lv.0→1→…→7→0, 최대 7) — 2026-12-09 */
 const S2_ENGR_SLOTS = 5, S2_ENGR_MAX = 7;
@@ -2976,14 +2972,12 @@ function spec2Page(){
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
       <span class="nums lp" title="${s2LvTip(c,d)} / 전투력"><b class="num">${f2(s2Lv(c,d))}</b><i>/</i><b class="num">${pw==null?"-":f2(pw)}</b></span></button>`; }).join("");
   const sel = byIdS(ui.spec2Id);
-  const col = (side, title) => `<section class="s2-col"><h3 class="s2-h">${title}</h3>
-    <div class="s2-grid">${s2Names(side).map(([k,name])=>s2Item(side,k,name)).join("")}</div>${s2Detail(side)}</section>`;
   return `<main class="page s2">
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황 <small>바꾼 스펙은 히스토리에 기록 · 모든 기기에서 같은 값</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
     ${s2ExpBlock()}
     ${raidLadder()}
     <div class="spec-grid one" role="group" aria-label="캐릭터 고르기">${cards}</div>
-    <div class="s2-cols"><div class="s2-left">${s2Dock()}${s2EngrRow()}</div><div class="s2-right">${s2Panel()}${s2ArkGrid(sel)}</div></div>
+    <div class="s2-cols"><div class="s2-left">${s2List("eq","장비")}${s2EngrRow()}</div><div class="s2-right">${s2List("ac","장신구")}${s2ArkGrid(sel)}</div></div>
   </main>`;
 }
 // 광휘의 보석 아이콘: 게임 공식 이미지 서버의 그림을 레벨에 맞춰 바로 씀 (1레벨 = use_13_46 … 10레벨 = use_13_55,
@@ -3057,7 +3051,7 @@ function applyS2Input(el){
 /* 스펙 현황 목록의 숫자 칸에서 Tab: 등급·연마 버튼은 건너뛰고 숫자 칸끼리만 (위상 → 포획도 → 다음 줄 위상 …, Shift+Tab은 거꾸로).
    맨 끝(처음)에서는 브라우저 기본 이동. 입력한 값은 옮기기 전에 먼저 저장 → 11위상으로 바꿔 포획도가 잠기거나 풀린 것까지 반영 */
 function s2Tab(e){
-  const id = e.target.id, cells = () => [...(document.getElementById(id)?.closest(".s2-grid")?.querySelectorAll(".s2-ref input") || [])].filter(x=>!x.disabled);
+  const id = e.target.id, cells = () => [...(document.getElementById(id)?.closest(".s2-grid")?.querySelectorAll(".s2-ref input,.s2-phase-top input") || [])].filter(x=>!x.disabled);
   if(ui.drafts[id]!=null) applySpecInput(e.target);   // 다시 그려도 커서는 같은 칸에 남음
   const list = cells(), next = list[list.findIndex(x=>x.id===id) + (e.shiftKey ? -1 : 1)];
   if(next){ e.preventDefault(); next.focus(); }
@@ -3576,16 +3570,8 @@ document.addEventListener("click", e=>{
     case "s2-gem": { const it = S2[b.dataset.side][b.dataset.k], i = Number(b.dataset.i); /* 누른 보석까지 파랑. 첫 번째만 파란 상태에서 첫 번째를 다시 누르면 전부 검정 */ it.gems = (i===1 && it.gems===1) ? 0 : i; s2Save(); render(); break; }
     case "s2-engr-edit": ui.s2EngrEdit = !ui.s2EngrEdit; render(); break;
     case "s2-engr": { const i = Number(b.dataset.i); S2.engr ||= [0,0,0,0,0]; S2.engr[i] = ((S2.engr[i]|0) + 1) % (S2_ENGR_MAX + 1); s2Save(); render(); break; }
-    case "s2-sel": ui.s2Sel[b.dataset.side] = b.dataset.k; render(); break;
-    case "s2-pick": ui.s2Pick = {side:b.dataset.side, k:b.dataset.k}; render(); break;
-    case "s2-grade-set": { const pk = ui.s2Pick; s2SetGrade(pk.side, pk.k, b.dataset.g); s2Save(); render(); break; }
-    case "s2-side": {   /* 다시 그리지 않고 클래스만 바꿔서 벽이 움직이는 애니메이션 */
-      const sd = b.dataset.side; if(ui.s2Side===sd) break; ui.s2Side = sd; savePage();
-      const dock = document.querySelector(".s2-dock"); if(!dock){ render(); break; }
-      dock.classList.toggle("ac-open", sd==="ac");
-      dock.querySelectorAll(".s2-pane").forEach(p=>{ const o = p.classList.contains(sd); p.querySelector(".s2-full").inert = !o; const m = p.querySelector(".s2-mini"); if(o) m.setAttribute("tabindex","-1"); else m.removeAttribute("tabindex"); });
-      break; }
-    case "s2-unsel": ui.s2Sel[b.dataset.side] = null; render(); break;
+    case "s2-pick": s2Toggle(b.dataset.side, b.dataset.k); break;
+    case "s2-grade-set": { const pk = b.dataset; s2SetGrade(pk.side, pk.k, b.dataset.g); s2Save(); render(); break; }
     case "go-fusion2": goPage("fusion2"); f2Load(false); break;
     case "f2-refresh": f2Load(true); break;
     case "f2-item": F2.item = b.dataset.v; f2Save(); render(); break;
@@ -3724,15 +3710,14 @@ window.addEventListener("popstate", e=>{
 const PAGE_KEY = "loacheck-page";
 let pageSaved = "";
 function savePage(){
-  const v = JSON.stringify({page:ui.page, spec2Id:ui.spec2Id||null, s2Pick:ui.s2Pick, s2Side:ui.s2Side});
+  const v = JSON.stringify({page:ui.page, spec2Id:ui.spec2Id||null, s2Open:ui.s2Open});
   if(v!==pageSaved) try{ sessionStorage.setItem(PAGE_KEY, v); pageSaved = v; }catch(e){}
 }
 { let o = {}; try{ o = JSON.parse(sessionStorage.getItem(PAGE_KEY)||"{}") || {}; }catch(e){}
   const st = history.state?.loa ? history.state : null;
   ui.page = navPage(st ? st.page : o.page); ui.settings = !!st?.settings;
   if(o.spec2Id) ui.spec2Id = o.spec2Id;
-  if(["eq","ac"].includes(o.s2Side)) ui.s2Side = o.s2Side;
-  if(["eq","ac"].includes(o.s2Pick?.side) && s2Names(o.s2Pick.side).some(x=>x[0]===o.s2Pick.k)) ui.s2Pick = {side:o.s2Pick.side, k:o.s2Pick.k};
+  for(const x of ["eq","ac"]) if(s2Names(x).some(n=>n[0]===o.s2Open?.[x])) ui.s2Open[x] = o.s2Open[x];
   replaceNav(); }
 
 /* ───────────── 숨겨지는 줄 애니메이션 ───────────── */
@@ -4074,7 +4059,7 @@ document.addEventListener("input", e=>{
 document.addEventListener("keydown", e=>{
   if((e.key==="Enter"||e.key===" ") && e.target.matches?.('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); return; }
   if(e.key==="Enter" && e.target.dataset?.spec){ applySpecInput(e.target); return; }
-  if(e.key==="Tab" && !e.ctrlKey && !e.altKey && !e.metaKey && e.target.closest?.(".s2-ref")){ s2Tab(e); return; }
+  if(e.key==="Tab" && !e.ctrlKey && !e.altKey && !e.metaKey && e.target.closest?.(".s2-ref,.s2-phase-top")){ s2Tab(e); return; }
   if(e.key==="Escape" && ui.menu){ menuBack(); return; }
   if(e.key==="Enter" && (e.target.id==="login-email" || e.target.id==="login-pw")){ doLogin(); return; }
   if(e.key==="Enter" && e.target.id==="api-name" && S.apiKey && !ui.apiBusy){ apiSearch(); return; }
