@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
      생활의 기운은 왼쪽 반 칸, 주간 캐릭터 카드는 예전 크기 그대로 1행 2개 (칸 사이 28px) */
   .panel-daily>.strip{width:calc(50% - 14px)}
   .panel-weekly>.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;align-items:start}
-  .panel-weekly>.cards>:is(.expd,.empty){grid-column:1/-1}
+  .panel-weekly>.cards>.empty{grid-column:1/-1}
   .panel-daily>.cards{display:none}   /* 캐릭터가 없을 때 안내는 주간 칸에 한 번만 */
   .tabs{display:none}
   .tools{margin-left:auto}
@@ -383,9 +383,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .ico.glass.drop::after{left:8%;right:8%;top:4%;width:auto;height:46%;transform:none;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.08))}
 .exp-item.on .ico.glass .in{opacity:.55;filter:grayscale(.4)}
 .exp-item.solo{border:0;padding:0}
-.total .exp-item{flex:none}
-.total .estate-toggle{margin:6px auto -4px}
-.total .exp-item.sep{margin-top:4px;padding-top:12px;border-top:1px dashed var(--line-strong);border-radius:0}
 .exp-item.estate .ico .in{background:linear-gradient(160deg,#3E9A5A,#174A2A)}
 .exp-item b{flex:1;font-weight:600}
 .exp-item.on b{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
@@ -508,10 +505,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .goldrow .bar>i{--c:var(--gold)}
 .goldrow .g{font-weight:700;color:var(--gold-fg);font-size:13.5px;white-space:nowrap}
 .sub{border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:2px}
-.total{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
-.total .goldrow .bar{height:11px}
-.total-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--muted);font-size:13px}
-.total-top>span:first-child{color:var(--fg);font-size:14px}   /* '원정대 획득 골드' 글자는 기본 색·기본 크기 */
+
 
 .cards{display:flex;flex-direction:column;gap:10px}
 .empty{border:1px dashed var(--line-strong);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
@@ -977,10 +971,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tool.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-fg)}
 /* ── 원정대 일일 숙제 카드 ── */
 .card.expd .row.xr{gap:10px}
+/* 제목 카드 안의 제목 줄: 카드가 이미 유리 상자라 제목에는 상자를 또 그리지 않음 (2026-12-28) */
+:root .card.expd>.panel-head{background:none;border:0;border-radius:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* 원정대 숙제(일일·주간)는 1행 2개. 휴대폰처럼 좁으면 1행 1개 (2026-12-28) */
 @media (min-width:700px){
   .card.expd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px;align-items:center}
-  .card.expd>:is(.chead,.cleared-toggle){grid-column:1/-1}
+  .card.expd>:is(.panel-head,.cleared-toggle){grid-column:1/-1}
 }
 .xr .ico.glass{width:32px!important;height:32px!important;flex:none}
 .xr-name{width:92px;flex:none;font-size:14px;white-space:nowrap}
@@ -1663,15 +1659,6 @@ function settle(o, target, hold){
   if(!hold){ clearTimeout(o.timer); o.timer=setTimeout(()=>{ o.timer=null; o.order=null; render(); }, 400); }
   return o.order;
 }
-// 주간 원정대 카드의 위/아래 자리도 캐릭터 카드처럼 0.4초 늦게 옮김 → 다시 그릴 때 카드 이동 애니메이션이 보임
-const weDone={v:null,want:null,timer:null};
-function settleFlag(o, val){
-  o.want = val;
-  if(o.v===null){ o.v = val; return val; }
-  if(o.v===val){ clearTimeout(o.timer); o.timer=null; return val; }
-  if(!o.timer) o.timer=setTimeout(()=>{ o.timer=null; o.v=o.want; render(); }, 400);
-  return o.v;
-}
 function weeklyTarget(){
   // 관문 하나 깰 때마다 움직이지 않도록, 레이드 완료/주간 완료가 바뀔 때만 다시 계산
   const key = (ui.sortSlot?"s":"g") + (ui.pin||"") + JSON.stringify(S.settings) + S.roster.map(c=>c.id+":"+raidsOf(c).map(r=>r.title+r.diff+(+r.full)).join("")+(+weeklyDone(c))).join("|");
@@ -1995,7 +1982,7 @@ function dailyPanel(){
   // 생기 숫자를 눌러 바로 고침 → 오른쪽에 저장 버튼이 나타남 (엔터로도 저장)
 
   return `<section class="panel panel-daily">
-    <div class="panel-head"><div class="ph-l"><h2>일일 숙제</h2><button class="gear-btn ${ui.dhEdit?"on":""}" data-act="dh-edit" aria-pressed="${!!ui.dhEdit}" aria-label="캐릭터별 일일 숙제 숨기기 설정" title="캐릭터별 일일 숙제 숨기기">${ICON.gear}</button></div><span class="num">${dayLabel(today)}</span></div>
+    ${expCard()}
     ${ui.dhEdit ? `<div class="dh-hint"><span>아래 바로가기의 눈 아이콘을 눌러 캐릭터마다 일일 숙제를 숨기거나 보이게 해요. 숨긴 숙제는 어둡게 보여요.</span><button class="pbtn sm" data-act="dh-edit">완료</button></div>` : ""}
     <div class="strip">
       <div class="life-top ${ui.lifeEditing?"editing":""}"><b>생활의 기운</b><i class="life-br"></i>
@@ -2005,12 +1992,11 @@ function dailyPanel(){
         <span class="eta">${eta}</span></div>
       <div class="bar"><i data-bkey="life" style="width:${life.cur/MAX_LIFE*100}%"></i></div>
     </div>
-    ${expCard()}
     ${S.roster.length ? "" : `<div class="cards">${emptyRoster()}</div>`}
   </section>`;
 }
 
-/* ── 원정대 일일 숙제 카드: 모험 섬 · 항해 협동 · 동료 평판 · 길드 출석 · 겨울 이벤트 참여 ──
+/* ── 일일 숙제 제목 카드 (2026-12-28 원정대 일일 숙제를 제목에 합침, 보이는 항목이 없으면 제목만): 모험 섬 · 항해 협동 · 동료 평판 · 길드 출석 · 겨울 이벤트 참여 ──
    캐릭터 카드처럼 끝낸 줄은 스르륵 숨기고, 아래 '완료한 숙제 N개 보기'를 누르면 한꺼번에 펼침 (ui.showExpDone) */
 function expRows(){
   const x = S.expedition, rows = [];
@@ -2023,14 +2009,13 @@ function expRows(){
   return rows;
 }
 function expCard(){
-  const rows = expRows(); if(!rows.length) return "";
-  const doneN = rows.filter(r=>r.done).length, all = doneN===rows.length, show = !!ui.showExpDone;
+  const rows = expRows(), doneN = rows.filter(r=>r.done).length, all = rows.length>0 && doneN===rows.length, show = !!ui.showExpDone;
   if(!doneN) ui.showExpDone = false;
   const html = rows.filter(r=>show || !r.done).map(r=>
     r.k==="island" ? islandRow() : r.k==="voyage" ? voyageRow() :
     r.k==="rep" ? repRow() : r.k==="winter" ? winterRow() : guildRow()).join("");
   return `<article class="card expd ${all?"done":""}" data-card="expd">
-    <div class="chead"><span class="cname">원정대 일일 숙제</span>${all?`<span class="ctag">완료</span>`:""}</div>
+    <div class="panel-head"><div class="ph-l"><h2>일일 숙제</h2><button class="gear-btn ${ui.dhEdit?"on":""}" data-act="dh-edit" aria-pressed="${!!ui.dhEdit}" aria-label="캐릭터별 일일 숙제 숨기기 설정" title="캐릭터별 일일 숙제 숨기기">${ICON.gear}</button></div><span class="num">${dayLabel(loaDay())}</span></div>
     ${html}
     ${doneN ? `<button class="cleared-toggle" data-act="show-exp-done" aria-expanded="${show}">${show ? "완료한 숙제 숨기기" : `완료한 숙제 ${doneN}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
   </article>`;
@@ -2097,30 +2082,23 @@ const expWDone = k => k==="fish" ? S.expedition.fish >= FISH_MAX : !!S.expeditio
 function weeklyPanel(){
   const order = settle(wOrd, weeklyTarget(), false);
   const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
-  const total = S.roster.reduce((a,c)=>{ const g=goldOf(c); return {earned:a.earned+g.earned, max:a.max+g.max}; }, {earned:0,max:0});
   const cards = order.map(id=>byId[id]).filter(Boolean).map(weeklyCard).join("");
-  const start = weekStart(loaDay());
-  // 원정대 주간 숙제를 다 끝내면 카드를 캐릭터 카드들 맨 아래로 내림
-  const wexp = expWeeklyCard(), wexpDone = settleFlag(weDone, wexp.includes('class="card expd done"'));
   return `<section class="panel panel-weekly">
-    <div class="panel-head"><h2>주간 숙제</h2><span class="num">${dayLabel(start).replace(/ \(.\)/,"")} 수요일부터</span></div>
-    ${wexpDone ? "" : wexp}
-    ${S.settings.raids!==false ? `<div class="total"><div class="total-top"><span>원정대 획득 골드</span><span class="num">${fmt(total.max)} G 중</span></div>
-      <div class="goldrow"><div class="bar"><i data-bkey="gold-total" style="width:${total.max?total.earned/total.max*100:0}%;--c:var(--gold)"></i></div><span class="g num" data-nkey="gold-total" data-n="${total.earned}">${fmt(total.earned)} G</span></div></div>` : ""}
-    <div class="cards">${cards || emptyRoster()}${wexpDone ? wexp : ""}</div>
+    ${expWeeklyCard()}
+    <div class="cards">${cards || emptyRoster()}</div>
   </section>`;
 }
 
-/* ── 원정대 주간 숙제 카드: 월드 보스 · 영지 활동 지원 상자 구입 · 미끼 제작 ──
+/* ── 주간 숙제 제목 카드 (2026-12-28 원정대 주간 숙제를 제목에 합침): 월드 보스 · 영지 활동 지원 상자 구입 · 미끼 제작 ──
    일일 원정대 카드와 같음: 끝낸 줄은 숨기고 '완료한 숙제 N개 보기'로 한꺼번에 펼침 (ui.showWExpDone) */
 function expWeeklyCard(){
-  const items = EXP_WEEKLY.filter(x=>S.settings[x.k]!==false); if(!items.length) return "";
-  const doneN = items.filter(x=>expWDone(x.k)).length, all = doneN===items.length, show = !!ui.showWExpDone;
+  const items = EXP_WEEKLY.filter(x=>S.settings[x.k]!==false);
+  const doneN = items.filter(x=>expWDone(x.k)).length, all = items.length>0 && doneN===items.length, show = !!ui.showWExpDone;
   if(!doneN) ui.showWExpDone = false;
   const rows = items.filter(x=>show || !expWDone(x.k)).map(x=>{ const on = expWDone(x.k);
     return `<div class="row xr ${on?"on":""}"><span class="ico glass">${x.img ? `<img class="in" src="${x.img}" alt="">` : `<span class="in xr-txt ${x.cls}">${x.ico}</span>`}</span><span class="xr-name wide">${x.name}${x.note ? `<small class="xr-note">${x.note}</small>` : ""}</span><span class="spacer"></span>${chk(on,"exp",`data-k="${x.k}"`,`${x.name} 완료`)}</div>`; }).join("");
   return `<article class="card expd ${all?"done":""}" data-card="wexpd">
-    <div class="chead"><span class="cname">원정대 주간 숙제</span>${all?`<span class="ctag">완료</span>`:""}</div>
+    <div class="panel-head"><div class="ph-l"><h2>주간 숙제</h2></div><span class="num">${dayLabel(weekStart(loaDay())).replace(/ \(.\)/,"")} 수요일부터</span></div>
     ${rows}
     ${doneN ? `<button class="cleared-toggle" data-act="show-wexp-done" aria-expanded="${show}">${show ? "완료한 숙제 숨기기" : `완료한 숙제 ${doneN}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
   </article>`;
@@ -3773,11 +3751,9 @@ document.addEventListener("click", e=>{
       if(next>cur && st && !matchMedia("(prefers-reduced-motion: reduce)").matches){
         b.style.pointerEvents="none";
         const hide = next===n && !ui.showCleared.has(id);
-        // 골드 게이지(캐릭터·원정대)는 누르자마자 오름
+        // 캐릭터 골드 게이지는 누르자마자 오름
         const gain = r.paid ? r.gates[cur] || 0 : 0, c = byIdS(id), g = goldOf(c);
-        const total = S.roster.reduce((a,x)=>{ const y=goldOf(x); return {earned:a.earned+y.earned, max:a.max+y.max}; }, {earned:0,max:0});
         growGold(`gold-${id}`, g.max ? (g.earned+gain)/g.max : 0, g.max-g.earned-gain);
-        growGold("gold-total", total.max ? (total.earned+gain)/total.max : 0, total.earned+gain);
         const end = raidPlay(st, n);
         if(hide) setTimeout(()=>{ b.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.92)"}],{duration:200,easing:"ease-in",fill:"forwards"}); }, end);
         delayedApply(set, end + (hide ? 220 : 20));
