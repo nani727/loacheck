@@ -239,6 +239,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .card.done{background:var(--surface-done);box-shadow:none}
 .card.done .cname{color:var(--muted)}
+/* 주간 캐릭터 숙제를 다 끝낸 카드 = 흑백 (2026-12-28). 카드 안쪽·바탕·비치는 배경 그림까지 회색, 바로가기로 고른 테두리 색만 그대로 */
+.card.mono>*{filter:grayscale(1)}
+.card.mono{background:oklch(from var(--surface-done) l 0 h / alpha)}
+.card.mono:not(.pinned){border-color:oklch(from var(--line) l 0 h / alpha)}
+:root[data-bg="reef"] .card.mono{-webkit-backdrop-filter:blur(14px) grayscale(1);backdrop-filter:blur(14px) grayscale(1)}
 .card.warn{background:var(--surface-warn);border-color:var(--line-warn)}
 /* 바로가기로 고른 캐릭터의 일일·주간 카드 윤곽선: 색상표의 '강조색'(--sec-spec)을 따라감 (2026-12-15, 예전 '고른 캐릭터' 색 자리는 없앰) */
 :root{--pin-line:var(--sec-spec)}
@@ -271,24 +276,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .slide .gauge{pointer-events:none}
 .slide.dragging .gauge::before{transition:none}
 .gauge::before{transition:width .3s ease}
-/* 일일 캐릭터 카드: 1행 2개 + 겹친 원형 게이지 (2026-12-28, 시안 1). 바깥 = 모험가 의뢰, 안쪽 = 휴식 게이지, 12시부터 시계방향 */
-.panel-daily .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.panel-daily .cards>:not(.dc){grid-column:1/-1}
-.dc{padding:12px 12px 14px;min-width:0;container-type:inline-size}
-.dc .chead{display:block;position:relative}
-.dc .cname,.dc .cmeta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dc .cname{font-size:15px}
-.dc .cmeta{font-size:12px}
-.dc .ctag{position:absolute;right:0;top:0}
-.dc .chead:has(.ctag) .cname{padding-right:56px}
-/* 카드를 누르면 모험가 의뢰 한 번 완료 (2026-12-28, −/+ 버튼 대신) */
-.dc.tap{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:border-color .15s}
-@media (hover:hover){.dc.tap:not(.pinned):hover{border-color:var(--accent)}}
-.dc.tap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.req-ring{display:grid;justify-items:center;position:relative}
-.req-ring .eye-btn{position:absolute;left:0;top:0;z-index:1}
-.req-ring.hw-off>:not(.eye-btn){opacity:.42}
-.rings{position:relative;width:124px;aspect-ratio:1;display:grid;place-items:center}
+/* 바로가기 안의 일일 숙제: 겹친 원형 게이지 (2026-12-28, 시안 3 '큰 원'). 바깥 = 모험가 의뢰, 안쪽 = 휴식 게이지, 12시부터 시계방향.
+   게이지 쪽(.pkh)을 누르면 의뢰 한 번 완료, 나머지는 캐릭터 선택 */
+.picker{container-type:inline-size}
+.pick.big{padding:12px 14px;align-items:stretch;gap:10px}
+.pick.big .pkl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pick.big .pick-txt{flex:none;max-width:100%}
+.pick.big .pick-txt b{font-size:16px}
+.pick.big .pick-txt small{font-size:12px}
+.pick.big .pp{display:block}
+.pick.big .pp-sep{display:none}
+.pick.big .pick-spec{align-self:flex-start;margin-top:auto}
+.pick .pkh{flex:none;flex-direction:row;position:relative;display:flex;align-items:center;gap:12px;border-radius:12px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pkh.fin,.pkh.setting{cursor:default}
+.pkh:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pkh .eye-btn{position:absolute;right:0;top:0;z-index:1}
+.pkh.setting .hit{pointer-events:none}
+.pkh.hw-off>:not(.eye-btn){opacity:.42}
+.pkh.fin .rnum{color:var(--muted)}
+.pkh .rnum svg{display:block;width:26px;height:26px}
+/* 다른 캐릭터를 골라도 게이지는 흐려지지 않게: 글자와 스펙 현황 버튼만 흐리게 */
+.picker:has(.pick[aria-pressed="true"]) .pick.big[aria-pressed="false"]{opacity:1}
+.pick.big .pkl{transition:opacity .15s}
+.picker:has(.pick[aria-pressed="true"]) .pick.big[aria-pressed="false"] .pkl>*{opacity:.55}
+.picker:has(.pick[aria-pressed="true"]) .pick.big[aria-pressed="false"]:is(:hover,:focus-visible) .pkl>*{opacity:.85}
+.rings{position:relative;width:108px;aspect-ratio:1;display:grid;place-items:center}
 .rings .slide{position:absolute;inset:0;pointer-events:none}
 .rings svg.gauge{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:none;overflow:visible}
 .rings circle{fill:none}
@@ -298,14 +310,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rings .hit{stroke:transparent;pointer-events:stroke}
 .rings .rnum{position:relative;width:auto;color:var(--fg);font-size:24px;font-weight:700;line-height:1.1;pointer-events:none}
 .rings .rnum small{font-size:13px;font-weight:400;color:var(--muted)}
-.card.done .rnum{color:var(--muted)}
-.rlegend{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
-.rlegend span{white-space:nowrap}
+.rlegend{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .rlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
-@container (max-width:200px){
-  .rings{width:112px}
-  .rlegend{flex-direction:column;align-items:center}
+/* 폭이 좁으면 색 이름표를 숨기고, 휴대폰은 이름 → 원 → 스펙 현황 순서로 세로로 */
+@container (max-width:980px){.rlegend{display:none}.rings{width:88px}.rings .rnum{font-size:20px}}
+@container (max-width:640px){
+  .pick.big{flex-direction:column;align-items:center;gap:8px;padding:9px 8px}
+  .pick.big .pkl{display:contents}
+  .pick.big .pick-txt{align-self:stretch}
+  .pick.big .pick-txt b{font-size:13px}
+  .pick.big .pkh{order:2}
+  .pick.big .pick-spec{order:3;align-self:stretch;padding:4px 6px;font-size:11.5px}
+  .rings{width:84px}
 }
+/* 일일/주간 탭으로 나뉘는 폭에서 주간 탭을 볼 때는 바로가기를 낮게 (일일 게이지 숨김) */
+@media (max-width:1039.98px){.board[data-view="weekly"] .pkh{display:none}}
 .spacer{flex:1}
 .step{display:flex;gap:4px}
 .sbtn{width:32px;height:32px;border:1px solid var(--line-strong);background:var(--surface);border-radius:7px;font-weight:700;font-size:17px;line-height:1;display:grid;place-items:center;color:var(--fg)}
@@ -1429,7 +1448,7 @@ function P(id){
 
 let S = freshState();
 let localKey = "loacheck-state";
-const ui = { page:"main", menu:false, drafts:{}, showClearedDaily:new Set(), showCleared:new Set(), expOpen:true, expKey:"", view:"daily", edit:false, sortSlot:false, settings:false, lifeInput:"", flash:null, armDel:null,
+const ui = { page:"main", menu:false, drafts:{}, showCleared:new Set(), expOpen:true, expKey:"", view:"daily", edit:false, sortSlot:false, settings:false, lifeInput:"", flash:null, armDel:null,
   apiKeyInput:"", apiName:"", apiFound:null, apiChecked:new Set(), apiMsg:"", apiErr:false, apiBusy:false,
   authReady:false, user:null, signUp:false, loginEmail:"", loginPw:"", loginMsg:"", loginOk:false, busy:false };
 try{ const u=JSON.parse(localStorage.getItem("loacheck-ui")||"{}"); ui.view=u.view==="weekly"?"weekly":"daily"; ui.sortSlot=!!u.sortSlot; ui.pin=u.pin||null; }catch(e){}
@@ -1608,12 +1627,8 @@ function raidsOf(c){
 // 설정의 '표시할 숙제'에서 켠 것만
 // c를 주면 그 캐릭터에서 숨긴 일일 숙제(톱니바퀴 → 눈 아이콘, progress[id].dhide)도 뺌
 const dHidden = (c, k) => !!(c && P(c.id).dhide[k]);
-const DAILY = ["request"];   // 캐릭터 일일 숙제 (지금은 모험가 의뢰 하나)
-const shownDaily = c => DAILY.filter(k=>S.settings[k]!==false && !dHidden(c,k));
-const hwDone = (c, k) => k==="request" && P(c.id).daily.request >= REQUEST_MAX;
 // 동료 평판 포인트 획득 = 모든 캐릭터의 모험가 의뢰 횟수 합 (최대 5, 따로 저장하지 않고 늘 계산)
 const repCount = () => Math.min(REP_MAX, S.roster.reduce((a,c)=>a + P(c.id).daily.request, 0));
-const dailyDone = c => shownDaily(c).every(k=>hwDone(c,k));
 // 가디언 프론티어를 보여줄 캐릭터: 전투 레벨 50 이상. 전투 레벨을 아직 모르면 보여줌
 const frontierOn = c => { const lv = SPEC(c.id).charLv; return S.settings.frontier!==false && (lv==null || lv>=FRONTIER_LV); };
 const compassOn = c => S.settings.compass!==false && c.level>=COMPASS_LV;
@@ -1625,15 +1640,14 @@ const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || (
 const fmtLv = v => (Number(v)||0).toFixed(2);
 const goldOf = c => raidsOf(c).filter(r=>r.paid).reduce((a,r)=>({earned:a.earned+r.earned, max:a.max+r.max}), {earned:0,max:0});
 const bySlot = (a,b) => a.chaNum-b.chaNum || a.name.localeCompare(b.name,"ko");
-// 캐릭터 선택에서 고른 캐릭터는 일일·주간 모두 맨 위
+// 캐릭터 선택에서 고른 캐릭터는 주간 숙제 맨 위 (일일 숙제는 바로가기 안에 있음)
 // 숙제 바로가기를 이 캐릭터로 맞춤 (스펙 현황에서 골랐을 때)
-const pinTo = id => { if(ui.pin===id) return; ui.pin = id; dOrd.order=wOrd.order=null; saveUi(); };
+const pinTo = id => { if(ui.pin===id) return; ui.pin = id; wOrd.order=null; saveUi(); };
 const pinCmp = (a,b) => (b.id===ui.pin) - (a.id===ui.pin);
-function dailyCmp(a,b){ const p=pinCmp(a,b); if(p) return p; if(ui.sortSlot) return bySlot(a,b); return (dailyDone(a)-dailyDone(b)) || a.name.localeCompare(b.name,"ko"); }
 function weeklyCmp(a,b){ const p=pinCmp(a,b); if(p) return p; if(ui.sortSlot) return bySlot(a,b); const ga=goldOf(a), gb=goldOf(b); return (weeklyDone(a)-weeklyDone(b)) || ((gb.max-gb.earned)-(ga.max-ga.earned)) || a.name.localeCompare(b.name,"ko"); }
 
 // 정렬은 0.4초 늦게 따라감 (체크하자마자 카드가 튀지 않게)
-const dOrd={order:null,timer:null}, wOrd={order:null,timer:null}, wMemo={key:null,order:null};
+const wOrd={order:null,timer:null}, wMemo={key:null,order:null};
 function settle(o, target, hold){
   const same = o.order && o.order.length===target.length && target.every(id=>o.order.includes(id));
   if(!same){ clearTimeout(o.timer); o.timer=null; o.order=target; return o.order; }
@@ -1641,8 +1655,8 @@ function settle(o, target, hold){
   if(!hold){ clearTimeout(o.timer); o.timer=setTimeout(()=>{ o.timer=null; o.order=null; render(); }, 400); }
   return o.order;
 }
-// 원정대 카드(일일·주간)의 위/아래 자리도 캐릭터 카드처럼 0.4초 늦게 옮김 → 다시 그릴 때 카드 이동 애니메이션이 보임
-const eDone={v:null,want:null,timer:null}, weDone={v:null,want:null,timer:null};
+// 주간 원정대 카드의 위/아래 자리도 캐릭터 카드처럼 0.4초 늦게 옮김 → 다시 그릴 때 카드 이동 애니메이션이 보임
+const weDone={v:null,want:null,timer:null};
 function settleFlag(o, val){
   o.want = val;
   if(o.v===null){ o.v = val; return val; }
@@ -1695,7 +1709,7 @@ function onSnap(snap){
   if(key===lastSavedKey){ if(definitive) setSync("synced"); if(first){ if(s2Sync(true)) commit(); powerAuto(); } return; }
   if(!first && (dirty || saving)) return;   // 방금 여기서 바꾼 게 더 최신 → 곧 덮어씀
   S = normalize(data); lastSavedKey=key; dirty=false; clearTimeout(saveTimer);
-  dOrd.order=wOrd.order=null; wMemo.key=null;
+  wOrd.order=null; wMemo.key=null;
   const moved = s2Sync(first), reset = applyResets(), changed = moved || reset;   // s2Sync가 먼저여야 주가 바뀔 때 최신 값으로 기록됨
   saveLocal(); render();
   setSync(definitive ? "synced" : "connecting");
@@ -1712,7 +1726,7 @@ onAuthStateChanged(auth, user=>{
     localKey = "loacheck-state-" + user.uid;
     try{ S = normalize(JSON.parse(localStorage.getItem(localKey))); }catch(e){ S = freshState(); }
     if(applyResets()) saveLocal();
-    dOrd.order=wOrd.order=null; wMemo.key=null;
+    wOrd.order=null; wMemo.key=null;
     if(ui.settings && !ui.apiName) ui.apiName = [...S.roster].sort(bySlot)[0]?.name||"";   // 설정을 연 채 새로고침했을 때
     docRef = doc(fdb, "users", user.uid, "data", "state");
     setSync("connecting");
@@ -1902,13 +1916,14 @@ const SLIDE_TEXT = { request:v=>`${v}/${REQUEST_MAX}`, reqRest:v=>`${v}칸`, par
 const slideGauge = (kind, id, k, v, n, step, color, label) =>
   `<div class="gwrap slide" data-slide="${kind}" data-id="${id}" data-k="${k||""}" data-max="${n}" data-step="${step}" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${v}">${gauge(v,n,color,`${kind}-${id}-${k||""}`)}<span class="gval num">${SLIDE_TEXT[kind](v)}</span></div>`;
 
-// 겹친 원형 게이지의 원 하나 (일일 캐릭터 카드). 12시에서 시작해 시계방향, 칸 사이는 gap만큼 띄움. 누르거나 끌어서 조절. hit = 누를 수 있는 두께
+// 겹친 원형 게이지의 원 하나 (바로가기 안 일일 숙제). 12시에서 시작해 시계방향, 칸 사이는 gap만큼 띄움. 누르거나 끌어서 조절. hit = 누를 수 있는 두께
 const ringGauge = (kind, id, v, n, step, color, label, {r, w, gap, hit}) => {
   const L = 2*Math.PI*r, seg = L/n, m = `rg-${kind}-${esc(id)}`, at = `cx="62" cy="62" r="${r}" transform="rotate(-90 62 62)"`;
   return `<div class="slide ring" data-slide="${kind}" data-id="${id}" data-k="" data-max="${n}" data-step="${step}" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${v}"><svg class="gauge" viewBox="0 0 124 124" data-gkey="${kind}-${id}-" style="--v:${Math.max(0,Math.min(1,v/n))};--c:var(${color})">
     <mask id="${m}" maskUnits="userSpaceOnUse" x="0" y="0" width="124" height="124"><circle ${at} stroke="#fff" stroke-width="${w}" stroke-dasharray="${seg-gap} ${gap}" stroke-dashoffset="${-gap/2}"/></mask>
     <g mask="url(#${m})"><circle class="tr" ${at} stroke-width="${w}"/><circle class="vl" ${at} pathLength="1" stroke-width="${w}"/></g><circle class="hit" ${at} stroke-width="${hit}"/></svg></div>`;
 };
+const RING_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;   // 다 끝낸 원 가운데
 const ringNum = text => text.replace(/\/.*/, x=>`<small>${x}</small>`);
 // 게이지 옆 글자 바꾸기 (root = 게이지·줄·묶음). 원형 게이지는 글자가 원 가운데·범례에 따로 있음
 function setGval(root, text, kind = root?.dataset.slide){
@@ -1948,9 +1963,22 @@ const pickPower = id => { const v = S.specs[id]?.power; return fin(v) ? `<span c
 function pickerBar(){
   if(!S.roster.length) return "";
   if(ui.pin && !S.roster.some(c=>c.id===ui.pin)) ui.pin = null;
-  return `<nav class="picker" aria-label="캐릭터 선택">${[...S.roster].sort(bySlot).map(c=>
+  const big = S.settings.request!==false;   // 설정에서 모험가 의뢰를 끄면 예전처럼 한 줄 버튼
+  return `<nav class="picker" aria-label="캐릭터 선택과 일일 숙제">${[...S.roster].sort(bySlot).map(c=>{
+    const txt = `<span class="pick-txt"><b>${esc(c.name)}</b><small><span class="pj">${esc(c.job)} · </span>${fmtLv(c.level)}${pickPower(c.id)}</small></span>`;
     // 바로가기 버튼 안에 '스펙 현황' 버튼 (버튼 안의 버튼이라 바깥은 div + role=button)
-    `<div class="pick" role="button" tabindex="0" data-act="pin" data-id="${c.id}" aria-pressed="${ui.pin===c.id}"><span class="pick-txt"><b>${esc(c.name)}</b><small><span class="pj">${esc(c.job)} · </span>${fmtLv(c.level)}${pickPower(c.id)}</small></span><button class="pick-spec" data-act="open-spec" data-id="${c.id}" aria-label="${esc(c.name)} 스펙 현황">스펙 현황</button></div>`).join("")}</nav>`;
+    const spec = `<button class="pick-spec" data-act="open-spec" data-id="${c.id}" aria-label="${esc(c.name)} 스펙 현황">스펙 현황</button>`;
+    return `<div class="pick ${big?"big":""}" role="button" tabindex="0" data-act="pin" data-id="${c.id}" aria-pressed="${ui.pin===c.id}">${big ? `<div class="pkl">${txt}${spec}</div>${pickDaily(c)}` : txt+spec}</div>`; }).join("")}</nav>`;
+}
+// 바로가기 안의 일일 숙제: 모험가 의뢰(바깥 원) + 휴식 게이지(안쪽 원). 누르면 의뢰 한 번 완료, 회색 칸을 누르면 되돌리기 (ringUp)
+// 다 끝내도 접지 않고 체크 표시로 남김. 톱니바퀴(숨기기 설정) 중에는 눈 아이콘만 눌림
+function pickDaily(c){
+  const d = P(c.id).daily, left = REQUEST_MAX - d.request, off = dHidden(c,"request"), fin = left<=0;
+  if(off && !ui.dhEdit) return "";
+  const eye = ui.dhEdit ? `<button class="eye-btn ${off?"off":""}" data-act="dh-eye" data-id="${c.id}" data-k="request" aria-pressed="${!off}" aria-label="${esc(c.name)} 모험가 의뢰 ${off?"숨김 — 누르면 보이기":"보임 — 누르면 숨기기"}" title="${off?"숨김 (누르면 보이기)":"보임 (누르면 숨기기)"}">${off?ICON.eyeOff:ICON.eye}</button>` : "";
+  return `<div class="pkh req-box ${fin?"fin":""} ${off?"hw-off":""} ${ui.dhEdit?"setting":""}" role="button" tabindex="0" data-act="request" data-id="${c.id}" aria-label="${esc(c.name)} 모험가 의뢰 ${fin?"완료":`한 번 완료 (${left}번 남음)`}">${eye}
+    <span class="rlegend"><span style="--c:var(--guardian)"><i></i>모험가 의뢰</span><span style="--c:var(--dispatch)" title="지금 ${SLIDE_TEXT.reqRest(d.reqRest)}. 안 한 의뢰 1번마다 다음 날 0.5칸이 차고, 1칸 이상이면 의뢰를 할 때 1칸씩 써요. 안쪽 원을 누르거나 끌어서 고칠 수 있어요."><i></i>휴식 게이지</span></span>
+    <div class="rings">${ringGauge("request", c.id, left, REQUEST_MAX, 1, "--guardian", `${c.name} 모험가 의뢰`, {r:54, w:14, gap:3, hit:16})}${ringGauge("reqRest", c.id, d.reqRest, REST_MAX, 0.5, "--dispatch", `${c.name} 모험가 의뢰 휴식 게이지`, {r:40, w:6, gap:2, hit:12})}<span class="gval rnum num" data-gval="request">${fin ? RING_CHECK : ringNum(SLIDE_TEXT.request(left))}</span></div></div>`;
 }
 
 function dailyPanel(){
@@ -1958,15 +1986,9 @@ function dailyPanel(){
   const eta = life.mins<=0 ? "가득 참" : life.mins>=60 ? `${Math.floor(life.mins/60)}시간 ${life.mins%60}분 뒤 가득` : `${life.mins}분 뒤 가득`;
   // 생기 숫자를 눌러 바로 고침 → 오른쪽에 저장 버튼이 나타남 (엔터로도 저장)
 
-  const order = settle(dOrd, [...S.roster].sort(dailyCmp).map(c=>c.id), ui.edit || ui.dhEdit);
-  const byId = Object.fromEntries(S.roster.map(c=>[c.id,c]));
-  const cards = order.map(id=>byId[id]).filter(Boolean).map(dailyCard).join("");
-  // 원정대 일일 숙제를 다 끝내면 카드를 캐릭터 카드들 맨 아래로 내림
-  const exp = expCard(), expDone = settleFlag(eDone, exp.includes('class="card expd done"'));
-
   return `<section class="panel panel-daily">
     <div class="panel-head"><div class="ph-l"><h2>일일 숙제</h2><button class="gear-btn ${ui.dhEdit?"on":""}" data-act="dh-edit" aria-pressed="${!!ui.dhEdit}" aria-label="캐릭터별 일일 숙제 숨기기 설정" title="캐릭터별 일일 숙제 숨기기">${ICON.gear}</button></div><span class="num">${dayLabel(today)}</span></div>
-    ${ui.dhEdit ? `<div class="dh-hint"><span>눈 아이콘을 눌러 캐릭터마다 일일 숙제를 숨기거나 보이게 해요. 숨긴 숙제는 어둡게 보여요.</span><button class="pbtn sm" data-act="dh-edit">완료</button></div>` : ""}
+    ${ui.dhEdit ? `<div class="dh-hint"><span>위 바로가기의 눈 아이콘을 눌러 캐릭터마다 일일 숙제를 숨기거나 보이게 해요. 숨긴 숙제는 어둡게 보여요.</span><button class="pbtn sm" data-act="dh-edit">완료</button></div>` : ""}
     <div class="strip">
       <div class="life-top ${ui.lifeEditing?"editing":""}"><b>생활의 기운</b><i class="life-br"></i>
         <span class="num life-nums"><input id="life-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="현재 생활의 기운 (눌러서 고치기)" value="${ui.lifeEditing ? esc(ui.lifeInput) : fmt(life.cur)}" size="6"><span class="note">/ ${fmt(MAX_LIFE)}</span></span>
@@ -1975,8 +1997,8 @@ function dailyPanel(){
         <span class="eta">${eta}</span></div>
       <div class="bar"><i data-bkey="life" style="width:${life.cur/MAX_LIFE*100}%"></i></div>
     </div>
-    ${expDone ? "" : exp}
-    <div class="cards">${cards || emptyRoster()}${expDone ? exp : ""}</div>
+    ${expCard()}
+    ${S.roster.length ? "" : `<div class="cards">${emptyRoster()}</div>`}
   </section>`;
 }
 
@@ -2055,29 +2077,6 @@ function voyageRow(){
     <span class="ico glass">${icon ? `<img class="in" src="${esc(icon)}" alt="">` : `<span class="in xr-txt voyage">항해</span>`}</span>
     <div class="isl-info"><div class="isl-top"><b>항해 협동</b><span class="isl-next">${next ? `다음 ${hm(next)}` : list.length ? "오늘 일정 끝" : ""}</span></div>${info}</div>
     ${chk(done,"voyage","",`항해 협동 완료`)}</div>`;
-}
-
-function dailyCard(c){
-  const d = P(c.id).daily, done = dailyDone(c);
-  const hid = k => dHidden(c, k);
-  // 톱니바퀴(숨기기 설정) 중: 줄마다 눈 아이콘 — 뜬 눈 = 보임(누르면 숨김), 감은 눈 = 숨김(누르면 보임)
-  const eye = (k, label) => ui.dhEdit ? `<button class="eye-btn ${hid(k)?"off":""}" data-act="dh-eye" data-id="${c.id}" data-k="${k}" aria-pressed="${!hid(k)}" aria-label="${esc(c.name)} ${label} ${hid(k)?"숨김 — 누르면 보이기":"보임 — 누르면 숨기기"}" title="${hid(k)?"숨김 (누르면 보이기)":"보임 (누르면 숨기기)"}">${hid(k)?ICON.eyeOff:ICON.eye}</button>` : "";
-  // 모험가 의뢰(바깥 원) + 휴식 게이지(안쪽 원). 한 묶음이라 0/5가 되면 함께 접힘
-  const requestRows = () => { const left = REQUEST_MAX - d.request; return `<div class="req-box"><div class="req-ring ${hid("request")?"hw-off":""}">${eye("request","모험가 의뢰")}
-      <div class="rings">${ringGauge("request", c.id, left, REQUEST_MAX, 1, "--guardian", `${c.name} 모험가 의뢰`, {r:54, w:14, gap:3, hit:16})}${ringGauge("reqRest", c.id, d.reqRest, REST_MAX, 0.5, "--dispatch", `${c.name} 모험가 의뢰 휴식 게이지`, {r:40, w:6, gap:2, hit:12})}<span class="gval rnum num" data-gval="request">${ringNum(SLIDE_TEXT.request(left))}</span></div></div>
-    <div class="rlegend"><span style="--c:var(--guardian)"><i></i>모험가 의뢰</span><span style="--c:var(--dispatch)" title="지금 ${SLIDE_TEXT.reqRest(d.reqRest)}. 안 한 의뢰 1번마다 다음 날 0.5칸이 차고, 1칸 이상이면 의뢰를 할 때 1칸씩 써요. 안쪽 원을 누르거나 끌어서 고칠 수 있어요."><i></i>휴식 게이지</span></div></div>`; };
-  // 끝낸 일일 숙제는 숨김. '완료한 숙제 N개 보기' 또는 수정 모드에서 다시 보임 (앱 DailyCharacterCard와 같은 동작)
-  const showCleared = ui.edit || ui.dhEdit || ui.showClearedDaily.has(c.id);
-  const show = k => ui.dhEdit || (!hid(k) && (showCleared || !hwDone(c,k)));
-  const clearedCount = shownDaily(c).filter(k=>hwDone(c,k)).length;
-  const allHidden = !shownDaily(c).length;
-  // 카드 아무 데나 누르면 의뢰 한 번 완료 (숨기기 설정 중이거나 0/5면 안 됨)
-  const tap = S.settings.request!==false && show("request") && !ui.dhEdit && d.request < REQUEST_MAX;
-  return `<article class="card dc ${tap?"tap":""} ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="d-${c.id}" ${tap?`role="button" tabindex="0" data-act="request" data-id="${c.id}" aria-label="${esc(c.name)} 모험가 의뢰 한 번 완료 (${REQUEST_MAX-d.request}번 남음)"`:""}>
-    <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${allHidden?`<span class="ctag">모두 숨김</span>`:done?`<span class="ctag">완료</span>`:""}</div>
-    ${S.settings.request!==false && show("request") ? requestRows() : ""}
-    ${clearedCount && !ui.edit && !ui.dhEdit ? `<button class="cleared-toggle" data-act="show-cleared-daily" data-id="${c.id}" aria-expanded="${showCleared}">${showCleared ? "완료한 숙제 숨기기" : `완료한 숙제 ${clearedCount}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
-  </article>`;
 }
 
 // 주간 원정대 숙제 (체크 하나씩, 수요일 06시 초기화). k = 설정 키이자 expedition 저장 키
@@ -2167,7 +2166,7 @@ function weeklyCard(c){
       <div class="step"><button class="sbtn" data-act="honor" data-id="${c.id}" data-d="-1" aria-label="명예 부여 줄이기">−</button><button class="sbtn" data-act="honor" data-id="${c.id}" data-d="1" aria-label="명예 부여 늘리기">+</button></div></div>`);
   if(compassOn(c) && (showCleared || !p.compass)) extras.push(`<div class="row"><span class="lbl">황금 나침반</span><span class="spacer"></span>${chk(p.compass,"compass",`data-id="${c.id}"`,`${c.name} 황금 나침반 완료`)}</div>`);
   const allRaidsDone = raids.every(r=>r.full||!r.paid);
-  return `<article class="card ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="w-${c.id}">
+  return `<article class="card ${done?"done mono":""} ${ui.pin===c.id?"pinned":""}" data-card="w-${c.id}">
     <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${done?`<span class="ctag">완료</span>`:""}</div>
     ${gradeShareRow(c)}
     ${raidsOn && tiles ? `<div class="raids">${tiles}</div>` : ""}
@@ -3655,7 +3654,7 @@ function render(){
     });
     app.querySelectorAll("[data-card]").forEach(el=>{
       const f = first.get(el.dataset.card); if(f==null) return;
-      const now = el.getBoundingClientRect(), dy = f.top - now.top, dx = f.left - now.left;   // 일일 카드는 1행 2개라 좌우로도 움직임
+      const now = el.getBoundingClientRect(), dy = f.top - now.top, dx = f.left - now.left;
       if(Math.abs(dy) <= 1 && Math.abs(dx) <= 1) return;
       // 캐릭터 카드는 보통 한두 칸만 움직이지만, 원정대 카드는 목록 맨 위↔맨 아래로 멀리 움직임.
       // 같은 0.4초면 훨씬 빨라 보이므로, 원정대 카드는 '캐릭터 카드 한 칸 = 0.4초' 빠르기에 맞춰 시간을 늘림 (최대 1.2초)
@@ -3713,7 +3712,7 @@ document.addEventListener("click", e=>{
     case "api-search": apiSearch(); break;
     case "api-refresh": apiRefresh(); break;
     case "api-cancel": ui.apiFound=null; ui.apiMsg=""; render(); break;
-    case "api-apply": { const before=S.roster.length; applyRosterImport(ui.apiFound, ui.apiChecked); ui.apiFound=null; ui.apiMsg=`원정대를 ${S.roster.length}명으로 맞췄어요. (이전 ${before}명)`; ui.apiErr=false; dOrd.order=wOrd.order=null; wMemo.key=null; commit(); powerAuto(true); break; }
+    case "api-apply": { const before=S.roster.length; applyRosterImport(ui.apiFound, ui.apiChecked); ui.apiFound=null; ui.apiMsg=`원정대를 ${S.roster.length}명으로 맞췄어요. (이전 ${before}명)`; ui.apiErr=false; wOrd.order=null; wMemo.key=null; commit(); powerAuto(true); break; }
     case "login-toggle": ui.signUp=!ui.signUp; ui.loginMsg=""; render(); break;
     case "login-reset": doReset(); break;
     case "logout": ui.settings=false; ui.page="main"; replaceNav(); signOut(auth); break;
@@ -3721,9 +3720,9 @@ document.addEventListener("click", e=>{
     case "island": finishRow(b.closest(".row"), !S.expedition.island && !ui.showExpDone, ()=>{ S.expedition.island = !S.expedition.island; }); break;
     case "voyage": finishRow(b.closest(".row"), !S.expedition.voyage && !ui.showExpDone, ()=>{ S.expedition.voyage = !S.expedition.voyage; }); break;
     case "show-exp-done": ui.showExpDone = !ui.showExpDone; render(); break;
-    case "slot": ui.sortSlot=!ui.sortSlot; dOrd.order=wOrd.order=null; saveUi(); render(); break;
+    case "slot": ui.sortSlot=!ui.sortSlot; wOrd.order=null; saveUi(); render(); break;
     // 바로가기로 고르면 스펙 현황에서도 같은 캐릭터가 골라짐 (2026-12-24). 선택을 풀 때는 스펙 현황은 그대로
-    case "pin": ui.pin = ui.pin===id ? null : id; if(ui.pin && ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; } dOrd.order=wOrd.order=null; saveUi(); render(); break;
+    case "pin": ui.pin = ui.pin===id ? null : id; if(ui.pin && ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; } wOrd.order=null; saveUi(); render(); break;
     case "settings": { if(ui.settings) break; const fromMenu = ui.menu && history.state?.menu; ui.menu=false; ui.settings=true; ui.armDel=null; if(!ui.apiName) ui.apiName=[...S.roster].sort(bySlot)[0]?.name||""; if(fromMenu) replaceNav(); else pushNav(); render(); break; }
     case "close": case "close-bg": closeSettings(); break;
     case "request": if(performance.now() - ringUpAt > 350) requestOnce(b, id); break;   // 원 띠를 누른 직후의 클릭은 이미 처리됨
@@ -3748,7 +3747,6 @@ document.addEventListener("click", e=>{
     case "alarm-test": testAlarm(0); break;
     case "alarm-test5": testAlarm(5000); break;
     case "notif-allow": askNotif().then(render); break;
-    case "show-cleared-daily": if(ui.showClearedDaily.has(id)) ui.showClearedDaily.delete(id); else ui.showClearedDaily.add(id); render(); break;
     case "show-cleared": if(ui.showCleared.has(id)) ui.showCleared.delete(id); else ui.showCleared.add(id); render(); break;
     case "raid": { const p=P(id), t=b.dataset.r, r=raidsOf(byIdS(id)).find(x=>x.title===t); if(!r) break;
       const n=r.gates.length, cur=r.cleared, next = cur>=n ? 0 : cur+1;
@@ -3880,15 +3878,14 @@ function requestCalc(d, v){
   const back = Math.max(0, d.reqUsed - v);
   return {request:v, reqRest:Math.min(REST_MAX, d.reqRest + back), reqUsed:d.reqUsed - back};
 }
-// 모험가 의뢰 (캐릭터 일일). v = 오늘 한 횟수 0~5, 화면은 남은 횟수: 0/5가 되면 접힘. 합계가 5가 되면 원정대 '동료 평판' 줄도 함께 차오른 뒤 접힘
-// 카드를 눌러 한 번 완료 (접히는 중이면 무시)
+// 모험가 의뢰 (캐릭터 일일). v = 오늘 한 횟수 0~5, 화면은 남은 횟수: 0/5가 되면 체크 표시. 합계가 5가 되면 원정대 '동료 평판' 줄도 함께 차오른 뒤 접힘
+// 바로가기의 게이지를 눌러 한 번 완료 (숨기기 설정 중이거나 다 끝냈으면 무시)
 function requestOnce(el, id){
-  const box = el.closest("[data-card]")?.querySelector(".req-box"), n = P(id).daily.request;
-  if(box && box.style.pointerEvents!=="none" && n < REQUEST_MAX) setRequest(box, id, n+1);
+  const box = el.closest(".req-box"), n = P(id).daily.request;
+  if(box && !ui.dhEdit && n < REQUEST_MAX) setRequest(box, id, n+1);
 }
 function setRequest(srcEl, id, v){
-  const box = srcEl?.closest(".req-box"), was = P(id).daily.request >= REQUEST_MAX, repWas = repCount() >= REP_MAX;
-  const hides = v>=REQUEST_MAX && !was && !ui.dhEdit && !ui.edit && !ui.showClearedDaily.has(id);
+  const box = srcEl?.closest(".req-box"), repWas = repCount() >= REP_MAX;
   const next = requestCalc(P(id).daily, v), left = REQUEST_MAX - v, to = {ratio:left/REQUEST_MAX, text:SLIDE_TEXT.request(left)};
   const show = (kind, ratio, text) => {   // 다시 그리기 전에 게이지·숫자를 먼저 움직임
     const w = box?.querySelector(`[data-slide="${kind}"]`); if(!w) return;
@@ -3897,13 +3894,12 @@ function setRequest(srcEl, id, v){
   const repEl = document.querySelector(".row.xr.rep");
   const sum = S.roster.reduce((a,c)=>a + (c.id===id ? v : P(c.id).daily.request), 0);
   const repHides = repEl && !repWas && sum>=REP_MAX && !ui.showExpDone;
-  if(hides || repHides) show("reqRest", next.reqRest/REST_MAX, SLIDE_TEXT.reqRest(next.reqRest));
+  if(repHides) show("reqRest", next.reqRest/REST_MAX, SLIDE_TEXT.reqRest(next.reqRest));
   if(repHides){
     Object.assign(P(id).daily, next);   // 접히는 동안 연달아 눌러도 횟수가 맞게 값은 바로 반영
-    if(hides) finishRow(box, true, ()=>{}, to);
-    else show("request", to.ratio, to.text);
+    show("request", to.ratio, to.text);
     finishRow(repEl, true, ()=>{}, {ratio:1, text:`${REP_MAX}/${REP_MAX}`});
-  } else finishRow(box, hides, ()=>{ Object.assign(P(id).daily, next); }, to);
+  } else finishRow(box, false, ()=>{ Object.assign(P(id).daily, next); });
 }
 // 주간 게이지 값 바꾸기 (버튼·슬라이더 공용). 끝나서 숨겨지면 접는 애니메이션
 function setWeekly(srcEl, id, kind, v){
