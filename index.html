@@ -1224,6 +1224,24 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-grp:not(.only){padding-inline:8px}
 .s2-orow+.s2-orow{border-top:1px solid color-mix(in srgb,var(--gc) 16%,transparent)}
 .s2-orow .s2-row{border-bottom:0}
+/* 마력 주입 버튼 입력 (2026-12-28): 줄의 칸 = 버튼, 다음에 들어갈 칸(.next)은 옅은 바탕 + 밑줄 */
+.s2-row>button{min-width:0;height:30px;border:0;border-radius:7px;background:none;color:var(--fg);font:inherit;font-size:14px;font-weight:600;text-align:left;padding:2px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.s2-row>button.s2-fxk{text-align:right;padding:2px 16px}
+.s2-row>button.none{color:var(--muted);font-weight:500}
+.s2-row>button:hover{background:color-mix(in srgb,var(--gc) 9%,transparent)}
+.s2-row>button.next{background:color-mix(in srgb,var(--accent) 20%,transparent);box-shadow:inset 0 -2px 0 var(--accent)}
+.s2-ib{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.s2-ib button{flex:0 0 calc((100% - 15px)/4);min-height:34px;padding:4px 2px;border:0;border-radius:8px;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,transform .1s}
+.s2-ib button:hover{background:color-mix(in srgb,var(--fg) 17%,transparent)}
+.s2-ib.g button{flex:1 1 0;padding-inline:2px;background:color-mix(in srgb,var(--ic) 17%,transparent);color:color-mix(in srgb,var(--ic) 82%,var(--fg));font-weight:700}
+.s2-ib.g button:hover{background:color-mix(in srgb,var(--ic) 30%,transparent)}
+.s2-ib button:active{transform:scale(.96)}
+@media (max-width:480px){.s2-ib:not(.g) button{flex-basis:calc((100% - 10px)/3)}}
+.s2-its{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:5px}
+.s2-it{height:28px;padding:0 11px;border:0;border-radius:7px;background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.s2-it.save{background:var(--accent);color:#fff}
+.s2-it:disabled{opacity:.35;cursor:default;background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg)}
+.s2-dots.wait .s2-dline:last-child{outline:1px dashed var(--accent);outline-offset:3px;border-radius:4px}
 .s2-ghost{position:absolute;left:0;top:0;margin:0;z-index:3;pointer-events:none}
 @media (max-width:480px){:root .page.s2 .s2-list{padding:14px 18px 18px}.s2-item::before{inset:-5px -10px}.s2-line:not(.wide){grid-template-columns:66px 58px auto 66px}.s2-in .s2-grades{grid-template-columns:repeat(6,minmax(0,1fr))}.s2-in .s2-grades .s2-badge{font-size:13px;padding:0}.s2-grp{padding-inline:8px}.s2-orow{grid-template-columns:20px minmax(0,1fr) 20px}}
 
@@ -1240,17 +1258,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pw-del:hover{background:#d33;transform:scale(1.08)}
 .pw-empty{text-align:center;color:var(--muted);padding:24px 0;margin:0}
 /* 주간 캐릭터 카드 위: 등급별로 5연마까지 더 필요한 장비 비율 (왼쪽 장비 · 오른쪽 장신구, 2026-12-28 시안 1안-②) */
-.gshare{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:2px 0 4px;font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums}
+.gshare{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:2px 0 4px;line-height:1.2}
 .gshare>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .gshare em{font-style:normal;font-size:12px;color:var(--muted)}
 .gs-bar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--gauge-empty)}
 .gs-bar:has(i){background:none}
 .gs-bar i{flex:var(--w) 1 0;min-width:3px;background:var(--g-line)}
-.gs-lg{display:flex;flex-wrap:wrap;gap:3px 12px}
-.gs-lg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.gs-lg i{width:8px;height:8px;border-radius:2px;background:var(--g-line)}
-.gs-lg b{font-weight:700}
-@media (max-width:480px){.gshare{gap:6px 14px}.gs-lg{gap:3px 8px;font-size:12px}}
+@media (max-width:480px){.gshare{gap:6px 14px}}
 </style>
 </head>
 <body>
@@ -2116,7 +2130,7 @@ function gradeShare(d, parts){
     if(n>0){ cnt[it.grade] = (cnt[it.grade]||0) + n; (by[it.grade] ||= []).push(`${name} ${n}`); } }
   const sum = Object.values(cnt).reduce((a,b)=>a+b, 0);
   const out = S2_GRADES.filter(g=>cnt[g.k]).map(g=>{ const v = cnt[g.k]*100;
-    return {name:g.name, line:g.line, n:cnt[g.k], p:Math.floor(v/sum), r:v%sum, tip:`${g.name} ${cnt[g.k]}개 더 필요 (${by[g.k].join(", ")})`}; });
+    return {name:g.name, line:g.line, n:cnt[g.k], p:Math.floor(v/sum), r:v%sum, by:by[g.k].join(", ")}; });
   let left = 100 - out.reduce((a,x)=>a+x.p, 0);
   for(const x of [...out].sort((a,b)=>b.r-a.r)) if(left-- > 0) x.p++;
   return out;
@@ -2125,8 +2139,9 @@ function gradeShare(d, parts){
 function gradeShareRow(c){
   const d = S2ALL[c.id] || S2TPL;
   if(!d || keyOf(s2Parts(d))===S2_PARTS0) return needsPower(c) ? "" : `<div class="raid-none"><span>장비 등급·연마를 넣으면 비율을 보여 드려요</span><button class="pick-spec" data-act="open-spec" data-id="${c.id}">스펙 현황</button></div>`;
-  const side = (t, parts) => { const l = gradeShare(d, parts), at = x => `style="--g-line:${x.line};--w:${x.n}" title="${x.tip}"`;
-    return `<div><em>${t}</em><div class="gs-bar" aria-hidden="true">${l.map(x=>`<i ${at(x)}></i>`).join("")}</div><div class="gs-lg">${l.length ? l.map(x=>`<span ${at(x)}><i></i>${x.name}<b>${x.p}%</b></span>`).join("") : "모두 5연마"}</div></div>`; };
+  // 막대만 표시 (범례는 2026-12-28 사용자 요청으로 삭제). %와 개수는 막대에 마우스를 올리면
+  const side = (t, parts) => { const l = gradeShare(d, parts), say = l.map(x=>`${x.name} ${x.p}%`).join(", ") || "모두 5연마";
+    return `<div><em>${t}${l.length ? "" : " · 모두 5연마"}</em><div class="gs-bar" role="img" aria-label="${t} ${say}">${l.map(x=>`<i style="--g-line:${x.line};--w:${x.n}" title="${x.name} ${x.p}% · ${x.n}개 더 필요 (${x.by})"></i>`).join("")}</div></div>`; };
   return `<div class="gshare">${side("장비", S2_EQ)}${side("장신구", S2_PARTS.slice(S2_EQ.length))}</div>`;
 }
 
@@ -2562,7 +2577,7 @@ function s2Ilv(d){
 // 연마 효과·마력 주입 옵션 = 공식 확률 정보 공개 페이지(/Probability '장비, 장신구 연마'·'마력 주입', 2026-12-23 수정본) 그대로. 순서도 공식 표 순서
 const FX_POL = { ext:{name:"극대화 / 가호", fmt:"int", c:"--fx-orange"}, mast:{name:"숙련도 / 성흔", fmt:"int", c:"--fx-orange"}, wpn:{name:"무기공격력", fmt:"pct", c:"--fx-red"}, atk:{name:"기본공격력", fmt:"int", c:"--fx-blue"},
   stat:{name:"힘 / 민첩 / 지능", fmt:"int", c:"--fx-purple"}, mana:{name:"최대 마나", fmt:"int", c:"--fx-teal"}, hp:{name:"최대 생명력", fmt:"int", c:"--fx-yellow"}, brk:{name:"무력화 피해", fmt:"pct", c:"--fx-green"} };
-/* 마력 주입 종류 드롭다운에서 숨길 것 = 서폿 옵션 (캐릭터가 모두 딜러라서, 2026-12-24 사용자 요청). 다시 보이게 하려면 [] 로. 이미 저장된 줄에서는 계속 보임 */
+/* 마력 주입 옵션 버튼에서 숨길 것 = 서폿 옵션 (캐릭터가 모두 딜러라서, 2026-12-24 사용자 요청). 다시 보이게 하려면 [] 로. 이미 저장된 줄에서는 계속 보임 */
 const S2_INJ_HIDE = ["skillS", "dmgS"];
 const FX_AC = { skill:{name:"스킬 위력", fmt:"pct", c:"--fx-green"}, skillS:{name:"스킬 위력 지원", fmt:"pct", c:"--fx-green"}, dmg:{name:"스킬 피해", fmt:"pct", c:"--fx-red"}, dmgS:{name:"스킬 피해 지원", fmt:"pct", c:"--fx-red"}, atk:{name:"기본공격력", fmt:"int", c:"--fx-blue"},
   stat:{name:"힘 / 민첩 / 지능", fmt:"int", c:"--fx-purple"}, mana:{name:"최대 마나", fmt:"int", c:"--fx-teal"}, pdef:{name:"물리 방어력", fmt:"int", c:"--fx-yellow"}, mdef:{name:"마법 방어력", fmt:"int", c:"--fx-pink"} };
@@ -2614,16 +2629,16 @@ function s2InjGrade(part, it, f){
   if(f.g) return !f.v || Array.from({length:S2_PHASE_TOP}, (_,i)=>i+1).some(p=>s2Cent(s2InjVal(part, f.k, f.g, p))===s2Cent(f.v)) ? f.g : null;
   return f.v ? S2_INJ.find(([g])=>s2Cent(s2InjVal(part, f.k, g, s2Phase(it)))===s2Cent(f.v))?.[0] || null : null;
 }
-// 한 줄의 등급 색(CSS 변수 이름) = 값 드롭다운 글자 색과 같음. 값을 아직 안 골랐거나 등급을 알 수 없으면 null
+// 한 줄의 등급 색(CSS 변수 이름) = 값 글자 색과 같음. 값을 아직 안 골랐거나 등급을 알 수 없으면 null
 function s2InjColor(part, it, f){
   const g = s2InjGrade(part, it, f) || (FX_AC[f.k] && f.v ? f.g : null);
   return S2_INJ.find(x=>x[0]===g)?.[2] || null;
 }
 // 위상을 바꾸면 등급을 아는 줄의 값도 새 위상 값으로 저장
 function s2SetPhase(part, it, lv){
-  const gs = it.fx.map(f=>s2InjGrade(part, it, f)); it.lv = lv;
+  const fx = [...it.fx, ...(s2InjEd(part)?.fx || [])], gs = fx.map(f=>s2InjGrade(part, it, f)); it.lv = lv;   // 저장 전에 입력 중인 줄도 함께
   const need = s2PhaseNeed(it); if(need && it.exp>need) it.exp = need;   // 위상을 낮추면 그 위상의 최대치까지만
-  it.fx.forEach((f,i)=>{ if(gs[i]){ f.g = gs[i]; f.v = s2InjVal(part, f.k, f.g, s2Phase(it)); } });
+  fx.forEach((f,i)=>{ if(gs[i]){ f.g = gs[i]; f.v = s2InjVal(part, f.k, f.g, s2Phase(it)); } });
 }
 const GEM_ON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAlCAYAAAAqXEs9AAAEwElEQVR4Xs2YTWgcZRjH/8987G5iGprYWpMmpgk22BoSkdpLFTwIYsxFpNlSPJSC7UGoOWhpPjYZ2e1G8RZQyUU9SISK9FBEaEBKKYVSD23BWiW0trRJzSZNUlLdyWTmlWc+stnN7O7sbg7+YfaLmff5vf/nY3YX2AyZ6T5Ek32bsVTlMtN9ZK0IRJN8VAwlVUQkjFNE0qf2GuYqP36G3uRAJWuWD2Qa/SSEBiBsA+jLgKGHQNAQPT1YLlR5QMLoJ1oH48n4l6FUCNIQHS0LqnQgUx9wnQn5usBQq7oCiE/Qmxwq1anSgIQxQEScJn+YbKdk8LmHRmOlQAUHMvVB1xk1UAA7fWkZXGfR5HCga4CAQMIYdJ0JBpPtlASQht7RkSBQxR0y9SHXGSXIghvETpkGgZvg0GlONxVapzCQMIaIJN5ZeTCeeCTwnBI0gmhSA7S8cfMDmXrMcUZUBpMLBQwjGhqB5g/lDySMGBGxM3LgNEkBuD2nGOqmquHgmQ3rbwQy9WG3ZoLDsCI1gFpVnN+DIopBntLwupa1k2wgYQy7zhQvdj+p4dKgBIawQ9VwbHytezOBTX3EdaY8GE9BoYy0ewUNYnFew0HNHrZOcGGMuM4UbEk/bQNwhnKyGwTKWgXSy86ShAHIqoa3xsKKDePctUtWDwhfkowmv30wlGnADpxPHhTXn6B+1C6TgokLirDYJQH8dR/45wnA7yGcz1hr7/nLRgTY2QDIEs4pEs7Jsv2avv/IP+yl68D8QuHNPl0HvNoFIYQiYd5IAPjcDs5HIRgPUCZAkQAXhoEqFRHGIIXiEk506yAjARNjaG4Eqqr8nfFgVtLA9N+AJDkHwzCYnwK6Qwe6xi3oCRA9drb2XvdjwEzAwjiaGoFItZ0xJ21uOu0WIOfQ08DCkuuSBKg+QH/cDZQqeq3rG0tS46AtqUyXsY52pyBEAsL6Fk0NQJidWgdDLgyxMwQ8euQEVBUglAPEMLfuFM0iHeicsGCxMw+8k7OT/373fSiIwxITqN+aSR3DcN14MJ5TDLXgQnkKCIOX9/5kSYiDIrfXk2+sxqM9t2FRAuHIj2hshD+MVzsSkJoD5twuCgqz78Xz4rlnBkHhW7k25h+EX5x9CSTHoa/0YGYmUz/rYbxOUyTQK3uK1wxrX8cF0bTtJCh0NRcmu4Zy9cE71yDLCWypnkRLswu0zhmvu+xnKRjM/o7L4tm6WD6YwkCs429fgSInUFtzEbt2uW3O9SQBijMQ11wqpv0dv4rG7TGoVZcKnVp8oh158yJkJLC15graW91hmA1DxQZjW+PvYkf9MEj9pRh3cSDW4TcmoUgJ1NVeQ3NDZv7IMsib2vnU2jQlOnf3Q4n8XAyGVdrdffLquwiF4pid24OZWZDCtxB2SwbqazbGa2u+Kzp3fwxSfggCUzoQ6/KNwwxFD1NtmH7owHC31VZnx3y+eUZ0tJ0Ehb8LClMeEOvG1BEKKQlMz+7EvQeOS09FMnHbW1Jib+spUOjrUmDKB2LdmT5OITmOezPb7a8tEffXdXvLknihtR9y6KtSYSrX7NwJWlxcous3BZ09L+i3P59ArHxY+cKVaHm5L2ykBc2mhP3X3v9Bx8yVvs2C+Q+Bn7ewNkP2EwAAAABJRU5ErkJggg==";
 const GEM_OFF = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAlCAYAAADFniADAAAEbUlEQVR4Xr2YS2gzVRTHz53M2KTP6cLSzbfTbnTXnVKomWxKN7oIdudOV0qFCtUkM2eS0i5c1O+jYIWCpZRS0I1SKi6qlIob3YgrKRQ3SkFa2kofaR5X/vPNhEmaZB4N/uGSyUzuPb+c87+PhKhHYub5dDo934vhlF4MwsyfEtGqEGK1F2DiMVDMPExEeSL6COMcHh6Soij3RGQfHBwsxx07dqaWl5dfJKKSBwRVKhWqVqsvEBGn0+nc/wqVy+WeVCoVAH3QGrhWqwFME0LEBoucKWZ+SdO0kpTyvU6ZcMFUIYSdyWRQ3kiKBFUsFl9xS/ZOUBQXLCGlZMMwCkGf9ys0VKFQmJRSomRzYQN4YPCYYRhm2H6hoJj5tUQigZK9FXZgTy4Y4sBjVpj+gVC2bb/hlmwmzIDt5IIJmD+TyTBR96WoK5RpmgBBydJxgVoyRlJKyzAMgHWM3fEBM7+pKApK9vpjgVrBiMg0DMNi5rbx2960bfttN0OTUYAUJdANXikdsKOjI85ms5gI3WefbduY7ijZq1GAIE3TKJF4EOOBXI/hfuHs7Iynp6fVjksCM7+LaS+lfDkqkCdVVSOBCSHyqqry5OSk5o3RyLdt2++7GXoSFygumJQyp+s6Sol98zmUaZrY5VGysThA/f39lM1mm7pGzRgRfXJ+fs4zMzN9KjNjb8pJKZNxgCYmJmh2dpaGh3GKaRbAIHiom7znqqp+XC6XhXpycgJnOkA4elxeXj7oL6VsugczDw4OOrPt+PiY9vf34Q2amppqG/v09JTu7u4Cv/P4+Dglk0lV2drasrEFIDCCpVKpps6tQHhfrVbp/v7eAfG3drq4uAgFpOs6gJ7BRo6nAIbdHNeASiafV7IdEAQQfHO0blAAQgsSgHRd/6JcLi8x81Vj9m1vbzcy5gfz5AF6EJAfrHXhjAj0paqqpZWVlX8wbtMSDDBkDADIVmvG/EDe9e3trQPnXzQjAu0Q0VI+n//LS8CDfWFnZ6eRMUD19fU1SgYQr3z+a0Dd3Nw4zyICfQ0PMfOJv8Qdf83Mzc3h7OP4DKb2Zk9rtlA23MPr2NhYaFPruv5trVYzS6XSb62e67iD7u7uOhlDMHgMrRuQZ/4guab+XlGUpXZADzzVKg8MAbFqo3nl82fID9tNABodHf0RHjJN85dOnw08a8BjiqI0wAYGBtoCeR7rJDdDP0spMe1/6gYfCAVhHQMYsjM0NNQEFrR4Qi7Qr/V6HUA/BJU4FBS0ublpJxIJJ2PY57DN+IE6HfBcoN+FEEvFYvG7IKBAT7VqY2PDAQMAwNC8mdeufK6H/hBClCzL+iYMUGQoaH19vVFKQI2MjLQ1upuhP+Ehy7K+CgsUCwpaW1trgAEKzV8+F+hvd2HcjgLkzO6oHfxaWFiwMAGwxVxdXdH19bUHdCaEKFiW9Xmc8R8FBS0uLjbAcB5LpVL/4geBZVlP4wA9OlOeCoXCqqZp8/V6Hbc+ZObP4gL1VHt7e6v437MXg/4HLAPrbAqb2UQAAAAASUVORK5CYII=";
@@ -2826,26 +2841,56 @@ function s2FmtVal(f, v){
   return f.fmt==="int" ? sign + Math.round(a) : f.fmt==="pct" ? sign + a.toFixed(2) + "%" : sign + a.toFixed(2);
 }
 const s2Gcls = g => `style="--g-line:${S2_GRADE[g].line};--g-ink:${S2_GRADE[g].ink}"`;
-/* 옵션 한 줄: 종류 드롭다운 | 값 드롭다운 (글자 색 = 등급, 2026-12-24). g = "fx"(장비 연마 / 장신구 마력주입) 또는 "pol"(장신구 연마)
-   마력주입은 등급(fx[i].g)을 저장하고 값은 위상에 맞춰 계산, 연마는 값을 저장. 목록에 없는 예전 값은 지우지 않고 맨 아래에 보여줌 */
-const s2IsPol = (side, g) => side==="eq" || g==="pol";
+/* 연마 한 줄: 종류 드롭다운 | 값 드롭다운 (글자 색 = 등급, 2026-12-24). g = 장비 "fx" / 장신구 "pol". 값을 그대로 저장하고, 목록에 없는 예전 값은 지우지 않고 맨 아래에 보여줌 */
 function s2OptRow(side, sel, g, f, i){
-  const pol = s2IsPol(side, g), all = pol ? FX_POL : FX_AC, d = all[f.k], can = pol ? s2PolDefs(side, sel, i) : FX_AC;
-  const label = `${pol?"연마":"마력주입"} ${i+1}번째 줄`, at = `data-side="${side}" data-k="${sel}" data-g="${g}" data-i="${i}"`;
+  const d = FX_POL[f.k], can = s2PolDefs(side, sel, i), label = `연마 ${i+1}번째 줄`, at = `data-side="${side}" data-k="${sel}" data-g="${g}" data-i="${i}"`;
   const opt = (v, t, on, c) => `<option value="${v}" ${on?"selected":""} style="color:var(${c||"--fg"})">${esc(t)}</option>`;
-  const kinds = opt("", "효과 선택", !d, "--muted") + Object.keys(all).filter(k=>can[k] && (pol || k===f.k || !S2_INJ_HIDE.includes(k))).map(k=>opt(k, all[k].name, k===f.k)).join("")
+  const kinds = opt("", "효과 선택", !d, "--muted") + Object.keys(FX_POL).filter(k=>can[k]).map(k=>opt(k, FX_POL[k].name, k===f.k)).join("")
     + (d && !can[f.k] ? opt(f.k, `${d.name} (예전 값)`, true) : "");   // 그 줄에 나올 수 없는 예전 저장값
   let vals = "";
   if(d){
-    const it = S2[side][sel], cur = pol ? null : s2InjGrade(sel, it, f);
-    const list = pol ? (can[f.k] ? s2PolVals(can[f.k], d.fmt) : []).map(x=>({id:x.v, v:x.v, c:x.c, on:!!f.v && s2Cent(x.v)===s2Cent(f.v)}))
-      : S2_INJ.map(([k,,c])=>({id:k, v:s2InjVal(sel, f.k, k, s2Phase(it)), c, on:k===cur}));
-    const on = list.find(x=>x.on), old = !on && f.v, oc = (!pol && S2_INJ.find(x=>x[0]===f.g)?.[2]) || "--muted";
-    vals = `<select class="s2-fxs ${on||old?"":"none"}" ${at} style="color:var(${on ? on.c : old ? oc : "--muted"})" aria-label="${label} 값">`
-      + (on||old ? "" : opt("", "값 선택", true, "--muted")) + list.map(x=>opt(x.id, s2FmtVal(d, x.v), x.on, x.c)).join("")
-      + (old ? opt("old", `${s2FmtVal(d, f.v)} (예전 값)`, true, oc) : "") + `</select>`;
+    const list = can[f.k] ? s2PolVals(can[f.k], d.fmt) : [], on = f.v ? list.find(x=>s2Cent(x.v)===s2Cent(f.v)) : null, old = !on && f.v;
+    vals = `<select class="s2-fxs ${on||old?"":"none"}" ${at} style="color:var(${on ? on.c : "--muted"})" aria-label="${label} 값">`
+      + (on||old ? "" : opt("", "값 선택", true, "--muted")) + list.map(x=>opt(x.v, s2FmtVal(d, x.v), x===on, x.c)).join("")
+      + (old ? opt("old", `${s2FmtVal(d, f.v)} (예전 값)`, true, "--muted") : "") + `</select>`;
   }
   return `<div class="s2-row"><select class="s2-fxk ${d?"":"none"}" ${at} aria-label="${label} 종류">${kinds}</select>${vals || "<span></span>"}</div>`;
+}
+/* ── 마력 주입 = 버튼 입력 (2026-12-28 사용자 요청) ──
+   옵션·등급 버튼을 누르면 수정 모드. 옵션은 1→2→3→1번째 줄, 등급도 따로 세어 1→2→3→1번째 줄에 들어감. 줄의 칸을 누르면 그 칸부터.
+   저장을 누르기 전에는 ui.s2Inj에만 있음 {"캐릭터/부위": {fx:[3줄], ki:다음 옵션 줄, gi:다음 등급 줄}}. 부위를 접거나 다른 캐릭터를 봐도 남고, 새로고침하면 사라짐 */
+ui.s2Inj = {};
+const s2InjEd = k => ui.s2Inj[`${s2Cur}/${k}`];
+const s2InjRows = fx => Array.from({length:S2_AC_ROWS}, (_,i)=>({...(fx[i] || {k:"", v:0})}));
+const s2InjStart = k => ui.s2Inj[`${s2Cur}/${k}`] ||= {fx:s2InjRows(S2.ac[k].fx), ki:0, gi:0};
+function s2InjPut(k, what, v){
+  const ed = s2InjStart(k), it = S2.ac[k], opt = what==="k", f = ed.fx[opt ? ed.ki : ed.gi];
+  const g = opt ? s2InjGrade(k, it, f) || f.g : v;   // 옵션을 바꿔도 등급은 유지 (2026-12-24 사용자 요청)
+  if(opt) f.k = v;
+  if(g) f.g = g;
+  f.v = g && FX_AC[f.k] ? s2InjVal(k, f.k, g, s2Phase(it)) : 0;
+  if(opt) ed.ki = (ed.ki+1) % S2_AC_ROWS; else ed.gi = (ed.gi+1) % S2_AC_ROWS;
+}
+function s2InjAct(b){
+  const {k, do:act, v} = b.dataset;
+  if(act==="k" || act==="g") s2InjPut(k, act, v);
+  else if(act==="ki" || act==="gi") s2InjStart(k)[act] = Number(v);
+  else { const ed = s2InjEd(k); delete ui.s2Inj[`${s2Cur}/${k}`]; if(act==="save" && ed){ S2.ac[k].fx = ed.fx; s2Save(); } }
+  render();
+}
+function s2InjBox(k, name){
+  const it = S2.ac[k], ed = s2InjEd(k), rows = ed ? ed.fx : s2InjRows(it.fx);
+  const btn = (act, v, cls, txt, more="") => `<button class="${cls}" id="s2i-${k}-${act}${v}" data-act="s2-inj" data-k="${k}" data-do="${act}" data-v="${v}" ${more}>${txt}</button>`;
+  const row = (f, i) => {
+    const d = FX_AC[f.k], g = S2_INJ.find(x=>x[0]===(d ? s2InjGrade(k, it, f) : f.g)), old = !g && d && f.v;   // old = 어느 등급과도 안 맞는 예전 값
+    const val = g ? (d ? s2FmtVal(d, s2InjVal(k, f.k, g[0], s2Phase(it))) : g[1]) : old ? `${s2FmtVal(d, f.v)} (예전 값)` : "등급 선택", c = g?.[2] || s2InjColor(k, it, f);
+    return `<div class="s2-orow inj"><i data-fly="inj${i}" style="background:var(${c||"--fx-lock"})"></i><div class="s2-row">`
+      + btn("ki", i, `s2-fxk ${d?"":"none"} ${ed?.ki===i?"next":""}`, d ? d.name : "옵션 선택", `aria-label="${i+1}번째 옵션: ${d ? d.name : "없음"} (누르면 이 칸부터 입력)"`)
+      + btn("gi", i, `s2-fxs ${g||old?"":"none"} ${ed?.gi===i?"next":""}`, val, `style="color:var(${c||"--muted"})" aria-label="${i+1}번째 등급: ${g ? g[1]+" " : ""}${val} (누르면 이 칸부터 입력)"`) + `</div></div>`; };
+  const tool = (act, txt) => btn(act, "", `s2-it ${act}`, txt, `${ed?"":"disabled"} aria-label="${name} 마력 주입 ${txt}"`);
+  return `<div class="s2-grp inj ${ed?"edit":""}"><h4 class="s2-gt">마력 주입<span class="s2-its">${tool("save","저장")}${tool("cancel","취소")}</span></h4><div class="s2-rows">${rows.map(row).join("")}</div>
+    <div class="s2-ib" role="group" aria-label="${name} 마력 주입 옵션">${Object.keys(FX_AC).filter(x=>!S2_INJ_HIDE.includes(x)).map(x=>btn("k", x, "", FX_AC[x].name)).join("")}</div>
+    <div class="s2-ib g" role="group" aria-label="${name} 마력 주입 등급">${S2_INJ.map(([g,n,c])=>btn("g", g, "", n, `style="--ic:var(${c})"`)).join("")}</div>${s2PhaseBar(k, name, it)}</div>`;
 }
 /* ── 장비 왼쪽 · 장신구 오른쪽, 누른 부위 바로 아래로 등급·연마·마력 주입을 펼침 (2026-12-27 시안 3).
    ui.s2Open = 칸마다 펼친 부위 하나. 펼치면 보석은 연마 줄 앞, 점은 마력 주입 줄 앞, 위상 숫자는 막대 위로 옮겨 감 ── */
@@ -2869,7 +2914,8 @@ function s2Dots(side, k, name){
   const it = S2[side][k], opts = it.grade==="ancient" ? it[s2OptKey(side)]||[] : [];
   const pol = Array.from({length:5}, (_,i)=>`<i style="background:var(${FX_POL[opts[i]?.k]?.c||"--fx-lock"})"></i>`).join("");
   const inj = side==="ac" ? it.fx.map((f,i)=>`<i data-fly="inj${i}" style="background:var(${s2InjColor(k, it, f)||"--fx-lock"})"></i>`).join("") : "";
-  return `<button class="s2-dots ${side==="ac"?"two":""}" data-act="s2-pick" data-side="${side}" data-k="${k}" aria-label="${name} 효과 보기">${side==="ac" ? `<span class="s2-dline">${pol}</span><span class="s2-dline">${inj}</span>` : pol}</button>`;
+  const wait = side==="ac" && s2InjEd(k);
+  return `<button class="s2-dots ${side==="ac"?"two":""} ${wait?"wait":""}" ${wait?`title="저장하지 않은 마력 주입이 있어요"`:""} data-act="s2-pick" data-side="${side}" data-k="${k}" aria-label="${name} 효과 보기${wait?" (저장하지 않은 마력 주입 있음)":""}">${side==="ac" ? `<span class="s2-dline">${pol}</span><span class="s2-dline">${inj}</span>` : pol}</button>`;
 }
 // 부위 한 줄. 접혔을 때 = 이름 | 점 | 보석 | 숫자, 펼쳤을 때 = 가운데 제목 (장비는 오른쪽 끝에 재련 숫자)
 function s2Line(side, k, name, open){
@@ -2887,7 +2933,7 @@ function s2More(side, k, name){
   // 연마 옵션은 고대 등급부터 (2026-12-22): 그 아래 등급은 제목 옆에 보석만
   const pol = it.grade==="ancient" ? `<div class="s2-grp pol"><h4 class="s2-gt">연마</h4><div class="s2-rows">${s2BlankOpts().map(polRow).join("")}</div></div>`
     : `<div class="s2-grp pol only"><h4 class="s2-gt">연마${s2Gems(side, k, name)}</h4></div>`;
-  const inj = side!=="ac" ? "" : `<div class="s2-grp inj"><h4 class="s2-gt">마력 주입</h4><div class="s2-rows">${it.fx.map((f,i)=>`<div class="s2-orow inj"><i data-fly="inj${i}" style="background:var(${s2InjColor(k, it, f)||"--fx-lock"})"></i>${s2OptRow("ac", k, "fx", f, i)}</div>`).join("")}</div>${s2PhaseBar(k, name, it)}</div>`;
+  const inj = side==="ac" ? s2InjBox(k, name) : "";
   return `<div class="s2-more"><div class="s2-in"><div class="s2-grades" role="group" aria-label="${name} 등급">${S2_GRADES.map(x=>`<button class="s2-badge ${x.k===it.grade?"cur":""}" ${s2Gcls(x.k)} data-act="s2-grade-set" data-side="${side}" data-k="${k}" data-g="${x.k}" aria-pressed="${x.k===it.grade}">${x.name}</button>`).join("")}</div>${pol}${inj}</div></div>`;
 }
 const s2ItemIn = (side, k, name) => { const o = s2IsOpen(side, k); return s2Line(side, k, name, o) + (o ? s2More(side, k, name) : ""); };
@@ -3142,21 +3188,16 @@ function s2Tab(e){
   const list = cells(), next = list[list.findIndex(x=>x.id===id) + (e.shiftKey ? -1 : 1)];
   if(next){ e.preventDefault(); next.focus(); }
 }
-// 세부효과 종류 바꾸기. 마력 주입은 등급을 유지하고 값만 새 종류의 값으로 (2026-12-24 사용자 요청). 연마는 등급을 저장하지 않으므로 값은 0부터
+// 연마 종류 바꾸기 → 값은 다시 고르게 0부터
 function s2SetFx(sel){
-  const {side, k} = sel.dataset, g = sel.dataset.g || "fx", it = S2[side][k], i = Number(sel.dataset.i), arr = it[g] || [], f = arr[i];
-  if(f && f.k!==sel.value){
-    const gr = s2IsPol(side, g) || !sel.value ? null : s2InjGrade(k, it, f) || f.g, v = gr ? s2InjVal(k, sel.value, gr, s2Phase(it)) : null;
-    arr[i] = v==null ? {k:sel.value, v:0} : {k:sel.value, v, g:gr};
-  }
+  const {side, k, g} = sel.dataset, arr = S2[side][k][g] || [], i = Number(sel.dataset.i);
+  if(arr[i] && arr[i].k!==sel.value) arr[i] = {k:sel.value, v:0};
   s2Save(); render();
 }
-
-// 값 고르기: 연마 = 값 저장, 마력주입 = 등급 + 지금 위상의 값 저장
+// 연마 값 고르기
 function s2SetFxVal(sel){
-  const {side, k, g} = sel.dataset, it = S2[side][k], f = it[g]?.[Number(sel.dataset.i)]; if(!f || sel.value==="" || sel.value==="old") return;
-  if(s2IsPol(side, g)) f.v = Number(sel.value);
-  else { f.g = sel.value; f.v = s2InjVal(k, f.k, f.g, s2Phase(it)); }
+  const {side, k, g} = sel.dataset, f = S2[side][k][g]?.[Number(sel.dataset.i)]; if(!f || sel.value==="" || sel.value==="old") return;
+  f.v = Number(sel.value);
   s2Save(); render();
 }
 
@@ -3659,6 +3700,7 @@ document.addEventListener("click", e=>{
     case "s2-engr-edit": ui.s2EngrEdit = !ui.s2EngrEdit; render(); break;
     case "s2-engr": { const i = Number(b.dataset.i); S2.engr ||= [0,0,0,0,0]; S2.engr[i] = ((S2.engr[i]|0) + 1) % (S2_ENGR_MAX + 1); s2Save(); render(); break; }
     case "s2-pick": s2Toggle(b.dataset.side, b.dataset.k); break;
+    case "s2-inj": s2InjAct(b); break;
     case "s2-grade-set": { const pk = b.dataset; s2SetGrade(pk.side, pk.k, b.dataset.g); s2Save(); render(); break; }
     case "go-fusion2": goPage("fusion2"); f2Load(false); break;
     case "f2-refresh": f2Load(true); break;
