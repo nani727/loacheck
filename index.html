@@ -242,7 +242,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .card.warn{background:var(--surface-warn);border-color:var(--line-warn)}
 /* 바로가기로 고른 캐릭터의 일일·주간 카드 윤곽선: 색상표의 '강조색'(--sec-spec)을 따라감 (2026-12-15, 예전 '고른 캐릭터' 색 자리는 없앰) */
 :root{--pin-line:var(--sec-spec)}
-/* '추천' 표시 노란색 (--rec-line). 융화재료 계산기 안에서는 테마 강조색으로 바꿔 씀 (.page.f2) */
+/* '추천' 표시 노란색 (--rec-line). 제작 계산기 안에서는 테마 강조색으로 바꿔 씀 (.page.f2) */
 :root{--rec-line:#F2D65C}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rec-line:#FFEA8A}}
 :root[data-theme="dark"]{--rec-line:#FFEA8A}
@@ -265,16 +265,50 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .gauge::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 100%);background:var(--c,var(--guardian))}
 .gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--n) - 2px),var(--seg-gap) calc(100% / var(--n) - 2px) calc(100% / var(--n)))}
 .req-box{display:flex;flex-direction:column}
-.req-rest{min-height:26px}
-.req-rest .lbl{font-size:12.5px;color:var(--muted)}
-.req-rest .gauge{height:9px}
-.req-rest .gwrap{padding-block:6px}
 .gval{font-size:12px;color:var(--muted);width:34px;flex:none}
 /* 게이지 슬라이더: 모양은 그대로, 누르거나 끌어서 값 조절 (세로 스크롤은 그대로 됨) */
 .slide{cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;align-self:stretch}
 .slide .gauge{pointer-events:none}
 .slide.dragging .gauge::before{transition:none}
 .gauge::before{transition:width .3s ease}
+/* 일일 캐릭터 카드: 1행 2개 + 겹친 원형 게이지 (2026-12-28, 시안 1). 바깥 = 모험가 의뢰, 안쪽 = 휴식 게이지, 12시부터 시계방향 */
+.panel-daily .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel-daily .cards>:not(.dc){grid-column:1/-1}
+.dc{padding:12px 12px 14px;min-width:0;container-type:inline-size}
+.dc .chead{display:block;position:relative}
+.dc .cname,.dc .cmeta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .cname{font-size:15px}
+.dc .cmeta{font-size:12px}
+.dc .ctag{position:absolute;right:0;top:0}
+.dc .chead:has(.ctag) .cname{padding-right:56px}
+.req-ring{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.req-ring .eye-btn{justify-self:start}
+.req-ring .rings{grid-column:2}
+.req-ring .step{grid-column:3;justify-self:end;flex-direction:column;gap:6px}
+.req-ring.hw-off>:not(.eye-btn){opacity:.42}
+.rings{position:relative;width:124px;aspect-ratio:1;display:grid;place-items:center}
+.rings .slide{position:absolute;inset:0;pointer-events:none}
+.rings svg.gauge{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:none;overflow:visible}
+.rings circle{fill:none}
+.rings .tr{stroke:var(--gauge-empty)}
+.rings .vl{stroke:var(--c);stroke-dasharray:var(--v) 2;transition:stroke-dasharray .3s ease}
+.rings .slide.dragging .vl{transition:none}
+.rings .hit{stroke:transparent;pointer-events:stroke}
+.rings .rnum{position:relative;width:auto;color:var(--fg);font-size:24px;font-weight:700;line-height:1.1;pointer-events:none}
+.rings .rnum small{font-size:13px;font-weight:400;color:var(--muted)}
+.card.done .rnum{color:var(--muted)}
+.rlegend{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.rlegend span{white-space:nowrap}
+.rlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+/* 휴대폰처럼 카드가 좁으면: 버튼은 원 아래에 나란히 (왼쪽 −, 오른쪽 +) */
+@container (max-width:200px){
+  .req-ring{display:flex;flex-direction:column;gap:8px;position:relative}
+  .req-ring .eye-btn{position:absolute;left:0;top:0;z-index:1}
+  .req-ring .step{flex-direction:row-reverse;align-self:stretch}
+  .req-ring .sbtn{flex:1}
+  .rings{width:112px}
+  .rlegend{flex-direction:column;align-items:center}
+}
 .spacer{flex:1}
 .step{display:flex;gap:4px}
 .sbtn{width:32px;height:32px;border:1px solid var(--line-strong);background:var(--surface);border-radius:7px;font-weight:700;font-size:17px;line-height:1;display:grid;place-items:center;color:var(--fg)}
@@ -627,15 +661,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @keyframes gsegOut{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes gsegTxtIn{from{color:var(--muted)}to{color:var(--pick-fg)}}
 @media (prefers-reduced-motion: reduce){.gseg.grow,.gseg.grow::before,.gseg.shrink,.gseg.shrink::before{animation:none}}
-/* 아크그리드 레벨 (공격력 · 추가 피해 · 보스 피해) */
+/* 아크그리드 젬 옵션 (공격력 · 보스 피해 · 추가 피해): 장비 이름표(.s2-badge)와 같은 그라데이션 한 줄, 색은 --c (2026-12-28 시안 1) */
 .ark-lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
-.ark-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:text}
-.ark-name,.ark-val{width:100%;max-width:130px;box-sizing:border-box;border:2px solid #4a55c8;border-radius:8px;text-align:center}
-.ark-name{background:var(--pick);color:var(--pick-fg);font-size:14px;font-weight:600;padding:6px 4px}
-.ark-val{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--slot);color:var(--sec);font-size:17px;padding:5px 4px;font-variant-numeric:tabular-nums}
+.ark-item{--c:var(--fx-blue);display:flex;align-items:center;justify-content:space-between;min-width:0;height:36px;padding:0 12px;border-radius:8px;cursor:text;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 46%,transparent),color-mix(in srgb,var(--c) 8%,transparent));transition:box-shadow .15s}
+.ark-item[data-k=boss]{--c:var(--fx-orange)}.ark-item[data-k=add]{--c:var(--fx-green)}
+.ark-item:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,transparent),color-mix(in srgb,var(--c) 18%,transparent))}
+.ark-item:focus-within{box-shadow:0 0 0 1.5px var(--c)}
+.ark-name{font-size:14px;font-weight:600;white-space:nowrap}
+.ark-val{display:flex;align-items:center;justify-content:center;gap:3px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.ark-val small{font-size:12px;font-weight:500;color:var(--muted)}
 .ark-val input{width:2.1ch;border:0;background:transparent;color:inherit;font:inherit;text-align:center;padding:0;font-variant-numeric:tabular-nums}
 .ark-val input:focus{outline:none}
-.ark-item:focus-within .ark-val{border-color:var(--sec)}
+@media (max-width:480px){.ark-lv{gap:8px}.ark-item{flex-direction:column;justify-content:center;height:50px;padding:0 4px}.ark-name{font-size:13px}}
 /* 재련&상급 재련: 한 칸에 두 줄 (윗줄 재련, 아랫줄 상급재련) */
 @media (max-width:560px){.parts{gap:8px}.plabel{width:46px}.part .plabel{font-size:12.5px}.pval.two .full,.pval .big{font-size:17px}}
 /* 좁은 휴대폰: 부위 이름을 칸 위로 올려서 숫자 칸을 넓게 */
@@ -793,12 +830,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .toast-items button{height:32px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);padding:0 10px;font-weight:600;font-size:13px}
 .toast-items button:hover{border-color:var(--accent);color:var(--accent-fg)}
 .vol{width:150px;accent-color:var(--accent)}
-/* ── 융화재료 계산기 ── */
+/* ── 제작 계산기 ── */
 .fz{--res-n:#8A96A3;--res-p:#3FA46A;--res-r:#4F7FD6;--res-w:#9567C9;--res-g:var(--gold);--hl:color-mix(in srgb,var(--gold) 18%,transparent);--hl-ink:var(--gold-fg);--plus:#2E9D5B;--minus:var(--danger);
   max-width:1040px}
 .fz .mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 .fz-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
-/* 융화재료 계산기 */
+/* 제작 계산기 */
 /* 계산기의 강조색 --f2-ac: 테마 강조색. 밝은 화면에서는 흰 글씨가 잘 읽히게 조금 더 진하게. '이득' 표시(--rec-line)도 노란색 대신 이 색을 씀 (2026-12-24 사용자 요청) */
 .page.f2{--f2-ac:color-mix(in srgb,var(--accent-fg) 82%,#000);--rec-line:var(--f2-ac)}
 :root[data-theme="dark"] .page.f2{--f2-ac:var(--accent-fg)}
@@ -901,7 +938,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (max-width:560px){.fz-chart{padding-left:38px}.fz-plot{height:220px}.fz-btot{display:none}.fz-bar.min .fz-btot{display:block}.fz-grps,.fz-glabs{gap:3px}.fz-grp{gap:2px;padding:0}.fz-glab b{font-size:11.5px}.fz-star{bottom:calc(100% + 13px)}}
 .fz-basis{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13px}
 .fz-basis select{border:1px solid var(--line-strong);background:var(--bg);color:var(--fg);border-radius:8px;padding:5px 8px;font:inherit}
-/* 융화재료 계산기 버튼·입력칸·카드 = 테마 강조색 (1안+3안 섞음, 2026-12-24 사용자 선택): 입력칸·고르는 칸은 밑줄만, 버튼·카드는 짙은 유리, 고른 물품만 강조색으로 채움 */
+/* 제작 계산기 버튼·입력칸·카드 = 테마 강조색 (1안+3안 섞음, 2026-12-24 사용자 선택): 입력칸·고르는 칸은 밑줄만, 버튼·카드는 짙은 유리, 고른 물품만 강조색으로 채움 */
 .f2 .fz-field input,.f2 .fz-basis select{background:transparent;border:0;border-bottom:2px solid color-mix(in srgb,var(--f2-ac) 65%,transparent);border-radius:0}
 .f2 .fz-field input:focus-visible,.f2 .fz-basis select:focus-visible{outline:none;border-bottom-color:var(--f2-ac);background:color-mix(in srgb,var(--f2-ac) 10%,transparent)}
 .f2 .fz-basis option{background:var(--bg);color:var(--fg)}
@@ -1202,6 +1239,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pw-del{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
 .pw-del:hover{background:#d33;transform:scale(1.08)}
 .pw-empty{text-align:center;color:var(--muted);padding:24px 0;margin:0}
+/* 주간 캐릭터 카드 위: 등급별로 5연마까지 더 필요한 장비 비율 (왼쪽 장비 · 오른쪽 장신구, 2026-12-28 시안 1안-②) */
+.gshare{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:2px 0 4px;font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums}
+.gshare>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.gshare em{font-style:normal;font-size:12px;color:var(--muted)}
+.gs-bar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--gauge-empty)}
+.gs-bar:has(i){background:none}
+.gs-bar i{flex:var(--w) 1 0;min-width:3px;background:var(--g-line)}
+.gs-lg{display:flex;flex-wrap:wrap;gap:3px 12px}
+.gs-lg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.gs-lg i{width:8px;height:8px;border-radius:2px;background:var(--g-line)}
+.gs-lg b{font-weight:700}
+@media (max-width:480px){.gshare{gap:6px 14px}.gs-lg{gap:3px 8px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -1842,6 +1891,20 @@ const SLIDE_TEXT = { request:v=>`${v}/${REQUEST_MAX}`, reqRest:v=>`${v}칸`, par
 const slideGauge = (kind, id, k, v, n, step, color, label) =>
   `<div class="gwrap slide" data-slide="${kind}" data-id="${id}" data-k="${k||""}" data-max="${n}" data-step="${step}" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${v}">${gauge(v,n,color,`${kind}-${id}-${k||""}`)}<span class="gval num">${SLIDE_TEXT[kind](v)}</span></div>`;
 
+// 겹친 원형 게이지의 원 하나 (일일 캐릭터 카드). 12시에서 시작해 시계방향, 칸 사이는 gap만큼 띄움. 누르거나 끌어서 조절. hit = 누를 수 있는 두께
+const ringGauge = (kind, id, v, n, step, color, label, {r, w, gap, hit}) => {
+  const L = 2*Math.PI*r, seg = L/n, m = `rg-${kind}-${esc(id)}`, at = `cx="62" cy="62" r="${r}" transform="rotate(-90 62 62)"`;
+  return `<div class="slide ring" data-slide="${kind}" data-id="${id}" data-k="" data-max="${n}" data-step="${step}" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${v}"><svg class="gauge" viewBox="0 0 124 124" data-gkey="${kind}-${id}-" style="--v:${Math.max(0,Math.min(1,v/n))};--c:var(${color})">
+    <mask id="${m}" maskUnits="userSpaceOnUse" x="0" y="0" width="124" height="124"><circle ${at} stroke="#fff" stroke-width="${w}" stroke-dasharray="${seg-gap} ${gap}" stroke-dashoffset="${-gap/2}"/></mask>
+    <g mask="url(#${m})"><circle class="tr" ${at} stroke-width="${w}"/><circle class="vl" ${at} pathLength="1" stroke-width="${w}"/></g><circle class="hit" ${at} stroke-width="${hit}"/></svg></div>`;
+};
+const ringNum = text => text.replace(/\/.*/, x=>`<small>${x}</small>`);
+// 게이지 옆 글자 바꾸기 (root = 게이지·줄·묶음). 원형 게이지는 글자가 원 가운데·범례에 따로 있음
+function setGval(root, text, kind = root?.dataset.slide){
+  const t = root?.querySelector(".gval:not([data-gval])") || root?.closest(".req-box")?.querySelector(`[data-gval="${kind||"request"}"]`); if(!t) return;
+  if(t.classList.contains("rnum")) t.innerHTML = ringNum(text); else t.textContent = text;
+}
+
 function header(){
   return `<header class="top"><div class="top-in">
     <div class="brand"><button class="brand-home" data-act="go-home" aria-label="일일·주간 숙제 화면으로">${logoImgs("logo-head")}</button><span class="sync" data-sync data-s="${syncState}">${SYNC_TEXT[syncState]}</span></div>
@@ -1862,7 +1925,7 @@ function navBar(){
   return `<nav class="nav" aria-label="화면 이동">
     ${b("go-main", ICON.list, "숙제", ui.page==="main" && !ui.settings)}
     ${b("go-spec2", ICON.spec, "스펙 현황", (ui.page==="spec2"||ui.page==="history") && !ui.settings)}
-    ${b("go-fusion2", ICON.calc, "융화재료 계산기", ui.page==="fusion2" && !ui.settings)}
+    ${b("go-fusion2", ICON.calc, "제작 계산기", ui.page==="fusion2" && !ui.settings)}
     ${b("go-pal", ICON.photo, "팰월드", ui.page==="pal" && !ui.settings)}
     ${b("settings", ICON.gear, "설정", ui.settings)}
   </nav>`;
@@ -1988,18 +2051,18 @@ function dailyCard(c){
   const hid = k => dHidden(c, k);
   // 톱니바퀴(숨기기 설정) 중: 줄마다 눈 아이콘 — 뜬 눈 = 보임(누르면 숨김), 감은 눈 = 숨김(누르면 보임)
   const eye = (k, label) => ui.dhEdit ? `<button class="eye-btn ${hid(k)?"off":""}" data-act="dh-eye" data-id="${c.id}" data-k="${k}" aria-pressed="${!hid(k)}" aria-label="${esc(c.name)} ${label} ${hid(k)?"숨김 — 누르면 보이기":"보임 — 누르면 숨기기"}" title="${hid(k)?"숨김 (누르면 보이기)":"보임 (누르면 숨기기)"}">${hid(k)?ICON.eyeOff:ICON.eye}</button>` : "";
-  // 게이지로 세는 숙제 한 줄 (게이지를 누르거나 끌기, −/+ 버튼)
-  const row = (k, label, v, max, color) => `<div class="row ${hid(k)?"hw-off":""}">${eye(k,label)}<span class="lbl">${label}</span>${slideGauge(k, c.id, "", v, max, 1, color, `${c.name} ${label}`)}<span class="spacer"></span>
-      <div class="step"><button class="sbtn" data-act="${k}" data-id="${c.id}" data-d="-1" aria-label="${esc(c.name)} ${label} 줄이기">−</button><button class="sbtn" data-act="${k}" data-id="${c.id}" data-d="1" aria-label="${esc(c.name)} ${label} 늘리기">+</button></div></div>`;
-  // 모험가 의뢰 + 휴식 게이지 (한 묶음이라 0/5가 되면 함께 접힘. 숨기기 설정 중에는 의뢰 줄만 보임)
-  const requestRows = () => `<div class="req-box">${row("request","모험가 의뢰",REQUEST_MAX - d.request,REQUEST_MAX,"--guardian")}
-    ${ui.dhEdit ? "" : `<div class="row req-rest" title="안 한 의뢰 1번마다 다음 날 0.5칸이 차고, 1칸 이상이면 의뢰를 할 때 1칸씩 써요. 누르거나 끌어서 고칠 수 있어요."><span class="lbl">휴식 게이지</span>${slideGauge("reqRest", c.id, "", d.reqRest, REST_MAX, 0.5, "--dispatch", `${c.name} 모험가 의뢰 휴식 게이지`)}</div>`}</div>`;
+  const btn = (dir, sign, name) => `<button class="sbtn" data-act="request" data-id="${c.id}" data-d="${dir}" aria-label="${esc(c.name)} 모험가 의뢰 ${name}">${sign}</button>`;
+  // 모험가 의뢰(바깥 원) + 휴식 게이지(안쪽 원). 한 묶음이라 0/5가 되면 함께 접힘
+  const requestRows = () => { const left = REQUEST_MAX - d.request; return `<div class="req-box"><div class="req-ring ${hid("request")?"hw-off":""}">${eye("request","모험가 의뢰")}
+      <div class="rings">${ringGauge("request", c.id, left, REQUEST_MAX, 1, "--guardian", `${c.name} 모험가 의뢰`, {r:54, w:14, gap:3, hit:16})}${ringGauge("reqRest", c.id, d.reqRest, REST_MAX, 0.5, "--dispatch", `${c.name} 모험가 의뢰 휴식 게이지`, {r:40, w:6, gap:2, hit:12})}<span class="gval rnum num" data-gval="request">${ringNum(SLIDE_TEXT.request(left))}</span></div>
+      <div class="step">${btn(1,"+","늘리기")}${btn(-1,"−","줄이기")}</div></div>
+    <div class="rlegend"><span style="--c:var(--guardian)"><i></i>모험가 의뢰</span><span style="--c:var(--dispatch)" title="안 한 의뢰 1번마다 다음 날 0.5칸이 차고, 1칸 이상이면 의뢰를 할 때 1칸씩 써요. 안쪽 원을 누르거나 끌어서 고칠 수 있어요."><i></i>휴식 게이지 <b class="num" data-gval="reqRest">${SLIDE_TEXT.reqRest(d.reqRest)}</b></span></div></div>`; };
   // 끝낸 일일 숙제는 숨김. '완료한 숙제 N개 보기' 또는 수정 모드에서 다시 보임 (앱 DailyCharacterCard와 같은 동작)
   const showCleared = ui.edit || ui.dhEdit || ui.showClearedDaily.has(c.id);
   const show = k => ui.dhEdit || (!hid(k) && (showCleared || !hwDone(c,k)));
   const clearedCount = shownDaily(c).filter(k=>hwDone(c,k)).length;
   const allHidden = !shownDaily(c).length;
-  return `<article class="card ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="d-${c.id}">
+  return `<article class="card dc ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="d-${c.id}">
     <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${allHidden?`<span class="ctag">모두 숨김</span>`:done?`<span class="ctag">완료</span>`:""}</div>
     ${S.settings.request!==false && show("request") ? requestRows() : ""}
     ${clearedCount && !ui.edit && !ui.dhEdit ? `<button class="cleared-toggle" data-act="show-cleared-daily" data-id="${c.id}" aria-expanded="${showCleared}">${showCleared ? "완료한 숙제 숨기기" : `완료한 숙제 ${clearedCount}개 보기`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>` : ""}
@@ -2045,6 +2108,28 @@ function expWeeklyCard(){
   </article>`;
 }
 
+/* 등급 비율: 부위마다 5연마까지 더 필요한 같은 등급 장비 수(최대 연마 - 지금 연마)를 등급별로 더해 %로 (0연마 = 5개, 5연마 = 0개).
+   반올림 때문에 합이 어긋나지 않게, 버린 뒤 나머지가 큰 등급부터 1씩 채워 합계는 늘 100 */
+function gradeShare(d, parts){
+  const cnt = {}, by = {};
+  for(const [k,name] of parts){ const it = d.eq[k] || d.ac[k], n = S2_POL_MAX - (it.gems|0);
+    if(n>0){ cnt[it.grade] = (cnt[it.grade]||0) + n; (by[it.grade] ||= []).push(`${name} ${n}`); } }
+  const sum = Object.values(cnt).reduce((a,b)=>a+b, 0);
+  const out = S2_GRADES.filter(g=>cnt[g.k]).map(g=>{ const v = cnt[g.k]*100;
+    return {name:g.name, line:g.line, n:cnt[g.k], p:Math.floor(v/sum), r:v%sum, tip:`${g.name} ${cnt[g.k]}개 더 필요 (${by[g.k].join(", ")})`}; });
+  let left = 100 - out.reduce((a,x)=>a+x.p, 0);
+  for(const x of [...out].sort((a,b)=>b.r-a.r)) if(left-- > 0) x.p++;
+  return out;
+}
+// 장비를 아직 안 넣은 캐릭터(예시 값 그대로)는 비율 대신 안내. 전투력도 없으면 레이드 자리에 같은 버튼이 있으므로 생략
+function gradeShareRow(c){
+  const d = S2ALL[c.id] || S2TPL;
+  if(!d || keyOf(s2Parts(d))===S2_PARTS0) return needsPower(c) ? "" : `<div class="raid-none"><span>장비 등급·연마를 넣으면 비율을 보여 드려요</span><button class="pick-spec" data-act="open-spec" data-id="${c.id}">스펙 현황</button></div>`;
+  const side = (t, parts) => { const l = gradeShare(d, parts), at = x => `style="--g-line:${x.line};--w:${x.n}" title="${x.tip}"`;
+    return `<div><em>${t}</em><div class="gs-bar" aria-hidden="true">${l.map(x=>`<i ${at(x)}></i>`).join("")}</div><div class="gs-lg">${l.length ? l.map(x=>`<span ${at(x)}><i></i>${x.name}<b>${x.p}%</b></span>`).join("") : "모두 5연마"}</div></div>`; };
+  return `<div class="gshare">${side("장비", S2_EQ)}${side("장신구", S2_PARTS.slice(S2_EQ.length))}</div>`;
+}
+
 // 끝낸 주간 숙제(다 깬 레이드, 낙원 0, 메달 교환, 명예 0/3)는 숨기고,
 // '완료한 숙제 N개 보기'를 누르면 다시 보여줌 (앱 WeeklyCharacterCard와 같은 동작)
 function weeklyCard(c){
@@ -2072,6 +2157,7 @@ function weeklyCard(c){
   const allRaidsDone = raids.every(r=>r.full||!r.paid);
   return `<article class="card ${done?"done":""} ${ui.pin===c.id?"pinned":""}" data-card="w-${c.id}">
     <div class="chead"><span class="cname">${esc(c.name)}</span><span class="cmeta">${esc(c.job)} · Lv.${fmtLv(c.level)}</span>${done?`<span class="ctag">완료</span>`:""}</div>
+    ${gradeShareRow(c)}
     ${raidsOn && tiles ? `<div class="raids">${tiles}</div>` : ""}
     ${raidsOn && !raids.length ? (needsPower(c)
       ? `<div class="raid-none"><span>전투력을 입력하면 레이드를 골라 드려요</span><button class="pick-spec" data-act="open-spec" data-id="${c.id}">스펙 현황</button></div>`
@@ -2100,13 +2186,13 @@ function menuPanel(){
     <div class="menu-head"><span>메뉴</span></div>
     ${row("go-main", ICON.list, "일일·주간 숙제", ui.page==="main")}
     ${row("go-spec2", ICON.spec, "스펙 현황", ui.page==="spec2"||ui.page==="history")}
-    ${row("go-fusion2", ICON.calc, "융화재료 계산기", ui.page==="fusion2")}
+    ${row("go-fusion2", ICON.calc, "제작 계산기", ui.page==="fusion2")}
     ${row("go-pal", ICON.photo, "팰월드", ui.page==="pal")}
     ${row("settings", ICON.gear, "설정", false)}
   </nav>`;
 }
 
-/* ───────────── 거래소 가격 불러오기 (융화재료 계산기에서 씀) ───────────── */
+/* ───────────── 거래소 가격 불러오기 (제작 계산기에서 씀) ───────────── */
 // 거래소 API는 최저가에 몇 개가 올라와 있는지(등록 수량)는 알려주지 않음 → 최저가가 전일 평균보다 많이 싸면 물량이 적을 수 있어서 '안전' 기준을 기본으로
 const FZ_BASIS = { safe:"안전 (최저가·전일 평균가 중 높은 값)", min:"최저가", avg:"전일 평균가", recent:"최근 거래가" };
 // 최저가가 전일 평균가와 최근 거래가 둘 다보다 10% 넘게 싸면 '물량 적을 수 있음' 표시 (전일 평균만 보면 시세가 내린 날 모두 떠서 2026-12-24 고침)
@@ -2157,7 +2243,7 @@ async function fzMarketAsk(word, cat){
   return data?.Items || [];
 }
 
-/* ───────────── 융화재료 계산기 — 생활 개편 뒤: 생활 재료가 모두 '생명의 결정' 하나로 ─────────────
+/* ───────────── 제작 계산기 — 생활 개편 뒤: 생활 재료가 모두 '생명의 결정' 하나로 ─────────────
    비교는 두 가지뿐: ① 융화재료를 거래소에서 바로 사기  ② 생명의 결정을 사서 골드를 내고 만들기
    2026-12-24: 아비도스·상급 아비도스가 없어지고 '루멘테르 융화 재료' 하나만 남음.
    제작법: 생명의 결정 120개는 공식 공지 13631(12/24 임시 점검, 200→120)에서 확인. 제작 골드 447·한 번에 10개는 사용자가 게임에서 확인. 화면에서 고치면 그 값을 씀 (이 기기 localStorage loacheck-fusion2) */
@@ -2278,7 +2364,7 @@ function fusion2Page(){
       auto!=null ? f2Num(auto, unit==="1개"?2:0).replace(/,/g,"") : ""); };
   const it = f2Item(), r = F2.recipe[it.k], sv = v => v==null ? "" : String(v);
   return `<div class="page fz f2">
-    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>융화재료 계산기 <small>루멘테르 융화 재료 · 마력핵</small></h2></div>
+    <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>제작 계산기 <small>루멘테르 융화 재료 · 마력핵</small></h2></div>
     <section class="fz-panel">
       <div class="fz-head"><h3>제작 vs 구매 <small class="fz-note">1개에 드는 골드 · 막대가 점선보다 낮으면 제작이 이득</small></h3><span style="display:flex;align-items:center;gap:10px"><span class="fz-note">${f2Loading ? "불러오는 중…" : when ? `${when} 기준 · 거래소` : "아직 불러오지 않았어요"}</span>
         <button class="fz-btn" data-act="f2-refresh" ${f2Loading?"disabled":""}>새로고침</button></span></div>
@@ -2323,8 +2409,8 @@ function arkCell(sp, id, k, cls=""){
 // 아크그리드 레벨 칸 3개 (공격력·보스 피해·추가 피해, 'Lv. 숫자')
 function arkLvRow(sp, id){
   return `<div class="ark-lv">${ARK_LV.map(([k,name])=>{ const fid = `sp-ark-${id}-${k}`, v = draftVal(fid, sp.arkLv[k]==null?"":String(sp.arkLv[k]));
-    return `<label class="ark-item" for="${fid}"><span class="ark-name">${name}</span>
-      <span class="ark-val">Lv.<input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(v)}" style="width:${arkW(v)}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>`;
+    return `<label class="ark-item" data-k="${k}" for="${fid}"><span class="ark-name">${name}</span>
+      <span class="ark-val"><small>Lv.</small><input id="${fid}" data-spec="ark" data-id="${id}" data-k="${k}" inputmode="numeric" maxlength="2" value="${esc(v)}" style="width:${arkW(v)}" placeholder="-" aria-label="아크그리드 ${name} 레벨"></span></label>`; }).join("")}</div>`;
 }
 // 스펙업 히스토리: 주마다 세로 칸 하나, 왼쪽 = 옛날 → 오른쪽 = 이번 주 (좌우로 넘김).
 // 칸마다 원정대 캐릭터 전부, 성장 없는 캐릭터는 흐리게. 전투력은 이름 오른쪽에 크게 + 성장폭(+23.11)
@@ -3463,7 +3549,7 @@ function render(){
   }
   const active = document.activeElement, aid = active && active.id, sel = aid && active.selectionStart != null ? [active.selectionStart, active.selectionEnd] : null;
   const first = new Map();
-  app.querySelectorAll("[data-card]").forEach(el=>first.set(el.dataset.card, el.getBoundingClientRect().top));
+  app.querySelectorAll("[data-card]").forEach(el=>first.set(el.dataset.card, el.getBoundingClientRect()));
   const sheetScroll = app.querySelector(".sheet")?.scrollTop || 0;
   // 레이드 입장표: 캐릭터의 이전 자리 기억 (도식 안에서의 위치)
   const rlPos = () => { const g = app.querySelector(".rl-g")?.getBoundingClientRect(); return new Map(g ? [...app.querySelectorAll("[data-rlkey]")].map(el=>{ const r = el.getBoundingClientRect(); return [el.dataset.rlkey, [r.left-g.left, r.top-g.top]]; }) : []); };
@@ -3501,6 +3587,8 @@ function render(){
     app.querySelectorAll("[data-gkey]").forEach(el=>{
       const from = prevG.get(el.dataset.gkey); if(from==null) return;
       const to = parseFloat(el.style.getPropertyValue("--v"))||0;
+      const vl = el.querySelector(".vl");   // 원형 게이지
+      if(vl){ if(Math.abs(from-to) > 0.001) vl.animate([{strokeDasharray:`${from} 2`},{strokeDasharray:`${to} 2`}], {duration:300, easing:"ease"}); return; }
       if(Math.abs(from-to) > 0.001) try{ el.animate([{width:`${from*100}%`},{width:`${to*100}%`}], {duration:300, easing:"ease", pseudoElement:"::before"}); }catch(e){}
     });
     // 골드 막대: 이전 길이 → 새 길이
@@ -3529,8 +3617,8 @@ function render(){
     });
     app.querySelectorAll("[data-card]").forEach(el=>{
       const f = first.get(el.dataset.card); if(f==null) return;
-      const dy = f - el.getBoundingClientRect().top;
-      if(Math.abs(dy) <= 1) return;
+      const now = el.getBoundingClientRect(), dy = f.top - now.top, dx = f.left - now.left;   // 일일 카드는 1행 2개라 좌우로도 움직임
+      if(Math.abs(dy) <= 1 && Math.abs(dx) <= 1) return;
       // 캐릭터 카드는 보통 한두 칸만 움직이지만, 원정대 카드는 목록 맨 위↔맨 아래로 멀리 움직임.
       // 같은 0.4초면 훨씬 빨라 보이므로, 원정대 카드는 '캐릭터 카드 한 칸 = 0.4초' 빠르기에 맞춰 시간을 늘림 (최대 1.2초)
       let dur = 400;
@@ -3539,7 +3627,7 @@ function render(){
         const step = ref ? ref.offsetHeight + 10 : 200;
         dur = Math.max(400, Math.min(1200, Math.round(400 * Math.abs(dy) / step)));
       }
-      el.animate([{transform:`translateY(${dy}px)`},{transform:"none"}], {duration:dur, easing:"cubic-bezier(.2,.8,.2,1)"});
+      el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}], {duration:dur, easing:"cubic-bezier(.2,.8,.2,1)"});
     });
   }
 }
@@ -3741,7 +3829,7 @@ function finishRow(rowEl, hides, apply, gaugeTo){
       const cur = parseFloat(g.style.getPropertyValue("--v"))||0;
       rowEl.querySelector(".slide")?.classList.remove("dragging");
       if(Math.abs(cur - gaugeTo.ratio) > 0.001){ g.style.setProperty("--v", gaugeTo.ratio); wait = 330; }
-      const t = rowEl.querySelector(".gval"); if(t && gaugeTo.text!=null) t.textContent = gaugeTo.text;
+      if(gaugeTo.text!=null) setGval(rowEl, gaugeTo.text);
     }
     setTimeout(()=>collapseRow(rowEl), wait);
     delayedApply(apply, wait + 290);
@@ -3760,7 +3848,7 @@ function setRequest(srcEl, id, v){
   const next = requestCalc(P(id).daily, v), left = REQUEST_MAX - v, to = {ratio:left/REQUEST_MAX, text:SLIDE_TEXT.request(left)};
   const show = (kind, ratio, text) => {   // 다시 그리기 전에 게이지·숫자를 먼저 움직임
     const w = box?.querySelector(`[data-slide="${kind}"]`); if(!w) return;
-    w.querySelector(".gauge").style.setProperty("--v", ratio); w.querySelector(".gval").textContent = text;
+    w.querySelector(".gauge").style.setProperty("--v", ratio); setGval(w, text);
   };
   const repEl = document.querySelector(".row.xr.rep");
   const sum = S.roster.reduce((a,c)=>a + (c.id===id ? v : P(c.id).daily.request), 0);
@@ -3785,11 +3873,18 @@ function setWeekly(srcEl, id, kind, v){
 /* ───────────── 게이지 슬라이더 (누르거나 끌어서 조절) ───────────── */
 // 끄는 동안 게이지가 손가락을 따라오고, 놓으면 가장 가까운 정수(휴식 게이지는 0.5칸)로 맞춰 저장
 let slide = null;
-function slideRatio(e){ const r = slide.g.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
+function slideRatio(e){
+  const r = slide.g.getBoundingClientRect();
+  if(slide.w.classList.contains("ring")){   // 원형: 12시부터 시계방향 각도. 끌다가 12시를 넘어가면 0과 가득 사이를 건너뛰지 않게 끝에서 멈춤
+    let t = Math.atan2(e.clientX - r.left - r.width/2, r.top + r.height/2 - e.clientY) / (2*Math.PI); if(t<0) t += 1;
+    if(slide.last!=null && Math.abs(t - slide.last) > .5) t = slide.last > .5 ? 1 : 0;
+    return slide.last = t;
+  }
+  return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
 function slideShow(e){
   const ratio = slideRatio(e), raw = ratio*slide.max, snapped = Math.round(raw/slide.step)*slide.step;
   slide.g.style.setProperty("--v", ratio);
-  const t = slide.w.querySelector(".gval"); if(t) t.textContent = SLIDE_TEXT[slide.kind](snapped);
+  setGval(slide.w, SLIDE_TEXT[slide.kind](snapped));
   return snapped;
 }
 function slideApply(v){
