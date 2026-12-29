@@ -1690,7 +1690,7 @@ const frontierOn = c => { const lv = SPEC(c.id).charLv; return S.settings.fronti
 const compassOn = c => S.settings.compass!==false && c.level>=COMPASS_LV;
 const frontierDone = p => FRONTIER.some(f=>p.frontier[f.k]);
 // 골드를 받는 레이드만 다 깨면 완료 (골드 없는 세 번째 레이드는 안 깨도 됨)
-const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || (raidsOf(c).every(r=>r.full||!r.paid) && !needsPower(c))) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal) && (!compassOn(c)||p.compass)
+const weeklyDone = c => { const p=P(c.id); return (S.settings.raids===false || (raidsOf(c).every(r=>r.full) && !needsPower(c))) && (!S.settings.paradise||p.paradise===0) && (!S.settings.medal||p.medal) && (!compassOn(c)||p.compass)
   && (S.settings.honor===false||p.honor===0) && (!frontierOn(c)||frontierDone(p)); };
 // 아이템 레벨 표시: 1712.50 (앱 formatItemLevel과 같음)
 const fmtLv = v => (Number(v)||0).toFixed(2);
