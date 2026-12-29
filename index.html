@@ -1317,6 +1317,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-phase-top input.big{font-size:18px}
 @media (max-width:480px){.s2-ref{gap:3px}.s2-rlv{width:28px;height:28px}.s2-ref .big{font-size:13.5px}.s2-ref .small{font-size:10.5px}.s2-line:not(.wide){grid-template-columns:62px 54px auto 66px}}
 
+/* 긴 무기 이름(서브 머신건, 데모닉웨폰 등)은 휴대폰에서 잘리지 않게 작게 */
+@media (max-width:480px){.s2-line:not(.wide) .s2-badge{padding:0 2px}.s2-line:not(.wide) .s2-badge.long{font-size:11px;letter-spacing:-.04em}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .page.pw{max-width:1520px}
 .pw-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;padding:16px;border:2px dashed var(--line-strong);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:center;color:var(--muted);transition:border-color .15s,background .15s}
@@ -1547,6 +1550,19 @@ const GRID_VALUES = [10,14,17,18,19,20];
 const PARTS = [["helmet","투구"],["shoulder","견갑"],["chest","상의"],["pants","하의"],["gloves","장갑"],["weapon","무기"]];   // 아이템 레벨 계산 6부위
 // 신규 장비 완갑: 재련은 기록(히스토리)에도 남김. 이 6부위 레벨 평균에는 안 넣음
 const PARTS_ALL = [...PARTS, ["armlet","완갑"]];
+/* 클래스별 장비 이름 [무기, 투구, 견갑] (2026-12-29 사용자 요청, 공식 아이템 사전의 '운명의 …' 장비에서 확인). 나머지 부위는 모든 클래스가 같음.
+   화면 글자만 바뀌고 저장 키(weapon·helmet·shoulder)는 그대로. 표에 없는 직업(직업 칸을 비웠거나 새 클래스)은 기본 이름 */
+const JOB_GEAR = {
+  버서커:["대검","투구","견갑"], 디스트로이어:["전투망치","투구","견갑"], 워로드:["랜스","투구","견갑"], 홀리나이트:["한손검","투구","견갑"],
+  슬레이어:["대검","투구","견갑"], 발키리:["한손검","투구","견갑"], 아르카나:["마법 덱","머리장식","어깨장식"], 서머너:["스태프","머리장식","어깨장식"],
+  바드:["라이너 하프","머리장식","어깨장식"], 소서리스:["롱 스태프","머리장식","어깨장식"], 배틀마스터:["건틀릿","머리장식","견갑"], 인파이터:["헤비 건틀릿","머리장식","견갑"],
+  기공사:["기공패","머리장식","견갑"], 창술사:["창","머리장식","견갑"], 스트라이커:["건틀릿","머리장식","견갑"], 브레이커:["헤비 건틀릿","머리장식","견갑"],
+  블레이드:["검","머리장식","견갑"], 데모닉:["데모닉웨폰","머리장식","견갑"], 리퍼:["대거","머리장식","견갑"], 소울이터:["데스사이드","머리장식","견갑"],
+  호크아이:["활","모자","견갑"], 데빌헌터:["총","모자","견갑"], 블래스터:["런처","모자","견갑"], 스카우터:["서브 머신건","모자","견갑"],
+  건슬링어:["총","모자","견갑"], 트레이서:["활","모자","견갑"], 도화가:["붓","머리장식","어깨장식"], 기상술사:["우산","머리장식","어깨장식"],
+  환수사:["두루마리","머리장식","어깨장식"], 차원술사:["시계","머리장식","어깨장식"], 가디언나이트:["할버드","투구","견갑"],
+};
+const jobPart = (job, k, name) => { const i = ["weapon","helmet","shoulder"].indexOf(k), g = JOB_GEAR[String(job||"").trim()]; return i>=0 && g ? g[i] : name; };
 const REFINE_MAX = 25;
 // 아크그리드 레벨 3가지 (specs[id].arkLv)
 const ARK_LV = [["atk","공격력"],["boss","보스 피해"],["add","추가 피해"]], ARK_LV_MAX = 99;
@@ -1580,15 +1596,15 @@ const pad4 = v => String(v).padStart(4,"0");
 const refText = r => r.lv + (r.exp>0 ? `(${f2(r.exp)})` : "");
 // 주 시작 시점(base) → 지금(cur) 변화 기록. 처음 입력(빈칸→값)은 기록하지 않음.
 // mid = 등급·연마·각인·아이템 레벨 줄 (s2DiffLines) — 재련과 전투력 사이에 넣음
-function specDiffLines(b, c, mid=[]){
-  const out = [];
+function specDiffLines(b, c, mid=[], job=""){
+  const out = [], parts = PARTS_ALL.map(([k,n])=>[k, jobPart(job, k, n)]);
   for(const [k,col,row] of GRID) if(b.grid[k]!=null && c.grid[k]!=null && c.grid[k]>b.grid[k]) out.push(`${col}의 ${row} ${b.grid[k]} -> ${c.grid[k]}`);
   for(const [k,name] of ARK_LV) if(b.arkLv[k]!=null && c.arkLv[k]!=null && b.arkLv[k]!==c.arkLv[k]) out.push(`아크그리드 ${name} Lv.${b.arkLv[k]} -> Lv.${c.arkLv[k]}`);
-  for(const [k,name] of PARTS_ALL){
+  for(const [k,name] of parts){
     const x=b.refine[k], y=c.refine[k];
     if(x.lv!=null && y.lv!=null && (x.lv!==y.lv || f2(x.exp)!==f2(y.exp))) out.push(`${name} 재련 ${refText(x)} -> ${refText(y)}`);
   }
-  for(const [k,name] of PARTS_ALL) if(b.adv[k]!=null && c.adv[k]!=null && b.adv[k]!==c.adv[k]) out.push(`${name} 상급재련 ${pad4(b.adv[k])} -> ${pad4(c.adv[k])}`);
+  for(const [k,name] of parts) if(b.adv[k]!=null && c.adv[k]!=null && b.adv[k]!==c.adv[k]) out.push(`${name} 상급재련 ${pad4(b.adv[k])} -> ${pad4(c.adv[k])}`);
   out.push(...mid);
   if(b.power!=null && c.power!=null && f2(b.power)!==f2(c.power)) out.push(`전투력 ${f2(b.power)} -> ${f2(c.power)}`);
   if(b.brace!=null && c.brace!=null && b.brace!==c.brace) out.push(`팔찌 점수 ${fmt(b.brace)} -> ${fmt(c.brace)}`);
@@ -1614,7 +1630,7 @@ function specRollover(){
   if(h.weekStart >= ws) return false;
   const chars = [];
   for(const c of [...S.roster].sort(bySlot)){
-    const lines = specDiffLines(normSpec(h.base[c.id]), SPEC(c.id), s2DiffLines(c.id));
+    const lines = specDiffLines(normSpec(h.base[c.id]), SPEC(c.id), s2DiffLines(c.id), c.job);
     if(lines.length) chars.push({name:c.name, lines});
   }
   const expLines = s2ExpDiffLines(); if(expLines.length) chars.unshift({name:S2_EXP_NAME, lines:expLines});
@@ -2202,7 +2218,7 @@ function gradeShareRow(c){
   // 막대만 표시 (범례는 2026-12-28 사용자 요청으로 삭제). %와 개수는 막대에 마우스를 올리면
   const side = (t, parts) => { const l = gradeShare(d, parts), say = l.map(x=>`${x.name} ${x.p}%`).join(", ") || "모두 5연마";
     return `<div><em>${t}${l.length ? "" : " · 모두 5연마"}</em><div class="gs-bar" role="img" aria-label="${t} ${say}">${l.map(x=>`<i style="--g-line:${x.line};--w:${x.n}" title="${x.name} ${x.p}% · ${x.n}개 더 필요 (${x.by})"></i>`).join("")}</div></div>`; };
-  return `<div class="gshare">${side("장비", S2_EQ)}${side("장신구", S2_PARTS.slice(S2_EQ.length))}</div>`;
+  return `<div class="gshare">${side("장비", S2_EQ.map(([k,n])=>[k, jobPart(c.job, k, n)]))}${side("장신구", S2_PARTS.slice(S2_EQ.length))}</div>`;
 }
 
 // 끝낸 주간 숙제(다 깬 레이드, 낙원 0, 메달 교환, 명예 0/3)는 숨기고,
@@ -2521,7 +2537,7 @@ function historyPage(){
   // 이번 주: 시작값(base) → 지금
   const expLines = s2ExpDiffLines();   // 원정대 각인·보석은 바뀐 게 있을 때만 맨 위에
   const now = col(weekLabel(h.weekStart), true, [...(expLines.length ? [{name:S2_EXP_NAME, lines:expLines, from:null, to:null}] : []), ...roster.map(c=>{
-    const b = normSpec(h.base[c.id]), sp = SPEC(c.id), r = split(specDiffLines(b, sp, s2DiffLines(c.id)));
+    const b = normSpec(h.base[c.id]), sp = SPEC(c.id), r = split(specDiffLines(b, sp, s2DiffLines(c.id), c.job));
     if(r.to==null && sp.power!=null){ r.to = sp.power; r.from = b.power ?? sp.power; }   // 변화 없어도 지금 전투력은 보여줌
     return {name:c.name, ...r};
   })]);
@@ -2841,9 +2857,9 @@ function s2EnsureBase(){
 }
 const s2LvOf = parts => Math.floor(S2_PARTS.reduce((a,[k])=>a + s2PartIlv(parts[k]), 0) / S2_PARTS.length * 100 + 1e-6) / 100;
 function s2DiffLines(id){
-  const b = S.specHistory.s2?.chars?.[id], d = S2ALL[id], out = []; if(!b || !d) return out;
+  const b = S.specHistory.s2?.chars?.[id], d = S2ALL[id], job = S.roster.find(c=>c.id===id)?.job, out = []; if(!b || !d) return out;
   const p = s2Parts(d), up = !b.ex && b.parts;
-  if(up) for(const [k,name] of S2_PARTS){ const x = b.parts[k], y = p[k]; if(!x) continue;
+  if(up) for(const [k,n0] of S2_PARTS){ const x = b.parts[k], y = p[k], name = jobPart(job, k, n0); if(!x) continue;
     if(x.grade!==y.grade) out.push(`${name} 등급 ${S2_GRADE[x.grade]?.name||"-"} -> ${S2_GRADE[y.grade].name}`);
     if((x.gems|0)!==y.gems) out.push(`${name} 연마 ${x.gems|0} -> ${y.gems}`); }
   // 각인: 같은 각인은 레벨 변화, 다른 각인으로 바꾸면 '교체'. 빈 칸에 처음 넣은 것은 기록하지 않음
@@ -2893,7 +2909,7 @@ const s2Save = () => {
 };
 ui.s2Grade = null;
 
-const s2Names = side => side==="eq" ? S2_EQ : S2_AC;
+const s2Names = side => { if(side!=="eq") return S2_AC; const job = S.roster.find(c=>c.id===s2Cur)?.job; return S2_EQ.map(([k,n])=>[k, jobPart(job, k, n)]); };   // 장비는 고른 캐릭터의 클래스 이름으로
 const s2Name = (side, k) => s2Names(side).find(x=>x[0]===k)[1];
 function s2FmtVal(f, v){
   if(!fin(v)) return "";
@@ -2987,7 +3003,7 @@ function s2Ref(side, k, name){
 // 부위 한 줄. 접혔을 때 = 이름 | 점 | 보석 | 숫자, 펼쳤을 때 = 가운데 제목 (장비는 오른쪽 끝에 재련 숫자)
 function s2Line(side, k, name, open){
   const it = S2[side][k], ref = () => s2Ref(side, k, name);
-  const badge = `<button class="s2-badge" data-act="s2-pick" data-side="${side}" data-k="${k}" aria-expanded="${open}" aria-label="${name} (${S2_GRADE[it.grade].name}) ${open?"접기":"펼치기"}">${name}${open ? ` <small class="s2-plv">Lv.${s2PartIlv(it)}</small>` : ""}</button>`;
+  const badge = `<button class="s2-badge ${name.length>4?"long":""}" data-act="s2-pick" data-side="${side}" data-k="${k}" aria-expanded="${open}" aria-label="${name} (${S2_GRADE[it.grade].name}) ${open?"접기":"펼치기"}">${name}${open ? ` <small class="s2-plv">Lv.${s2PartIlv(it)}</small>` : ""}</button>`;
   if(open) return `<div class="s2-line wide">${badge}${side==="eq" ? ref() : ""}</div>`;
   return `<div class="s2-line">${badge}${s2Dots(side, k, name)}${s2Gems(side, k, name)}${ref()}</div>`;
 }
@@ -4262,7 +4278,7 @@ document.addEventListener("input", e=>{
   if(e.target.dataset?.spec){
     const el = e.target;
     if(el.dataset.spec==="power") el.value = autoDecimal(el.value);   // 123456 → 1234.56
-    if(el.dataset.spec==="exp") el.value = autoDecimal(el.value, 4);   // 장인의 기운: 1250 → 12.50 (최대 99.99)
+    if(el.dataset.spec==="exp" || (el.dataset.spec==="s2" && el.dataset.f==="exp" && el.dataset.side==="eq")) el.value = autoDecimal(el.value, 4);   // 장인의 기운(허리띠 포함): 1250 → 12.50 (최대 99.99). 장신구 마력 포획도는 정수라 제외
     if(el.dataset.spec==="ark"){ el.value = el.value.replace(/\D/g,"").slice(0,2); arkFit(el); }   // 아크그리드 레벨: 치는 대로 칸 폭을 넓힘
     ui.drafts[el.id] = el.value;
     if(focusSess && focusSess.id===el.id) focusSess.edited = true;
