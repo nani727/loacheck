@@ -187,8 +187,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (min-width:1040px){
   .board[data-view] .panel{display:flex}
   /* 위에서부터 일일 숙제 → 바로가기 → 주간 숙제, 모두 전체 너비 (2026-12-28).
-     생활의 기운은 왼쪽 반 칸, 주간 캐릭터 카드는 예전 크기 그대로 1행 2개 (칸 사이 28px) */
-  .panel-daily>.strip{width:calc(50% - 14px)}
+     생활의 기운은 오른쪽 위젯(.lw), 주간 캐릭터 카드는 예전 크기 그대로 1행 2개 (칸 사이 28px) */
   .panel-weekly>.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;align-items:start}
   .panel-weekly>.cards>.empty{grid-column:1/-1}
   .panel-daily>.cards{display:none}   /* 캐릭터가 없을 때 안내는 주간 칸에 한 번만 */
@@ -356,6 +355,40 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .life-top.editing .save{display:inline-block}
 .life-br{display:none}
 @media (max-width:480px){.life-top b{order:1}.life-top .eta{order:2}.life-br{display:block;order:3;flex-basis:100%;height:0}.life-nums{order:4}.life-top .pbtn{order:5}}
+/* ── 생활의 기운 위젯 (2026-12-28) ── */
+.lw{--lt-c:var(--sec-spec);position:fixed;z-index:4}
+.lw-box{box-sizing:border-box;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px 14px;overflow:hidden}
+:root[data-bg="reef"] .lw-box{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+.lw-box h3{margin:0 0 8px;font-size:15px;font-weight:700;text-align:center}
+.ltw{display:block;position:relative;width:100%}.ltree{display:block;position:relative;width:100%;height:auto;overflow:visible;isolation:isolate}
+.lt-b1,.lt-b2{flood-color:color-mix(in srgb,var(--lt-c) 82%,#fff)}.ls-a{stop-color:var(--lt-c)}.ls-w{stop-color:color-mix(in srgb,var(--lt-c) 18%,#fff)}.lr-a{stroke:var(--lt-c)}
+.lt-halo{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.lt-halo.full{will-change:opacity;animation:ltPulse 5s ease-in-out infinite}
+@keyframes ltPulse{50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){.lt-halo.full{animation:none}}
+.lt-on{flood-color:color-mix(in srgb,var(--lt-c) 88%,#f2fbff)}.lt-off{flood-color:color-mix(in srgb,var(--lt-c) 22%,#aebccb)}.lt-e{opacity:.6}
+/* 라이트 모드: 투명한 나무가 보이도록 나무 자리만 밤하늘색 */
+.lw-art{--lt-c:var(--p-accent,#5AD10F);border-radius:10px;padding:8px 6px 4px;background:linear-gradient(rgba(20,34,48,.78),rgba(10,20,30,.86));overflow:hidden}
+:root[data-theme="dark"] .lw-art{padding:0;background:none;overflow:visible}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lw-art{padding:0;background:none;overflow:visible}}
+.life-top.lw-edit{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+/* 휴대폰에서도 숫자 → 남은 시간 → 버튼 순서 */
+.life-top.lw-edit>*{order:0!important}
+.lw-row{display:flex;align-items:center;gap:8px}
+.lw-in{position:relative;flex:1;min-width:0;display:flex;height:36px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--fg) 24%,transparent);border-radius:9px;background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--muted);cursor:text}
+.lw-in:hover,.lw-in:focus-within{border-color:var(--sec-spec)}
+.lw-in svg{position:absolute;right:10px;top:50%;width:15px;height:15px;margin-top:-8px;pointer-events:none}
+.lw-in .life-cur,.lw-in .life-cur:is(:hover,:focus){flex:1;min-width:0;width:0;border:0;background:none;padding:0 30px 0 10px;text-align:left;font-size:19px}
+.life-top.lw-edit .eta{margin:0;text-align:center;color:var(--sec-spec)}
+.lw-box>*{position:relative}.lw-edit,.lw-box h3{z-index:1}
+.lw-edit .pbtn.sm{flex:1;height:36px;font-size:14px;border-color:var(--sec-spec)}
+.life-top.lw-edit .save{background:var(--sec-spec);color:var(--bg)}
+.lw-mini{display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:76px;height:86px;padding:6px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--sec-spec) 60%,transparent);background:rgba(12,18,27,.8);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.lw-mini .ltw{--lt-c:var(--p-accent,#5AD10F);width:58px}.lw-mini b{font-size:13px;line-height:1.1}
+@media (min-width:1720px) and (min-height:620px){.lw{--w:clamp(232px,calc((100vw - 1208px)/2 - 28px),300px);width:var(--w);right:calc((100vw - 1208px)/4 - var(--w)/2);top:calc(var(--top-h,68px) + 18px)}}
+@media (max-width:1719.98px),(max-height:619.98px){
+  .lw{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px;pointer-events:none}
+  .lw>*{pointer-events:auto}.lw-mini{display:flex}.lw .lw-box{display:none;width:264px;max-height:calc(100dvh - 130px);overflow:auto}.lw.open .lw-box{display:flex}
+}
 .strip-sep{border-top:1px dashed var(--line-strong);margin:2px 0}
 .pbtn{height:38px;padding:0 14px;border-radius:9px;border:1.5px solid var(--kurzan);background:transparent;font-weight:700}
 .pbtn:disabled{border-color:var(--line);color:var(--faint);cursor:default}
@@ -1265,6 +1298,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .s2-ghost{position:absolute;left:0;top:0;margin:0;z-index:3;pointer-events:none}
 @media (max-width:480px){:root .page.s2 .s2-list{padding:14px 18px 18px}.s2-item::before{inset:-5px -10px}.s2-line:not(.wide){grid-template-columns:66px 58px auto 66px}.s2-in .s2-grades{grid-template-columns:repeat(6,minmax(0,1fr))}.s2-in .s2-grades .s2-badge{font-size:13px;padding:0}.s2-grp{padding-inline:8px}.s2-orow{grid-template-columns:20px minmax(0,1fr) 20px}}
 
+/* 재련·위상 단계 = 원형 게이지 (2026-12-28 시안 3): 원 안 = 단계, 테두리 = 장인의 기운·마력 포획도(색상표의 게이지 4), 오른쪽 = 그 숫자 */
+.s2-ref{gap:6px;align-items:center;justify-content:flex-start;color:var(--fg)}
+.s2-rlv{position:relative;flex:none;width:32px;height:32px;display:grid;place-items:center}
+.s2-rlv::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--honor) calc(var(--p)*360deg),color-mix(in srgb,var(--fg) 20%,transparent) 0);-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(circle closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
+.s2-ref .big{position:relative;font-size:15px;font-weight:700;width:24px;height:24px;line-height:24px;padding:0;text-align:center;border-radius:50%}
+.s2-ref .small{width:5.2ch;font-size:11.5px;font-weight:500;color:color-mix(in srgb,var(--fg) 85%,transparent)}
+.s2-ref.zero .small,.s2-ref .small::placeholder{color:var(--fg);opacity:.4}
+.s2-ref.full .small::placeholder{opacity:.9}
+.s2-ref.zero .small::placeholder{opacity:1}
+.s2-ref input:focus{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.s2-ref.zero .small:focus{opacity:1}
+.s2-line:not(.wide){grid-template-columns:96px 82px auto 80px}
+.s2-phase-top input{color:var(--fg);border-bottom-color:color-mix(in srgb,var(--fg) 40%,transparent)}
+.s2-phase-top input.big{font-size:18px}
+@media (max-width:480px){.s2-ref{gap:3px}.s2-rlv{width:28px;height:28px}.s2-ref .big{font-size:13.5px}.s2-ref .small{font-size:10.5px}.s2-line:not(.wide){grid-template-columns:62px 54px auto 66px}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .page.pw{max-width:1520px}
 .pw-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;padding:16px;border:2px dashed var(--line-strong);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:center;color:var(--muted);transition:border-color .15s,background .15s}
@@ -1976,6 +2025,39 @@ function pickDaily(c){
     <div class="rings">${ringGauge("request", c.id, left, REQUEST_MAX, 1, "--guardian", `${c.name} 모험가 의뢰`, {r:54, w:14, gap:3, hit:16})}${ringGauge("reqRest", c.id, d.reqRest, REST_MAX, 0.5, "--dispatch", `${c.name} 모험가 의뢰 휴식 게이지`, {r:40, w:6, gap:2, hit:12})}<span class="gval rnum num" data-gval="request">${fin ? RING_CHECK : ringNum(SLIDE_TEXT.request(left))}</span></div></div>`;
 }
 
+/* ── 생활의 기운 위젯 (2026-12-28): 화면 오른쪽에 떠 있는 상자 = 제목 · 얼음 결정 나무 · 편집 칸 ──
+   나무 그림(life-tree.webp)은 회색 한 장이고 강조색(--sec-spec)을 필터로 입힘. 기운만큼 뿌리부터 위로 밝아짐.
+   옆자리가 없는 화면(폭 1719px 이하)에서는 오른쪽 아래 작은 단추 → 누르면 상자가 펼쳐짐 (ui.lifeOpen) */
+function lifeTree(f, k){
+  // 0~70% 뿌리부터 끝까지 채색 → 90% 보름달 빛(80%는 그 중간) → 90%부터 무지개 고리가 서서히 나타나 100%에 완성. 표의 값은 [70, 80, 90, 100%]의 세기이고 그 사이는 부드럽게 이어진다
+  const lv = Math.min(1, f/.7), t = Math.max(0, Math.min(1, (f-.7)/.3)), full = f>=1, o = n => +n.toFixed(3);
+  const at = v => { const q = Math.min(2, Math.floor(t*3 + 1e-9)), r = t*3 - q; return o(v[q] + (v[q+1]-v[q])*r); };
+  const wide = at([0,.1,.2,.65]), near = at([0,.21,.42,0]), moon = at([0,.5,1,0]), lit = at([0,.25,.5,.6]), bow = at([0,0,0,1]);
+  const y = (lv>=1 ? -40 : 281 - 284*lv).toFixed(1), cx = 160, cy = 136;
+  const tint = (q, extra="", box=`x="0" y="0" width="1" height="1"`) => `<filter id="lt${q}${k}" ${box} color-interpolation-filters="sRGB"><feFlood class="lt-${q}"/><feBlend in="SourceGraphic" mode="hard-light" result="c"/><feComposite in="c" in2="SourceGraphic" operator="in"/>${extra}</filter>`;
+  const img = `href="life-tree.webp" width="320" height="296"`, big = `x="-.25" y="-.25" width="1.5" height="1.5"`;
+  let defs = "", back = "", ring = "";
+  if(moon){ defs += `<radialGradient id="ltmo${k}"><stop class="ls-w" stop-opacity=".53"/><stop offset=".45" class="ls-a" stop-opacity=".39"/><stop offset="1" class="ls-a" stop-opacity="0"/></radialGradient>`; back += `<circle cx="${cx}" cy="${cy}" r="${o(96+44*t)}" fill="url(#ltmo${k})" opacity="${moon}"/>`; }
+  if(wide){ defs += tint("b2", `<feGaussianBlur stdDeviation="${o(8+8*t)}"/><feComponentTransfer><feFuncA type="linear" slope="1.6"/></feComponentTransfer>`, big); back += `<image ${img} filter="url(#ltb2${k})" opacity="${wide}"/>`; }
+  if(near){ defs += tint("b1", `<feGaussianBlur stdDeviation="${o(3+2*t)}"/>`, big); back += `<image ${img} filter="url(#ltb1${k})" opacity="${near}"/>`; }
+  if(bow) ring = `<svg class="lt-halo${full?" full":""}" viewBox="0 0 320 296" aria-hidden="true"><defs><filter id="lty${k}" ${big} color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".7"/><feGaussianBlur stdDeviation="1.6"/></filter></defs><g fill="none" stroke-width="5" filter="url(#lty${k})" opacity="${bow}">${[[146,"#ff9d7a",.6],[141,"#ffe9a0",.75],[136,"",.9],[131,"#8fd0ff",.7]].map(([r,c,a])=>`<circle cx="${cx}" cy="${cy}" r="${r}" ${c?`stroke="${c}"`:`class="lr-a"`} opacity="${a}"/>`).join("")}</g></svg>`;
+  return `<span class="ltw">${ring}<svg class="ltree" viewBox="0 0 320 296" aria-hidden="true"><defs>${tint("on")}${lv<1?tint("off"):""}${defs}<linearGradient id="ltg${k}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="ltm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="296"><g data-lkey="${k}" style="transform:translateY(${y}px)"><rect width="320" height="18" fill="url(#ltg${k})"/><rect y="17.5" width="320" height="360" fill="#fff"/></g></mask></defs>
+    ${back}${lv<1?`<image class="lt-e" ${img} filter="url(#ltoff${k})"/>`:""}<g mask="url(#ltm${k})"><image ${img} filter="url(#lton${k})"/></g>${lit?`<image ${img} filter="url(#lton${k})" style="mix-blend-mode:screen;opacity:${lit}"/>`:""}</svg></span>`;
+}
+function lifeWidget(life, eta){
+  const f = life.cur/MAX_LIFE, open = !!ui.lifeOpen;
+  return `<aside class="lw ${open?"open":""}" aria-label="생활의 기운">
+    <button class="lw-mini" data-act="life-open" aria-expanded="${open}" aria-label="생활의 기운 ${fmt(life.cur)} ${open?"접기":"펼치기"}">${lifeTree(f,"s")}<b class="num">${fmt(life.cur)}</b></button>
+    <div class="lw-box"><h3>생활의 기운</h3>
+      <div class="lw-art">${lifeTree(f,"b")}</div>
+      <div class="life-top lw-edit ${ui.lifeEditing?"editing":""}">
+        <div class="lw-row"><span class="lw-in" title="눌러서 고치기"><input id="life-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="현재 생활의 기운 (눌러서 고치기)" value="${ui.lifeEditing ? esc(ui.lifeInput) : fmt(life.cur)}" size="6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span><span class="note num">/ ${fmt(MAX_LIFE)}</span></div>
+        <span class="eta">${eta}</span>
+        <div class="lw-row"><button class="pbtn sm ${ui.flash==="use"?"ok":""}" data-act="life-use">${ui.flash==="use"?"반영됨":"-"+fmt(LIFE_USE)}</button><button class="pbtn sm save" id="life-save" data-act="life-save">저장</button></div>
+      </div></div></aside>`;
+}
+
 function dailyPanel(){
   const today = loaDay(), d = dow(today), life = lifeStatus();
   const eta = life.mins<=0 ? "가득 참" : life.mins>=60 ? `${Math.floor(life.mins/60)}시간 ${life.mins%60}분 뒤 가득` : `${life.mins}분 뒤 가득`;
@@ -1984,14 +2066,7 @@ function dailyPanel(){
   return `<section class="panel panel-daily">
     ${expCard()}
     ${ui.dhEdit ? `<div class="dh-hint"><span>아래 바로가기의 눈 아이콘을 눌러 캐릭터마다 일일 숙제를 숨기거나 보이게 해요. 숨긴 숙제는 어둡게 보여요.</span><button class="pbtn sm" data-act="dh-edit">완료</button></div>` : ""}
-    <div class="strip">
-      <div class="life-top ${ui.lifeEditing?"editing":""}"><b>생활의 기운</b><i class="life-br"></i>
-        <span class="num life-nums"><input id="life-cur" class="life-cur num" inputmode="numeric" autocomplete="off" aria-label="현재 생활의 기운 (눌러서 고치기)" value="${ui.lifeEditing ? esc(ui.lifeInput) : fmt(life.cur)}" size="6"><span class="note">/ ${fmt(MAX_LIFE)}</span></span>
-        <button class="pbtn sm ${ui.flash==="use"?"ok":""}" data-act="life-use">${ui.flash==="use"?"반영됨":"-"+fmt(LIFE_USE)}</button>
-        <button class="pbtn sm save" id="life-save" data-act="life-save">저장</button>
-        <span class="eta">${eta}</span></div>
-      <div class="bar"><i data-bkey="life" style="width:${life.cur/MAX_LIFE*100}%"></i></div>
-    </div>
+    ${lifeWidget(life, eta)}
     ${S.roster.length ? "" : `<div class="cards">${emptyRoster()}</div>`}
   </section>`;
 }
@@ -2899,9 +2974,16 @@ function s2Dots(side, k, name){
   const wait = side==="ac" && s2InjEd(k);
   return `<button class="s2-dots ${side==="ac"?"two":""} ${wait?"wait":""}" ${wait?`title="저장하지 않은 마력 주입이 있어요"`:""} data-act="s2-pick" data-side="${side}" data-k="${k}" aria-label="${name} 효과 보기${wait?" (저장하지 않은 마력 주입 있음)":""}">${side==="ac" ? `<span class="s2-dline">${pol}</span><span class="s2-dline">${inj}</span>` : pol}</button>`;
 }
+// 단계 숫자를 원형 게이지 안에 (2026-12-28 시안 3): 테두리(--p, 0~1) = 장인의 기운(100 기준) / 마력 포획도(그 위상의 최대치 기준). 최대 단계는 가득
+function s2Ref(side, k, name){
+  const it = S2[side][k], eq = side==="eq", v = eq && s2Cur && S2_REFINE_KEY[k] ? SPEC(s2Cur).refine[S2_REFINE_KEY[k]] : it;
+  const need = eq ? 100 : s2PhaseNeed(it), full = v.lv!=null && (eq ? v.lv>=REFINE_MAX : !need), p = full ? 1 : Math.min(1, (v.exp||0)/(need||1));
+  const [lv, exp] = s2RefInputs(side, k, name);
+  return `<div class="s2-ref ${full ? "full" : p>0 ? "" : "zero"}" style="--p:${p.toFixed(4)}"><span class="s2-rlv">${lv}</span>${exp}</div>`;
+}
 // 부위 한 줄. 접혔을 때 = 이름 | 점 | 보석 | 숫자, 펼쳤을 때 = 가운데 제목 (장비는 오른쪽 끝에 재련 숫자)
 function s2Line(side, k, name, open){
-  const it = S2[side][k], ref = () => `<div class="s2-ref">${s2RefInputs(side, k, name).join("")}</div>`;
+  const it = S2[side][k], ref = () => s2Ref(side, k, name);
   const badge = `<button class="s2-badge" data-act="s2-pick" data-side="${side}" data-k="${k}" aria-expanded="${open}" aria-label="${name} (${S2_GRADE[it.grade].name}) ${open?"접기":"펼치기"}">${name}${open ? ` <small class="s2-plv">Lv.${s2PartIlv(it)}</small>` : ""}</button>`;
   if(open) return `<div class="s2-line wide">${badge}${side==="eq" ? ref() : ""}</div>`;
   return `<div class="s2-line">${badge}${s2Dots(side, k, name)}${s2Gems(side, k, name)}${ref()}</div>`;
@@ -3359,7 +3441,7 @@ const palName = i => sceneOf(LOOK.bg).names[i];
 const pvKey = n => (n>=1 && n<=5) ? sceneOf(LOOK.bg).key + n : String(n);   // CSS data-pal / data-pv 값
 /* 색 자리 (사용자 지정에서 바꿀 수 있는 곳) — CSS의 --p-* 와 같은 값 */
 const PAL_SLOTS = [
-  ["accent","강조색","스펙 현황·전투력·휴게 가득 글씨, 고른 캐릭터 윤곽선"], ["text","기본색","제목·캐릭터 이름 등 기본 글씨 (다크 모드)"], ["sub","보조색","레벨·날짜 등 흐린 글씨 (다크 모드)"], ["g1","게이지 1","모험가 의뢰·낙원"], ["g2","게이지 2","동료 평판·이정표·생활의 기운"],
+  ["accent","강조색","스펙 현황·전투력·휴게 가득 글씨, 고른 캐릭터 윤곽선, 생활의 기운 나무"], ["text","기본색","제목·캐릭터 이름 등 기본 글씨 (다크 모드)"], ["sub","보조색","레벨·날짜 등 흐린 글씨 (다크 모드)"], ["g1","게이지 1","모험가 의뢰·낙원"], ["g2","게이지 2","동료 평판·이정표"],
   ["g3","게이지 3","모험가 의뢰 휴식 게이지"], ["g4","게이지 4","명예 부여·마력 주입 위상"], ["gold","골드","골드 막대·골드 글씨"],
   ["chk","체크박스","체크박스·선택 표시"], ["warn","휴게 가득","휴게 가득 윤곽선"]];
 const PAL_SET = [
@@ -3581,6 +3663,7 @@ function render(){
   const prevG = new Map();
   app.querySelectorAll("[data-gkey]").forEach(el=>prevG.set(el.dataset.gkey, parseFloat(el.style.getPropertyValue("--v"))||0));
   // 골드 막대·골드 숫자·레이드 관문 칸도 이전 상태 기억
+  const prevL = new Map([...app.querySelectorAll("[data-lkey]")].map(el=>[el.dataset.lkey, el.style.transform]));   // 생활의 기운 나무 높이
   const prevB = new Map(), prevN = new Map(), prevP = new Map();
   app.querySelectorAll("[data-bkey]").forEach(el=>prevB.set(el.dataset.bkey, el.style.width));
   app.querySelectorAll("[data-nkey]").forEach(el=>prevN.set(el.dataset.nkey, Number(el.dataset.shown ?? el.dataset.n)));
@@ -3613,6 +3696,11 @@ function render(){
       const vl = el.querySelector(".vl");   // 원형 게이지
       if(vl){ if(Math.abs(from-to) > 0.001) vl.animate([{strokeDasharray:`${from} 2`},{strokeDasharray:`${to} 2`}], {duration:300, easing:"ease"}); return; }
       if(Math.abs(from-to) > 0.001) try{ el.animate([{width:`${from*100}%`},{width:`${to*100}%`}], {duration:300, easing:"ease", pseudoElement:"::before"}); }catch(e){}
+    });
+    // 생활의 기운 나무: 이전 높이 → 새 높이
+    app.querySelectorAll("[data-lkey]").forEach(el=>{
+      const from = prevL.get(el.dataset.lkey); if(!from || from===el.style.transform) return;
+      el.animate([{transform:from},{transform:el.style.transform}], {duration:700, easing:"cubic-bezier(.2,.8,.2,1)"});
     });
     // 골드 막대: 이전 길이 → 새 길이
     app.querySelectorAll("[data-bkey]").forEach(el=>{
@@ -3774,6 +3862,7 @@ document.addEventListener("click", e=>{
     case "setting": S.settings[b.dataset.k]=!S.settings[b.dataset.k]; commit(); break;
     case "life-use": { const now=Date.now(), st=lifeStatus(now); S.life={energy:Math.max(0, Math.round((st.exact-LIFE_USE)*1000)/1000), ts:now}; flash("use"); commit(); break; }
     case "life-save": lifeSave(); break;
+    case "life-open": ui.lifeOpen = !ui.lifeOpen; render(); break;
     case "add": { const id2="c"+Date.now().toString(36); const next=Math.max(0,...S.roster.map(c=>c.chaNum))+1; S.roster.push({id:id2,name:"새 캐릭터",job:"",level:1710,chaNum:next}); commit(); setTimeout(()=>{ const el=document.getElementById("r-name-"+id2); el&&el.select(); },0); break; }
     case "del": if(ui.armDel!==id){ ui.armDel=id; render(); } else { S.roster=S.roster.filter(c=>c.id!==id); delete S.progress[id]; ui.armDel=null; commit(); } break;
   }
