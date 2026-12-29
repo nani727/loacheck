@@ -198,6 +198,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (min-width:640px){.tool .t{display:inline}}
 /* ── 캐릭터 선택 (누르면 그 캐릭터 숙제가 맨 위로) ── */
 .picker{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* 일일 숙제 카드와 바로가기 사이 = 바로가기 버튼끼리의 간격 8px (판 사이 28px에서 20px 당김, 2026-12-29). 좁은 화면 주간 탭은 바로가기가 맨 위라 제외 */
+.board[data-view="daily"]>.panel-daily+.picker{margin-top:-20px}
+@media (min-width:1040px){.board>.panel-daily+.picker{margin-top:-20px}}
 .brand-home{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;display:block;line-height:0}
 /* 로고: 라이트 모드 = 눈 뜬 캐릭터, 다크 모드 = 눈 감은 캐릭터 */
 .logo{display:block;width:auto}
