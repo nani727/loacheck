@@ -285,7 +285,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .gauge::before{transition:width .3s ease}
 /* 바로가기 안의 일일 숙제: 겹친 원형 게이지 (2026-12-28, 시안 3 '큰 원'). 바깥 = 모험가 의뢰, 안쪽 = 휴식 게이지, 12시부터 시계방향.
    버튼을 누르면 캐릭터 선택, 이미 고른 버튼이면 의뢰 한 번 완료. 원의 칸을 누르면 그 칸까지 한 번에 줄거나 늘어남 */
-.picker{container-type:inline-size}
+.picker{container:picker/inline-size}
 .pick.big{padding:12px 14px;align-items:stretch;gap:10px}
 .pick.big .pkl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .pick.big .pick-txt{flex:none;max-width:100%}
@@ -318,8 +318,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rlegend{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .rlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
 /* 폭이 좁으면 색 이름표를 숨기고, 휴대폰은 이름 → 원 → 스펙 현황 순서로 세로로 */
-@container (max-width:980px){.rlegend{display:none}.rings{width:88px}.rings .rnum{font-size:20px}}
-@container (max-width:640px){
+@container picker (max-width:980px){.rlegend{display:none}.rings{width:88px}.rings .rnum{font-size:20px}}
+@container picker (max-width:640px){
   .pick.big{flex-direction:column;align-items:center;gap:8px;padding:9px 8px}
   .pick.big .pkl{display:contents}
   .pick.big .pick-txt{align-self:stretch}
@@ -1339,6 +1339,45 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .gs-bar:has(i){background:none}
 .gs-bar i{flex:var(--w) 1 0;min-width:3px;background:var(--g-line)}
 @media (max-width:480px){.gshare{gap:6px 14px}}
+/* ── UI 편집 모드 (2026-12-30): 테두리를 끌어 크기 조절. 저장된 크기는 <style id="ue-css">가 입힘 ── */
+.ue{position:fixed;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;--ue:#2F7FF0;overflow:hidden}
+.ue-on #app{padding-bottom:120px}
+.ue-on.ue-busy .ue{z-index:27}
+.ue-f{position:absolute;pointer-events:none;border:1.5px solid var(--ue)}
+.ue-f.uf-hover{border-style:solid;opacity:.75}.ue-f.uf-mate{border:1px dashed var(--ue);opacity:.7}.ue-f.uf-sub{border-color:#E0752D}
+.ue-f>b{position:absolute;left:-1.5px;bottom:100%;padding:2px 7px;background:var(--ue);color:#fff;font-size:11.5px;font-weight:600;line-height:1.4;white-space:nowrap;border-radius:4px 4px 0 0}
+.ue-f.uf-in>b{bottom:auto;top:0;border-radius:0 0 4px 0}.ue-f.uf-sub>b{background:#C25E1B}
+.ue-f i{position:absolute;width:11px;height:11px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:1.5px solid #5A6475;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.ue-f.uf-page{border:0;border-left:2px dashed var(--ue);border-right:2px dashed var(--ue);opacity:.8}
+.ue-g{position:absolute;pointer-events:none;background:repeating-linear-gradient(var(--d,180deg),#FF5A3C 0 5px,transparent 5px 9px)}
+.ue-m{position:absolute;pointer-events:none;border:1px solid var(--ue);background:color-mix(in srgb,var(--ue) 16%,transparent)}
+.ue-t{position:absolute;pointer-events:none;padding:5px 9px;border-radius:7px;background:rgba(20,24,34,.94);color:#fff;font-size:12.5px;font-weight:600;line-height:1.45;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ue-t em{font-style:normal;color:#FFB09E;display:block}
+.ue-bar{position:fixed;z-index:28;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;width:max-content;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:14px;background:var(--bg);color:var(--fg);border:1px solid var(--line-strong);box-shadow:0 12px 36px rgba(0,0,0,.38);font-size:13px}
+.ue-bar .tool{height:34px;background:transparent;color:var(--fg);white-space:nowrap}.ue-bar .tool:hover:not(:disabled){border-color:var(--accent)}
+.ue-bar .tool.on{background:var(--accent-soft);color:var(--accent-fg);border-color:var(--accent)}
+.ue-bar .tool.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.ue-bar .nm{font-weight:700;min-width:104px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ue-bar label{display:flex;align-items:center;gap:5px;color:var(--muted);white-space:nowrap}
+.ue-bar input{width:58px;height:34px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--fg);font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:0 7px}
+.ue-bar input:disabled{opacity:.4}
+.ue-bar .sep{width:1px;height:22px;background:var(--line-strong)}
+.ue-say{position:fixed;z-index:29;left:50%;bottom:128px;transform:translateX(-50%);padding:8px 14px;border-radius:9px;background:rgba(20,24,34,.94);color:#fff;font-size:13px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s;max-width:calc(100vw - 32px)}
+.ue-say.show{opacity:1}
+.ue-help{position:fixed;z-index:28;left:50%;bottom:122px;transform:translateX(-50%);width:min(660px,calc(100vw - 32px));max-height:calc(100vh - 220px);overflow:auto;padding:14px 18px;border-radius:14px;background:var(--bg);color:var(--fg);border:1px solid var(--line-strong);box-shadow:0 12px 36px rgba(0,0,0,.38);font-size:13px}
+.ue-help h3{margin:0 0 8px;font-size:15px}.ue-help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.ue-help dt{font-weight:700;white-space:nowrap}.ue-help dd{margin:0;color:var(--muted)}
+.ue-menu{position:fixed;z-index:29;min-width:190px;padding:5px;border-radius:10px;background:var(--bg);color:var(--fg);border:1px solid var(--line-strong);box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.ue-menu button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:6px;font-size:13px;display:flex;justify-content:space-between;gap:18px}.ue-menu button:hover:not(:disabled){background:var(--accent-soft)}.ue-menu button:disabled{opacity:.4}.ue-menu small{color:var(--muted)}
+:is(.ue-bar,.ue-help,.ue-menu)[hidden]{display:none}
+.ue-m.gh{border:1.5px dashed var(--ue);border-radius:12px;background:color-mix(in srgb,var(--ue) 20%,transparent)}
+.ue-l{position:absolute;pointer-events:none;border-radius:2px;background:var(--ue);box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 10px var(--ue)}
+/* 바꾼 배치: 줄(.uer) 안에 세로줄(.uec)이 나란히, 그 안에 칸이 위에서 아래로 (ueArrange) */
+.uea{display:flex;flex-direction:column;min-width:0;width:100%}
+.uer{display:flex;flex-wrap:wrap;column-gap:var(--ug,14px);row-gap:14px;align-items:flex-start}
+.uec{display:flex;flex-direction:column;gap:14px;min-width:0;flex:none}
+.uec>*{min-width:0}
+.uea[data-pg="spec2"]{--ug:20px}
+.uea-rest{display:contents!important}
 </style>
 </head>
 <body>
@@ -1442,7 +1481,7 @@ function freshState(){
     cookie:{energy:COOKIE_MAX, ts:Date.now()},
     lastDaily: loaDay(), lastWeekly: loaDay(), updatedAt: Date.now(), apiKey: "",
     specs: {}, specHistory: {weekStart: weekStart(loaDay()), base: {}, archive: [], s2: null},
-    spec2: null,
+    spec2: null, layout: null,
     inv: {rows: INV_DEFAULT.map(r=>({...r})), counts: {}} };
 }
 function normalize(d){
@@ -1466,6 +1505,7 @@ function normalize(d){
       archive: Array.isArray(d.specHistory?.archive) ? d.specHistory.archive : [],
       s2: (d.specHistory?.s2 && typeof d.specHistory.s2==="object") ? d.specHistory.s2 : null },   // 등급·연마·각인·보석의 이번 주 시작값
     spec2: (d.spec2 && typeof d.spec2==="object") ? d.spec2 : null,   // 등급·연마·세부효과·각인·보석 (웹만) {chars:{id:{eq,ac,engr,engrN}}, exp:{engr,gems}}
+    layout: normLayout(d.layout),   // UI 편집으로 바꾼 칸 크기·자리 (웹만)
     inv: normInv(d.inv) };
 }
 // 큐브&지옥 (화면은 2026-12-22 삭제. 예전 기록이 지워지지 않게 저장값만 그대로 보관): 행 이름은 원정대 공통(rows), 개수는 캐릭터별(counts[캐릭터 id][행 id])
@@ -1677,7 +1717,7 @@ function raidPlay(st, n){
     cards.forEach(el=>{ const p = (+el.style.getPropertyValue("--p") + n - 1) % n;
       el.style.setProperty("--p", p); el.style.zIndex = n-p; el.classList.toggle("bk", p>0); });
     cards.forEach(el=>{
-      const a = before.get(el), b = el.getBoundingClientRect(), dx = a.left-b.left, dy = a.top-b.top;
+      const a = before.get(el), b = el.getBoundingClientRect(), cz = cssZoom(el), dx = (a.left-b.left)/cz, dy = (a.top-b.top)/cz;
       // 앞장이 뒤로 가는 것과 동시에 뒷장이 앞으로 옴 (서로 엇갈리는 중간에 앞뒤 순서가 바뀜)
       const t = {duration:460, easing:"cubic-bezier(.4,0,.2,1)"};
       if(el===f) el.animate([{transform:`translate(${dx}px,${dy}px)`, zIndex:n+1}, {zIndex:n+1, offset:.5}, {zIndex:0, offset:.5}, {transform:"translate(0,0)", zIndex:0}], t);
@@ -1795,6 +1835,7 @@ onAuthStateChanged(auth, user=>{
     loadTimer = setTimeout(()=>setSync("slow"), 10000);
     unsub = onSnapshot(docRef, {includeMetadataChanges:true}, onSnap, ()=>{ clearTimeout(loadTimer); setSync("error"); });   // 앱과 같게: 서버 연결 신호도 받음
   }
+  if(!user) ueClose(false);
   render();
 });
 
@@ -3028,13 +3069,13 @@ function s2Morph(el, open){
   const {side, k} = el.dataset, name = s2Name(side, k);
   el.querySelectorAll(".s2-ghost").forEach(x=>x.remove());
   el.getAnimations({subtree:true}).forEach(a=>a.cancel());
-  const base = () => el.getBoundingClientRect();
-  const snap = () => { const b = base(), m = new Map(); el.querySelectorAll("[data-fly]").forEach(x=>{ const r = x.getBoundingClientRect(); m.set(x.dataset.fly, {x, l:r.left-b.left, t:r.top-b.top, w:r.width, h:r.height}); }); return m; };
+  const base = () => el.getBoundingClientRect(), cz = cssZoom(el);
+  const snap = () => { const b = base(), m = new Map(); el.querySelectorAll("[data-fly]").forEach(x=>{ const r = x.getBoundingClientRect(); m.set(x.dataset.fly, {x, l:(r.left-b.left)/cz, t:(r.top-b.top)/cz, w:r.width/cz, h:r.height/cz}); }); return m; };
   const bw = () => el.querySelector(".s2-line .s2-badge").offsetWidth;
   const h0 = el.offsetHeight, from = snap(), w0 = bw(), oldMore = el.querySelector(".s2-more"), oldDots = el.querySelector(".s2-line .s2-dots");
   from.forEach(f=>{ const g = f.x.cloneNode(true), c = getComputedStyle(f.x); g.removeAttribute("id"); g.removeAttribute("data-fly"); g.classList.add("s2-ghost");
     Object.assign(g.style, {width:f.w+"px", height:f.h+"px", fontSize:c.fontSize, fontWeight:c.fontWeight, fontFamily:c.fontFamily, fontVariantNumeric:"tabular-nums", color:c.color, textAlign:c.textAlign, border:"0", borderRadius:c.borderRadius, background:c.background}); f.g = g; });
-  const dots = oldDots?.cloneNode(true), db = oldDots && (()=>{ const r = oldDots.getBoundingClientRect(), b = base(); return [r.left-b.left, r.top-b.top, r.width]; })();
+  const dots = oldDots?.cloneNode(true), db = oldDots && (()=>{ const r = oldDots.getBoundingClientRect(), b = base(); return [(r.left-b.left)/cz, (r.top-b.top)/cz, r.width/cz]; })();
   el.classList.toggle("on", open);
   el.innerHTML = s2Line(side, k, name, open) + (open ? s2More(side, k, name) : "");
   const h1 = el.offsetHeight, to = snap(), w1 = bw();
@@ -3353,6 +3394,10 @@ function settingsSheet(){
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">계정</h3><div class="group">
       <div class="opt"><div><b>${esc(ui.user?.email||"")}</b><small>${SYNC_TEXT[syncState]}</small></div><button class="tool" data-act="logout">로그아웃</button></div>
     </div></div>
+    <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">화면 배치</h3><div class="group">
+      <div class="opt"><div><b>UI 편집</b><small>${innerWidth>=UE_MIN ? "칸을 마우스로 끌어 옮기고, 테두리를 끌어 크기를 바꿔요. 계정에 저장되어 다른 PC에서도 같아요" : "창을 넓혀 주세요. PC처럼 넓은 화면(폭 1040px 이상)에서만 쓸 수 있어요"}</small></div>
+        ${S.layout ? `<button class="tool" data-act="ue-reset">${ui.armDel==="ue" ? "한 번 더 누르면 초기화" : "처음 상태로"}</button>` : ""}<button class="tool" data-act="ue-open" ${innerWidth>=UE_MIN?"":"disabled"}>${UE ? "계속 편집" : "UI 편집"}</button></div>
+    </div></div>
     <div><h3 style="margin:0 0 6px;font-size:13px;color:var(--accent-fg)">화면 테마 <span style="color:var(--muted);font-weight:400">(이 기기에만 저장)</span></h3><div class="group">
       <div class="opt pal-opt"><div><b>배경</b><small>산호초 바다 · 사막의 밤 · 크리스마스 · 숲속 시냇물 · 테카포 호수 · 은행나무 길 · 자개 매화: 그림이 스크롤을 따라 천천히 움직이고, 카드와 메뉴 탭이 유리처럼 비쳐요. 색상표 1~5는 고른 배경에 맞는 색으로 바뀌어요</small></div>
         <div class="look-btns">${[["plain","기본"],["reef","산호초 바다"],["desert","사막의 밤"],["xmas","크리스마스"],["forest","숲속 시냇물"],["tekapo","테카포 호수"],["ginkgo","은행나무 길"],["najeon","자개 매화"]].map(([v,n])=>`<button class="tool ${LOOK.bg===v?"on":""}" data-act="look-bg" data-v="${v}" aria-pressed="${LOOK.bg===v}">${n}</button>`).join("")}</div></div>
@@ -3659,6 +3704,654 @@ addEventListener("resize", ()=>{ if(bgEl) moveBg(); });
 new ResizeObserver(()=>{ if(bgEl && !bgTick){ bgTick = true; requestAnimationFrame(moveBg); } }).observe(document.documentElement);
 applyLook();
 
+/* ───────────── UI 편집 모드 (2026-12-30): 칸을 끌어서 옮기고, 테두리를 끌어서 크기 조절 (파워포인트 방식) ─────────────
+   저장: S.layout = { arr, order, "<칸>" 또는 "<칸>:<캐릭터 id>": {w,h,x,y,z,f} } (모두 원래대로면 null). 계정에 저장, 폭 1040px 이상에서만 적용.
+     arr   {main|spec2|fusion2|pal: [ {c:[ {w,x,b:["칸",…]} ]} ]} = 화면별 배치. 줄(행) → c 나란한 세로줄(너비 w%, 왼쪽 여백 x%) → b 위에서 아래로 놓인 칸
+     order [캐릭터 id…] = 바로가기 버튼·스펙 현황 캐릭터 고르기의 순서
+     w 너비(여러 개가 놓인 칸은 %, page·lw·week는 px) · h 최소 높이(px) · y 위 여백(px) · x,y(lw) 떠 있는 자리(화면 %, px)
+     z 사용자가 고른 내용 크기(배율) · f 칸에 내용이 들어가도록 자동으로 줄인 배율(1 이하). 실제 배율 = z×f
+   화면을 다시 그려도(render) 유지됨: 배치는 ueArrange가 그린 직후 칸을 옮겨 담고, 크기는 <style id="ue-css"> 한 장으로 입힘.
+   새 칸을 편집할 수 있게 하려면 UE_DEF에 한 줄 추가 (t:"sec"이면 UE_ROWS에도).
+     t: sec 옮길 수 있는 큰 칸 / flow 여러 개가 줄바꿈되며 놓임 / scale 통째로 확대·축소 / px 너비를 px로 / page 화면 폭 / lw 생활의 기운. up = 이 칸을 품은 바깥 칸. fw = 이 너비(px)보다 좁아지면 글자끼리 겹치므로 내용을 줄임 */
+const UE_MIN = 1040, UE_ON = "@media (min-width:1040px)", UE_DOCK = "(min-width:1720px) and (min-height:620px)";
+const UE_DEF = [
+  {k:"expd", page:"main", t:"sec", name:"일일 숙제", src:'.card[data-card="expd"]', min:330},
+  {k:"pickbox", page:"main", t:"sec", name:"바로가기 묶음", src:".picker", noH:1, min:240},
+  {k:"wexpd", page:"main", t:"sec", name:"주간 숙제", src:'.card[data-card="wexpd"]', min:300},
+  {k:"cardbox", page:"main", t:"sec", name:"주간 캐릭터 카드 묶음", src:".panel-weekly", noH:1, min:310},
+  {k:"pick", page:"main", t:"flow", name:"바로가기", sel:".picker>.pick", attr:"data-id", box:".picker", up:"pickbox", n:3, gap:8, min:180, cell:205},
+  {k:"wcard", page:"main", t:"flow", name:"주간 캐릭터 카드", sel:".panel-weekly>.cards>.card", attr:"data-card", box:".panel-weekly>.cards", up:"cardbox", n:2, gap:28, min:260, cell:320, tall:":not(.done)"},
+  {k:"lw", page:"main", t:"lw", name:"생활의 기운", sel:".lw .lw-box", min:180, max:620},
+  {k:"rings", page:"main", t:"scale", name:"원형 게이지", sel:".picker .rings", up:"pick"},
+  {k:"raids", page:"main", t:"scale", name:"레이드 그림", sel:".panel-weekly .raids", up:"wcard"},
+  {k:"fr", page:"main", t:"scale", name:"가디언 프론티어", sel:".panel-weekly .fr", up:"wcard"},
+  {k:"sexp", page:"spec2", t:"sec", name:"원정대 스펙", src:".page.s2>.s2x:not(.rl)", fold:1, min:330},
+  {k:"ladder", page:"spec2", t:"sec", name:"레이드 입장표", src:".page.s2>.s2x.rl", fold:1, min:480, fw:560},
+  {k:"scardbox", page:"spec2", t:"sec", name:"캐릭터 고르기 묶음", src:".spec-grid.one", noH:1, min:230},
+  {k:"scard", page:"spec2", t:"flow", name:"캐릭터 고르기", sel:".spec-grid.one>.spec-card", attr:"data-id", group:1, box:".spec-grid.one", up:"scardbox", n:3, gap:8, min:210, cell:240, fw:300},
+  {k:"seq", page:"spec2", t:"sec", name:"장비", src:".s2-left>.s2-list", min:400, fw:430},
+  {k:"sengr", page:"spec2", t:"sec", name:"각인", src:".s2-left>.s2-engr", min:360},
+  {k:"sac", page:"spec2", t:"sec", name:"장신구", src:".s2-right>.s2-list", min:400, fw:430},
+  {k:"sark", page:"spec2", t:"sec", name:"아크그리드", src:".s2-right>.s2-ark", min:400, fw:430},
+  {k:"fcmp", page:"fusion2", t:"sec", name:"제작 vs 구매", src:".page.f2>section:nth-of-type(1)", min:330},
+  {k:"frec", page:"fusion2", t:"sec", name:"제작법", src:".page.f2>section:nth-of-type(2)", min:300},
+  {k:"fres", page:"fusion2", t:"sec", name:"계산 결과", src:".page.f2>section:nth-of-type(3)", min:300},
+  {k:"week", page:"history", t:"px", name:"한 주 기록", sel:".hist-track>.hist-week", def:300, min:220, max:900},
+  {k:"pdrop", page:"pal", t:"sec", name:"사진 넣는 곳", src:".page.pw>.pw-drop", min:260},
+  {k:"photobox", page:"pal", t:"sec", name:"사진 묶음", src:".pw-grid", noH:1, min:240},
+  {k:"photo", page:"pal", t:"flow", name:"사진", sel:".pw-grid>.pw-item", box:".pw-grid", up:"photobox", group:1, noH:1, n:4, gap:10, min:110, cell:160},
+  {k:"pgmain", page:"main", t:"page", name:"화면 전체 폭", sel:".board", def:1240},
+  {k:"pgspec", page:"spec2", t:"page", name:"화면 전체 폭", sel:".page.s2", def:1060},
+  {k:"pgcalc", page:"fusion2", t:"page", name:"화면 전체 폭", sel:".page.f2", def:760},
+  {k:"pgpal", page:"pal", t:"page", name:"화면 전체 폭", sel:".page.pw", def:1520},
+];
+UE_DEF.forEach(d=>{ if(d.t==="sec") d.sel = `[data-sec="${d.k}"]`; });
+// 처음 배치 (지금 화면과 같음). 글자 하나 = 한 줄을 다 쓰는 칸, 배열 = 나란한 세로줄들
+const UE_ROWS = Object.fromEntries(Object.entries({main:["expd","pickbox","wexpd","cardbox"], spec2:["sexp","ladder","scardbox",[["seq","sengr"],["sac","sark"]]], fusion2:["fcmp","frec","fres"], pal:["pdrop","photobox"]})
+  .map(([p, rows])=>[p, rows.map(x=>({c: typeof x==="string" ? [{w:100, b:[x]}] : x.map(b=>({w:100/x.length, b}))}))]));
+const UE_GAPS = {main:[14,14], spec2:[18,20], fusion2:[14,14], pal:[18,14]};   // [줄 사이, 옆 칸 사이] px
+const UE_NEAR = {"expd>pickbox":8, "pickbox>wexpd":28, "wexpd>cardbox":12};     // 처음 순서일 때의 간격
+const UE_BY = Object.fromEntries(UE_DEF.map(d=>[d.k, d]));
+const cssZoom = el => el?.currentCSSZoom || 1;   // 크기를 줄인 칸 안에서는 화면에서 잰 px를 이 값으로 나눠야 맞음
+const UE_LIM = {w:[3,3000], h:[20,4000], x:[0,97], y:[0,2000], z:[.4,3], f:[.4,1]}, UE_DFL = {x:0, y:0, z:1, f:1};
+const ueR3 = n => Math.floor(n*1000 + 1e-6)/1000;
+// 배치 검사: 모르는 칸·겹친 칸은 버리고, 빠진 칸(나중에 새로 생긴 칸 등)은 맨 아래에. 처음 배치와 같으면 null
+function normRows(page, rows){
+  const all = UE_ROWS[page].flatMap(r=>r.c.flatMap(c=>c.b)), seen = new Set(), out = [];
+  for(const r of Array.isArray(rows) ? rows : []){
+    const c = (Array.isArray(r?.c) ? r.c : []).map(o=>({w:Math.max(8, Math.min(100, Number(o?.w)||100)), x:Math.max(0, Math.min(92, Number(o?.x)||0)), b:(Array.isArray(o?.b) ? o.b : []).filter(k=>all.includes(k) && !seen.has(k) && seen.add(k))})).filter(o=>o.b.length);
+    if(!c.length) continue;
+    const sum = c.reduce((a,o)=>a+o.w+o.x, 0), q = sum>100.01 ? 100/sum : 1;
+    if(c.length===1) c[0].b.forEach(k=>out.push({c:[{w:c[0].w, x:c[0].x, b:[k]}]})); else out.push({c:c.map(o=>({...o, w:o.w*q, x:o.x*q}))});   // 한 세로줄뿐인 줄은 칸마다 따로
+  }
+  all.filter(k=>!seen.has(k)).forEach(k=>out.push({c:[{w:100, x:0, b:[k]}]}));
+  out.forEach(r=>r.c.forEach(o=>{ o.w = ueR3(o.w); o.x = ueR3(o.x); if(o.x<.05) delete o.x; }));
+  const plain = l => JSON.stringify(l.map(r=>r.c.map(o=>[ueR3(o.w), o.x||0, o.b])));
+  return plain(out)===plain(UE_ROWS[page]) ? null : out;
+}
+// 저장된 값 검사 + 기본값과 같은 항목 빼기. 남는 게 없으면 null
+function normLayout(v){
+  if(!v || typeof v!=="object") return null;
+  const out = {};
+  for(const [key, o] of Object.entries(v)){
+    const [k, id] = key.split(":");
+    if(!UE_BY[k] || !/^\w+(:[\w-]+)?$/.test(key) || !o || typeof o!=="object") continue;
+    const r = {};
+    for(const [p, [lo, hi]] of Object.entries(UE_LIM)){
+      if(o[p]==null || !Number.isFinite(Number(o[p]))) continue;
+      const n = ueR3(Math.max(lo, Math.min(hi, Number(o[p]))));
+      if(id || k==="lw" && p==="x" || UE_DFL[p]!==n) r[p] = n;   // 한 칸만 따로 바꾼 값은 1이라도 남겨야 묶음 값을 이김
+    }
+    if(Object.keys(r).length) out[key] = r;
+  }
+  for(const [key, o] of Object.entries(out)) if(key.includes(":") && o.f===1 && !out[key.split(":")[0]]?.f){ delete o.f; if(!Object.keys(o).length) delete out[key]; }
+  const arr = {}; for(const p of Object.keys(UE_ROWS)){ const rows = v.arr?.[p] && normRows(p, v.arr[p]); if(rows) arr[p] = rows; }
+  if(Object.keys(arr).length) out.arr = arr;
+  const order = Array.isArray(v.order) ? [...new Set(v.order.map(String).filter(x=>/^[\w-]+$/.test(x)))] : [];
+  if(order.length) out.order = order;
+  return Object.keys(out).length ? out : null;
+}
+const ueRows = (L, page) => L?.arr?.[page] || UE_ROWS[page];
+// 그린 직후: 큰 칸에 이름표(data-sec)를 붙이고, 바꾼 배치가 있거나 편집 중이면 줄·세로줄 상자에 옮겨 담음
+function ueArrange(app){
+  const page = ui.page, sec = {}; if(!UE_ROWS[page]) return;
+  for(const d of UE_DEF) if(d.t==="sec" && d.page===page){ const el = app.querySelector(d.src); if(el){ sec[d.k] = el; el.dataset.sec = d.k; } }
+  if(innerWidth<UE_MIN || !(S.layout?.arr?.[page] || UE)) return;
+  const root = app.querySelector(page==="main" ? ".board" : ".page"), first = Object.values(sec)[0]; if(!root || !first) return;
+  let at = first; while(at.parentElement!==root) at = at.parentElement;
+  const div = (cls, data) => { const e = document.createElement("div"); e.className = cls; Object.assign(e.dataset, data); return e; };
+  const box = div("uea", {pg:page}), [rg] = UE_GAPS[page]; at.after(box); if(at!==first) at.classList.add("uea-rest");
+  let prev = "";
+  ueRows(UE?.drag ? UE.L : S.layout, page).forEach((r, ri)=>{
+    const row = div("uer", {row:ri});
+    r.c.forEach((c, ci)=>{ const els = c.b.map(k=>sec[k]).filter(Boolean); if(!els.length) return; const col = div("uec", {col:`${ri}-${ci}`}); col.append(...els); row.append(col); });
+    if(!row.childElementCount) return;
+    const one = r.c.length===1 ? r.c[0].b[0] : "*"; if(prev) row.style.marginTop = (UE_NEAR[`${prev}>${one}`] ?? rg) + "px"; prev = one;
+    box.append(row);
+  });
+  root.querySelector(".s2-cols")?.remove();
+}
+function ueCss(L){
+  const css = [], dock = [], arr = p => L.arr?.[p] || UE && UE_ROWS[p], px = n => `${+n.toFixed(2)}px`, I = "!important";
+  const one = (d, id) => `:root ${d.sel}[${d.attr}="${d.attr==="data-card" ? "w-" : ""}${id}"]`;
+  const lw = L.lw?.w;
+  for(const p of Object.keys(UE_ROWS)){ const rows = arr(p); if(!rows) continue; const g = UE_GAPS[p][1];
+    rows.forEach((r, ri)=>r.c.forEach((c, ci)=>css.push(`.uea[data-pg="${p}"] [data-col="${ri}-${ci}"]{width:calc(${c.w}% - ${+(g*(1-c.w/100)).toFixed(3)}px);min-width:min(100%,${Math.max(...c.b.map(k=>UE_BY[k].min))*.6}px)${c.x ? `;margin-left:calc(${c.x}% + ${+(g*c.x/100).toFixed(3)}px)` : ""}}`))); }
+  L.order?.forEach((id, i)=>css.push(`:root :is(.picker>.pick,.spec-grid.one>.spec-card)[data-id="${id}"]{order:${i-99}}`));
+  for(const d of UE_DEF){
+    const g = L[d.k], ids = d.attr && !d.group ? Object.keys(L).filter(x=>x.startsWith(d.k+":")).map(x=>x.slice(d.k.length+1)) : [];
+    if(!g && !ids.length && !(d.cell && arr(d.page))) continue;
+    const base = `:root ${d.sel}`;
+    if(d.t==="page"){ css.push(`${base}{max-width:${d.k==="pgmain" ? `var(--ue-pw)` : px(g.w)}${I}}`);
+      if(d.k==="pgmain"){ css.push(`:root{--ue-pw:${px(g.w)}}`); dock.push(`:root{--ue-pw:min(${px(g.w)},calc(100vw - ${2*((lw||232)+42)}px))}`); }
+      continue; }
+    if(d.t==="scale"){ css.push(`${base}{zoom:${g.z||1}${I}}`); continue; }
+    if(d.t==="px"){ if(g.w) css.push(`${base}{flex-basis:${px(g.w)}${I}}`); }
+    if(d.t==="lw"){ const z = g.z||1; if(z!==1) css.push(`${base}{zoom:${z}}`);
+      if(g.f) css.push(`:root .lw-box .lw-art{width:${+(g.f*100).toFixed(2)}%;align-self:center}`);   // 나무가 늘 상자 폭을 채우므로, 높이를 줄이면 글자 대신 나무를 줄임
+      if(g.w){ css.push(`:root .lw:not(.x) .lw-box{width:${px(g.w/z)}}`); dock.push(`:root .lw{--w:min(${px(g.w)},calc((100vw - var(--ue-pw,1240px) + 32px)/2 - 28px))}:root .lw:not(.x) .lw-box{width:auto}`); }
+      if(g.h) dock.push(`${base}{min-height:${px(g.h/z)}}`);
+      if(g.x!=null) dock.push(`:root .lw{right:auto;left:min(${g.x}vw,calc(100vw - var(--w)));top:max(calc(var(--top-h,68px) + 4px),${px(g.y||0)})}`);
+      continue; }
+    const w = (o, z=1) => d.t==="flow" ? `calc(${o.w}% - ${+(d.gap*(1-o.w/100)/z).toFixed(3)}px)` : `${o.w}%`;   // 줄인 칸 안의 px도 줄어들므로 배율로 나눔
+    const rule = (s, o) => { const z = (o.z||1)*(o.f||1), r = [];
+      if(z!==1) r.push(`zoom:${+z.toFixed(4)}`);
+      if(o.w && d.t==="flow") r.push(`width:${w(o, z)}`, "max-width:none", `min-width:min(100%,${d.min}px)`);   // 창이 좁아지면 이 폭 밑으로는 안 줄고 다음 줄로 넘어감
+      if(o.y) r.push(`margin-top:${px(o.y/z)}`);
+      if(r.length) css.push(`${s}{${r.map(x=>x+I).join(";")}}`);
+      if(o.h && !d.noH) css.push(`${s}${d.tall||""}${d.fold ? `:has(>.s2x-head[aria-expanded="true"])` : ""}{min-height:${px(o.h/z)}${I}}`); };
+    if(d.t==="flow" && [g, ...ids.map(i=>L[d.k+":"+i])].some(o=>o?.w)){
+      css.push(`:root ${d.box}{display:flex${I};flex-flow:row wrap${I}}`, `${base}{flex:0 0 auto${I}}`);
+      if(!g?.w) css.push(`${base}{width:${w({w:+(100/d.n - .001).toFixed(3)})}}`);
+    } else if(d.cell && arr(d.page)) css.push(`:root ${d.box}{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(${d.cell}px,calc(${(100/d.n).toFixed(3)}% - ${d.gap}px))),1fr))${I}}`);   // 묶음이 좁아지면 한 줄에 놓이는 수가 줄어듦
+    if(d.k==="pick" && (arr("main") || css.some(x=>x.startsWith(":root .picker{")))){
+      css.push(`:root .picker{container-type:normal}:root .picker>.pick{container-type:inline-size}@container (max-width:330px){.rlegend{display:none}.rings{width:88px}.rings .rnum{font-size:20px}}@container (max-width:215px){.rings{width:70px}.rings .rnum{font-size:16px}}`);
+    }
+    if(g) rule(base, g); else if(!ids.length) continue;
+    ids.forEach(i=>rule(one(d, i), {...g, ...L[d.k+":"+i]}));
+  }
+  for(const p of ["main"]) if(arr(p)) css.push(`:root .card.expd{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(270px,calc(50% - 18px))),1fr))}`);
+  return css.length || dock.length ? `${UE_ON}{${css.join("\n")}}${dock.length ? `@media ${UE_DOCK}{${dock.join("\n")}}` : ""}` : "";
+}
+const ueStyle = document.head.appendChild(Object.assign(document.createElement("style"), {id:"ue-css"}));
+function ueApply(L){ const t = ueCss(L || {}); if(ueStyle.textContent!==t) ueStyle.textContent = t; }
+
+// 편집 중 상태. null이면 편집 모드가 아님
+let UE = null;
+const ueClone = o => JSON.parse(JSON.stringify(o || {}));
+const ueSame = (a, b) => keyOf(normLayout(a)||{})===keyOf(normLayout(b)||{});
+const ueDocked = () => matchMedia(UE_DOCK).matches;
+const ueId = (d, el) => d.attr && !d.group ? (el.getAttribute(d.attr)||"").replace(/^w-/, "") : "";
+const ueMembers = d => [...document.querySelectorAll("#app "+d.sel)].filter(el=>el.offsetParent || el.closest(".lw")?.checkVisibility?.() && el.offsetWidth);
+// 화면에 보이는 편집 칸 목록 {d, id, el, r}. r = 화면 위치
+function ueBlocks(){
+  return UE_DEF.filter(d=>d.page===ui.page).flatMap(d=>ueMembers(d).map((el, i)=>({d, id:ueId(d, el), i, el, r:ueRect(d, el)})));
+}
+function ueRect(d, el){ const r = el.getBoundingClientRect(); if(d.t!=="page") return {l:r.left, t:r.top, w:r.width, h:r.height};
+  const c = getComputedStyle(el), a = parseFloat(c.paddingLeft), b = parseFloat(c.paddingRight); return {l:r.left+a, t:r.top, w:r.width-a-b, h:r.height}; }
+const ueFind = s => { const d = UE_BY[s.k]; if(d.page!==ui.page) return; const all = ueMembers(d).map((el, i)=>({d, id:ueId(d, el), i, el, r:ueRect(d, el)})); return all.find(b=>b.id===s.id && b.i===s.i) || (s.id ? all.find(b=>b.id===s.id) : all[0]); };
+const ueSel = () => UE.sel.map(ueFind).filter(Boolean);
+const ueKey = b => (b.id && !UE.together) ? `${b.d.k}:${b.id}` : b.d.k;
+const ueGet = (L, b) => ({...L[b.d.k], ...(b.id ? L[`${b.d.k}:${b.id}`] : null)});
+const ueCont = b => { const p = b.d.t==="sec" ? b.el.closest(".uea") : b.el.parentElement, r = p.getBoundingClientRect(), c = getComputedStyle(p), a = parseFloat(c.paddingLeft)||0; return {l:r.left+a, w:r.width-a-(parseFloat(c.paddingRight)||0)}; };
+function uePut(L, b, prop, v){
+  const set = (key, x) => { const o = L[key] ||= {}; if(x==null) delete o[prop]; else o[prop] = x; };
+  if(b.id && UE.together) for(const k of Object.keys(L)) if(k.startsWith(b.d.k+":")) delete L[k][prop];   // '함께 조절'이면 따로 바꿔 둔 칸도 같은 크기로
+  set(ueKey(b), v);
+}
+const ueFolded = b => b.d.fold && b.el.querySelector(".s2x-head")?.getAttribute("aria-expanded")!=="true";
+// 어느 쪽 테두리를 끌 수 있는지
+function ueHandles(b){
+  switch(b.d.t){
+    case "sec": return ueFolded(b) || b.d.noH ? ["e","w"] : ["nw","n","ne","e","se","s","sw","w"];
+    case "flow": return b.d.noH ? ["e"] : ["e","se","s"];
+    case "scale": return ["e","se","s"];
+    case "lw": return ueDocked() ? ["e","w","se","sw","s"] : ["w"];
+    case "px": return ["e"];
+    default: return ["e","w"];
+  }
+}
+
+/* 칸 b의 크기를 W×H(px)로. 안 바꿀 쪽은 null */
+function ueSize(L, b, W, H, s, hx=0, mode=""){
+  const d = b.d, c = s.c;
+  if(W!=null){
+    if(d.t==="sec") ueColW(L, b, W, c.w, hx, mode); else W = Math.max(d.min||40, W);
+    if(d.t==="flow") uePut(L, b, "w", Math.min(100, (W + d.gap)/(c.w + d.gap)*100));
+    else if(d.t==="page"){ const w = Math.max(760, Math.min(document.documentElement.clientWidth, W + 32)); uePut(L, b, "w", Math.abs(w-d.def)<4 ? null : w); }
+    else if(d.t==="lw") uePut(L, b, "w", Math.min(d.max, ueDocked() && L.lw?.x==null ? Math.max(d.min, s.gut) : d.max, W));
+    else if(d.t==="px"){ W = Math.min(d.max, W); uePut(L, b, "w", Math.abs(W-d.def)<4 ? null : W); }
+  }
+  if(H!=null && !d.noH) uePut(L, b, "h", Math.max(24, H));
+  s.keep = W==null;
+  if(d.t==="sec" && W!=null) ueRefit(L, s.near ||= ueNear(L, b)); else if(UE_FIT(d)) ueFit(L, b, s);
+}
+const UE_FIT = d => ["sec","flow","lw"].includes(d.t) && !d.noH;
+// 큰 칸이 놓인 자리: 줄 r, 세로줄 번호 ci. L을 고칠 수 있게 처음 배치를 복사해 둠
+function ueAt(L, k){ const page = UE_BY[k].page, rows = (L.arr ||= {})[page] ||= ueClone({r:UE_ROWS[page]}).r; const ri = rows.findIndex(r=>r.c.some(c=>c.b.includes(k))), r = rows[ri]; return {rows, ri, r, ci:r.c.findIndex(c=>c.b.includes(k))}; }
+const ueColOf = (L, k) => { const page = UE_BY[k].page, r = ueRows(L, page).find(r=>r.c.some(c=>c.b.includes(k))); return {r, c:r.c.find(c=>c.b.includes(k)), i:r.c.findIndex(c=>c.b.includes(k))}; };
+const ueNear = (L, b) => ueColOf(L, b.d.k).r.c.flatMap(c=>c.b);   // 같은 줄의 칸들
+/* 세로줄 너비 바꾸기. 바로 붙은 옆 칸이 있으면 사이의 경계를 옮김(한쪽이 넓어지면 옆이 좁아짐), 빈자리가 있으면 빈자리부터.
+   mode: "both" 가운데 기준으로 양쪽, "solo" 옆 칸은 그대로 */
+function ueColW(L, b, W, cw, hx, mode){
+  const {r, ci} = ueAt(L, b.d.k), g = UE_GAPS[b.d.page][1], a = r.c, o = a[ci], n = a[ci+1], v = a[ci-1];
+  const lo = c => Math.min(45, (Math.max(...c.b.map(k=>UE_BY[k].min))*.62 + g)/(cw + g)*100), clamp = (x, l, h) => Math.max(Math.min(l, h), Math.min(h, x)), x0 = o.x||0;
+  let p = (W + g)/(cw + g)*100;
+  hx ||= ci && ci===a.length-1 && x0<.5 ? -1 : 1;
+  if(mode==="both" && a.length===1){ p = clamp(p, lo(o), 100); const mid = x0 + o.w/2; o.x = Math.max(0, Math.min(100-p, mid-p/2)); o.w = p; }
+  else if(hx>0){
+    if(n && (n.x||0)<.5 && mode!=="solo"){ const all = o.w + n.w; p = clamp(p, lo(o), all-lo(n)); n.w = all-p; }
+    else if(n){ const all = o.w + (n.x||0); p = clamp(p, lo(o), all); n.x = all-p; }
+    else p = clamp(p, lo(o), 100 - a.reduce((q,c)=>q + (c===o ? 0 : c.w) + (c.x||0), 0));
+    o.w = p;
+  } else {
+    if(v && x0<.5 && mode!=="solo"){ const all = o.w + v.w; p = clamp(p, lo(o), all-lo(v)); v.w = all-p; }
+    else { p = clamp(p, lo(o), o.w + x0); o.x = x0 + o.w - p; }
+    o.w = p;
+  }
+  if(a.length===1 && o.w>99.7){ o.w = 100; o.x = 0; }
+}
+// 너비가 바뀐 칸들(ks, 없으면 화면 전체)의 내용을 다시 맞춤. 안에 든 여러 칸(바로가기 버튼 등)도 함께
+function ueRefit(L, ks){
+  ueApply(L);
+  for(const d of UE_DEF){ if(d.page!==ui.page || !UE_FIT(d) || d.t==="lw") continue; const k = d.t==="sec" ? d.k : d.up; if(ks && !ks.includes(k)) continue;
+    if(d.t==="flow"){ const keys = Object.keys(L).filter(x=>x===d.k || x.startsWith(d.k+":")); if(!keys.length) continue; const t = UE.together; UE.together = true; const el = ueMembers(d)[0]; if(el && keys.length===1) ueFit(L, {d, id:"", el, all:1}, {}); UE.together = t; continue; }
+    const el = ueMembers(d)[0]; if(el) ueFit(L, {d, id:"", el}, {}); }
+}
+/* 내용이 칸을 넘치면 넘치지 않을 만큼 내용을 줄임 (파워포인트의 '넘치면 텍스트 크기 조정'). 자연스러운 높이와 거의 같으면 높이는 자동으로 */
+function ueFit(L, b, s){
+  const all = (b.all || b.id && UE.together || b.d.group ? ueMembers(b.d) : [b.el]).filter(e=>!b.d.tall || e.matches(b.d.tall)), els = all.length ? all : [b.el];
+  const h = ueFolded(b) ? null : ueGet(L, b).h ?? null;
+  const natural = f => { uePut(L, b, "f", f); ueApply(L);
+    els.forEach(e=>{ e.style.setProperty("min-height", "0", "important"); if(b.d.t==="flow") e.style.setProperty("align-self", "flex-start", "important"); });
+    let H = 0, over = 0;
+    els.forEach(e=>{ H = Math.max(H, e.getBoundingClientRect().height); over = Math.max(over, e.scrollWidth - e.clientWidth); });
+    els.forEach(e=>{ e.style.removeProperty("min-height"); e.style.removeProperty("align-self"); });
+    return {H, over}; };
+  const ok = r => (h==null || r.H<=h+1) && r.over<=1;
+  const top = b.d.fw ? Math.max(.5, Math.min(1, els[0].getBoundingClientRect().width/b.d.fw/(ueGet(L, b).z||1))) : 1;
+  const n1 = s.keep && s.n1 ? s.n1 : (s.n1 = natural(top));   // 높이만 끄는 동안에는 100%일 때의 높이가 그대로이므로 한 번만 잼
+  if(ok(n1)){ if(h!=null && h - n1.H < 9){ uePut(L, b, "h", null); s.auto = true; } uePut(L, b, "f", top<1 || b.id && !UE.together ? top : null); ueApply(L); return; }
+  // 넘친 비율로 어림잡아 두세 번 만에 맞춤 (잴 때마다 화면이 다시 배치되므로 횟수를 줄임)
+  const lo = b.d.t==="lw" ? .4 : .5; let f = top, m = n1, best = 0, pf = 0, pH = 0;
+  for(let i=0;i<5 && !best;i++){
+    const cut = pf && h!=null && m.over<=1 && pH-m.H>1 ? f - (m.H-h)*(pf-f)/(pH-m.H) - .004 : 1;   // 두 번째부터는 앞의 두 결과로 짐작
+    pf = f; pH = m.H;
+    f = Math.max(lo, Math.min(f - .008, cut<1 ? cut : f*Math.min(h!=null ? h/m.H : 1, m.over>1 ? Math.max(.8, b.el.clientWidth/(b.el.clientWidth + m.over)) : 1)));
+    m = natural(f); if(ok(m)) best = f; else if(f<=lo) break;
+  }
+  if(best && h!=null && h - m.H > 8){ const up = Math.min(top, best*(1 + (h/m.H - 1)*.7)); if(up>best+.01 && ok(natural(up))) best = up; }
+  if(!best){ m = natural(lo); best = lo; if(!ok(m)){ if(h!=null) uePut(L, b, "h", m.H); s.floor = true; } }
+  uePut(L, b, "f", best); ueApply(L);
+}
+const ueStart1 = b => { const t = b.d.t, c = t==="page" ? null : ueCont(b);
+  const s = {b, r:{...b.r}, c, o:ueGet(UE.L, b)};
+  if(t==="flow") s.col = UE.together || b.d.group ? Math.round((b.r.l - c.l)/(b.r.w + b.d.gap)) : 0;
+  if(t==="lw"){ const m = document.querySelector("#app .board").getBoundingClientRect(); s.gut = document.documentElement.clientWidth - m.right + 16 - 28; }
+  return s; };
+
+/* ── 기록: 되돌리기 / 다시 실행 / 저장 ── */
+function ueCommit(before){
+  if(ueSame(before, UE.L)){ UE.L = ueClone(S.layout); ueApply(UE.L); ueDraw(); return; }
+  UE.undo.push(ueClone(before)); if(UE.undo.length>100) UE.undo.shift(); UE.redo = [];
+  ueSave();
+}
+function ueSave(){ S.layout = normLayout(UE.L); UE.L = ueClone(S.layout); commit(); }
+function ueStep(from, to, word){ if(!UE[from].length) return ueSay(`${word} 없어요`); UE[to].push(ueClone(UE.L)); UE.L = UE[from].pop(); ueSave(); }
+function ueDo(fn){ const before = ueClone(UE.L); fn(UE.L); ueApply(UE.L); ueCommit(before); }
+let ueSayT = 0;
+function ueSay(t){ if(!UE) return; UE.say.textContent = t; UE.say.classList.add("show"); clearTimeout(ueSayT); ueSayT = setTimeout(()=>UE?.say.classList.remove("show"), 2600); }
+
+/* ── 선택한 칸에 한 번에 하는 일 (도구 막대·단축키·오른쪽 클릭) ── */
+const ueTargets = () => { const seen = new Set(); return ueSel().filter(b=>{ const k = ueKey(b); return !seen.has(k) && seen.add(k); }); };
+function ueZoom(step, abs){ const T = ueTargets().filter(b=>b.d.t==="scale" || UE_FIT(b.d)); if(!T.length) return;
+  ueDo(L=>T.forEach(b=>{ const s = ueStart1(b), z = Math.max(.5, Math.min(2.5, abs ?? Math.round(((ueGet(L, b).z||1) + step)*100)/100)); uePut(L, b, "z", z); if(b.d.t!=="scale") ueFit(L, b, s); })); }
+function ueReset(){ const T = ueTargets(); if(!T.length) return;
+  ueDo(L=>{ T.forEach(b=>{ delete L[ueKey(b)]; if(b.id && UE.together) for(const k of Object.keys(L)) if(k.startsWith(b.d.k+":")) delete L[k]; if(b.d.t==="sec") ueEven(L, b); }); ueRefit(L); }); ueSay("원래 크기로 돌렸어요"); }
+// 큰 칸 너비를 처음처럼: 혼자면 한 줄 전체, 나란히 있으면 똑같이 나눔
+function ueEven(L, b){ const {r} = ueAt(L, b.d.k); r.c.forEach(c=>{ c.w = 100/r.c.length; c.x = 0; }); }
+function ueAlign(a){ const T = ueTargets().filter(b=>b.d.t==="sec" && ueColOf(UE.L, b.d.k).r.c.length===1); if(!T.length) return;
+  ueDo(L=>T.forEach(b=>{ const {r} = ueAt(L, b.d.k), c = r.c[0]; c.x = a==="l" ? 0 : a==="c" ? (100-c.w)/2 : 100-c.w; })); }
+function ueMatch(w, h){ const [a, ...rest] = ueTargets(); if(!rest.length) return;
+  ueDo(L=>rest.forEach(b=>ueSize(L, b, w ? a.r.w : null, h ? a.r.h : null, ueStart1(b)))); }
+function ueCopy(){ const b = ueSel()[0]; if(!b) return; UE.clip = {w:b.r.w, h:b.r.h, z:ueGet(UE.L, b).z||1}; ueSay("크기를 복사했어요. 다른 칸을 고르고 Ctrl+Shift+V"); ueBar(); }
+function uePaste(){ const c = UE.clip, T = ueTargets(); if(!c || !T.length) return;
+  ueDo(L=>T.forEach(b=>{ if(b.d.t==="scale"){ uePut(L, b, "z", c.z); return; } if(!["page","px"].includes(b.d.t) && !b.d.noH) uePut(L, b, "z", c.z); ueSize(L, b, c.w, b.d.t==="page" || b.d.t==="px" ? null : c.h, ueStart1(b)); })); }
+function ueNudge(dw, dh){ const T = ueTargets(); ueDo(L=>T.forEach(b=>{ if(b.d.t==="scale"){ uePut(L, b, "z", Math.max(.5, Math.min(2.5, (ueGet(L, b).z||1) + (dw||dh)/200))); return; }
+  const hh = ueHandles(b); ueSize(L, b, dw ? b.r.w + dw : null, dh && hh.includes("s") ? b.r.h + dh : null, ueStart1(b)); })); }
+// 방향키: ↑↓ 다른 칸 위·아래로, ←→ 옆 칸과 자리 바꾸기(빈자리가 있으면 그 안에서 조금씩)
+function ueShift(dx, dy){
+  const b = ueTargets()[0]; if(!b) return; const t = b.d.t, k = b.d.k;
+  if(t==="lw"){ if(!ueDocked()) return; return ueDo(L=>{ const o = L.lw ||= {}; o.x = Math.max(0, Math.min(97, (o.x ?? b.r.l/innerWidth*100) + dx/innerWidth*100)); o.y = Math.max(0, (L.lw.y ?? b.r.t) + dy); }); }
+  if(b.d.order!==false && (k==="pick" || k==="scard")){ const id = b.el.getAttribute("data-id"), all = ueOrder(UE.L), i = all.indexOf(id), j = Math.max(0, Math.min(all.length-1, i + Math.sign(dx||dy)*(dx ? 1 : Math.max(1, Math.round((b.el.parentElement.clientWidth+8)/(b.r.w+8)))))); if(i===j) return;
+    all.splice(i, 1); all.splice(j, 0, id); return ueDo(L=>{ L.order = all; }); }
+  if(t!=="sec") return ueSay(UE_FIXED[k] || "이 칸은 크기만 바꿀 수 있어요");
+  const at = ueColOf(UE.L, k), rows = ueRows(UE.L, b.d.page), ri = rows.indexOf(at.r), n = at.r.c.length, bi = at.c.b.indexOf(k);
+  if(dx){
+    const next = at.r.c[at.i+1], room = dx<0 ? at.c.x||0 : next ? next.x||0 : 100 - at.r.c.reduce((q,c)=>q+c.w+(c.x||0), 0);
+    if(room>.2) return ueDo(L=>{ const {r, ci} = ueAt(L, k), c = r.c[ci], d = Math.max(-(c.x||0), Math.min(dx<0 ? 0 : room, dx/ueCont(b).w*100)); c.x = (c.x||0) + d; if(r.c[ci+1]) r.c[ci+1].x = Math.max(0, (r.c[ci+1].x||0) - d); });
+    const j = at.i + Math.sign(dx); if(j<0 || j>=n) return ueSay("더 옮길 자리가 없어요. 다른 칸 옆에 놓으려면 끌어서 옮겨 주세요");
+    return ueDrop(k, {type:"col", row:ri, col:dx<0 ? j : j+1});
+  }
+  if(n>1 && bi + Math.sign(dy) >= 0 && bi + Math.sign(dy) < at.c.b.length) return ueDrop(k, {type:"in", row:ri, col:at.i, i:dy<0 ? bi-1 : bi+2});
+  if(n>1) return ueDrop(k, {type:"row", row:dy<0 ? ri : ri+1});
+  if(dy<0 ? ri>0 : ri<rows.length-1) ueDrop(k, {type:"row", row:dy<0 ? ri-1 : ri+2});
+}
+
+/* ── 옮기기 ── */
+const UE_FIXED = {wcard:"캐릭터 카드는 완료하면 자동으로 정렬돼요. 묶음째로 옮길 수 있어요", week:"기록은 날짜 순서대로 놓여요. 크기만 바꿀 수 있어요", photo:"사진은 넣은 순서대로 놓여요. 묶음째로 옮길 수 있어요", rings:"안쪽 칸은 크기만 바꿀 수 있어요", raids:"안쪽 칸은 크기만 바꿀 수 있어요", fr:"안쪽 칸은 크기만 바꿀 수 있어요"};
+const ueOrder = L => { const base = [...S.roster].sort(bySlot).map(c=>c.id), o = (L.order||[]).filter(id=>base.includes(id)); return [...o, ...base.filter(id=>!o.includes(id))]; };
+// 칸 k를 t 자리에 넣은 새 배치. t: {type:"row",row} 새 줄로 / {type:"col",row,col} 그 줄에 나란히 / {type:"in",row,col,i} 세로줄 안에 위아래로. 자리가 좁으면 null
+function ueInsert(rows, k, t, cw, g){
+  rows = JSON.parse(JSON.stringify(rows)); const from = rows.find(r=>r.c.some(c=>c.b.includes(k))), oc = from.c.find(c=>c.b.includes(k)), old = {w:oc.w, x:oc.x||0}, alone = from.c.length===1, sole = oc.b.length===1;
+  const full = r => r.c.reduce((a,c)=>a+c.w+(c.x||0), 0), row = rows[t.row], was = full(from); let nc = null;
+  if(t.type==="row") rows.splice(t.row, 0, {c:[alone ? {w:old.w, x:old.x, b:["*"]} : {w:100, b:["*"]}]});
+  else if(t.type==="col") row.c.splice(t.col, 0, nc = {w:0, b:["*"]});
+  else row.c[t.col].b.splice(t.i, 0, "*");
+  oc.b = oc.b.filter(x=>x!==k); if(!oc.b.length) from.c = from.c.filter(c=>c!==oc);
+  if(nc){
+    if(from===row && sole){ nc.w = old.w; }
+    else { const rest = row.c.filter(c=>c!==nc), sum = rest.reduce((a,c)=>a+c.w+(c.x||0), 0), free = 100 - sum;
+      if(free>=18) nc.w = Math.min(old.w, free); else { nc.w = 100/row.c.length; const q = (100-nc.w)/sum; rest.forEach(c=>{ c.w *= q; c.x = (c.x||0)*q; }); } }
+    if(row.c.some(c=>c.w/100*(cw+g)-g < Math.max(...c.b.map(x=>x==="*" ? UE_BY[k].min : UE_BY[x].min))*.6)) return null;
+  }
+  if(from!==row && from.c.length && sole && was>99){ const q = 100/full(from); from.c.forEach(c=>{ c.w *= q; c.x = (c.x||0)*q; }); }   // 빠져나간 자리는 옆 칸이 채움
+  if(from.c.length===1 && from.c[0].b.length>1) from.c[0].b.splice(0);   // 아래에서 줄로 나눔
+  rows = rows.filter(r=>r.c.length); rows.forEach(r=>r.c.forEach(c=>{ c.b = c.b.map(x=>x==="*" ? k : x); }));
+  return rows;
+}
+// 마우스 자리 → 놓일 곳과 표시선
+function ueTarget(k, x, y){
+  const page = UE_BY[k].page, rows = ueRows(UE.L, page), box = document.querySelector(".uea").getBoundingClientRect(), R = e => e.getBoundingClientRect(), els = [...document.querySelectorAll(".uea>.uer")].map(e=>({i:+e.dataset.row, r:R(e), cols:[...e.children].map(c=>({i:+c.dataset.col.split("-")[1], r:R(c), secs:[...c.children].map(s=>({k:s.dataset.sec, r:R(s)}))}))}));
+  const line = (v, a, b0, b1) => v ? {l:a-2, t:b0, w:4, h:b1-b0} : {l:b0, t:a-2, w:b1-b0, h:4}, byRow = (row, at) => ({type:"row", row, line:line(0, at, box.left, box.right), n:"이 줄에 놓기"});
+  const edge = j => j<=0 ? els[0].r.top-8 : j>=els.length ? els[els.length-1].r.bottom+8 : (els[j-1].r.bottom+els[j].r.top)/2;
+  if(y<els[0].r.top) return byRow(els[0].i, edge(0));
+  for(let j=0;j<els.length;j++){ const e = els[j]; if(y>e.r.bottom) continue; if(y<e.r.top) return byRow(e.i, edge(j));
+    const multi = rows[e.i].c.length>1;
+    if(multi && y<e.r.top+14) return byRow(e.i, edge(j)); if(multi && y>e.r.bottom-14) return byRow(e.i+1, edge(j+1));
+    const c = e.cols.find(c=>x>=c.r.left && x<=c.r.right), side = (col, X) => ({type:"col", row:e.i, col, line:line(1, X, e.r.top, e.r.bottom), n:"나란히 놓기"});
+    if(!c){ const nx = e.cols.find(c=>c.r.left>x); return nx ? side(nx.i, nx.r.left-7) : side(e.cols[e.cols.length-1].i+1, e.cols[e.cols.length-1].r.right+7); }
+    const z = Math.min(160, c.r.width*.28); if(x<c.r.left+z) return side(c.i, c.r.left-7); if(x>c.r.right-z) return side(c.i+1, c.r.right+7);
+    if(!multi) return y<(e.r.top+e.r.bottom)/2 ? byRow(e.i, edge(j)) : byRow(e.i+1, edge(j+1));
+    const list = rows[e.i].c[c.i].b, s = c.secs.find(s=>y<=s.r.bottom+7), hit = s || c.secs[c.secs.length-1], up = s && y<(s.r.top+s.r.bottom)/2;
+    return {type:"in", row:e.i, col:c.i, i:list.indexOf(hit.k) + (up ? 0 : 1), line:line(0, up ? hit.r.top-7 : hit.r.bottom+7, c.r.left, c.r.right), n:up ? "위에 놓기" : "아래에 놓기"}; }
+  return byRow(els[els.length-1].i+1, edge(els.length));
+}
+const uePlain = rows => JSON.stringify(rows.map(r=>r.c.map(c=>c.b)));
+function ueDrop(k, t){
+  const page = UE_BY[k].page, before = ueClone(UE.L), box = document.querySelector(".uea"), rows = ueInsert(ueRows(UE.L, page), k, t, box.clientWidth, UE_GAPS[page][1]);
+  if(!rows) return ueSay("자리가 좁아서 나란히 놓을 수 없어요");
+  (UE.L.arr ||= {})[page] = normRows(page, rows) || JSON.parse(JSON.stringify(UE_ROWS[page]));
+  UE.drag = {}; render(); UE.drag = null;            // 새 자리로 옮겨 그린 뒤
+  ueRefit(UE.L); ueCommit(before);                   // 달라진 너비에 내용을 맞추고 저장
+  const b = ueFind({k, id:"", i:0}); if(b && (b.r.t<70 || b.r.t>innerHeight-160)) b.el.scrollIntoView({block:"center", behavior:"smooth"});
+}
+
+/* ── 마우스 ── */
+const UE_CUR = {e:"ew-resize", w:"ew-resize", n:"ns-resize", s:"ns-resize", ne:"nesw-resize", sw:"nesw-resize", nw:"nwse-resize", se:"nwse-resize"};
+function ueEdge(b, x, y){   // 테두리 근처면 어느 쪽인지. 조절점(동그라미)이 없는 곳도 테두리 전체가 잡힘
+  const {l, t, w, h} = b.r, o = 6, i = Math.min(7, w/5, h/4), H = ueHandles(b);
+  if(x<l-o || x>l+w+o || y<t-o || y>t+h+o) return null;
+  const E = x>=l+w-i, W = x<=l+i, Sx = y>=t+h-i, N = y<=t+i, near = (a, c) => Math.hypot(x-a, y-c)<12;
+  for(const [k, a, c] of [["se",l+w,t+h],["sw",l,t+h],["ne",l+w,t],["nw",l,t]]) if(H.includes(k) && near(a, c)) return k;
+  return E && H.includes("e") ? "e" : W && H.includes("w") ? "w" : Sx && H.includes("s") ? "s" : N && H.includes("n") ? "n" : null;
+}
+function ueHit(x, y){
+  const top = document.querySelector(".top")?.getBoundingClientRect().bottom || 0; if(y<top) return null;
+  const all = ueBlocks(), sel = ueSel(), inside = (b, o=0) => x>=b.r.l-o && x<=b.r.l+b.r.w+o && y>=b.r.t-o && y<=b.r.t+b.r.h+o;
+  const lw = all.find(b=>b.d.t==="lw"), overLw = lw && inside(lw, 5);
+  for(const b of sel){ const h = b.d.t!=="page" && (!overLw || b.d.t==="lw") && ueEdge(b, x, y); if(h) return {b, h}; }
+  if(overLw) return {b:lw, h:ueEdge(lw, x, y) || "body"};
+  // 바깥 → 안쪽 (묶음 → 카드 → 그림). 처음엔 바깥이 골라지고, 고른 것을 또 누르면 한 단계 안쪽. 안쪽을 고른 뒤에는 옆의 같은 칸도 바로 골라짐
+  const lv = b => b.d.up ? 1 + lv({d:UE_BY[b.d.up]}) : 0, chain = all.filter(b=>b.d.t!=="page" && b!==lw && inside(b)).sort((a, b)=>lv(a)-lv(b));
+  if(chain.length){
+    let i = chain.findLastIndex(b=>sel.some(s=>s.el===b.el)); const again = i>=0;
+    if(i<0) i = Math.max(0, chain.findLastIndex(b=>b.d.up && sel.some(s=>s.d===b.d)));
+    const b = chain[i]; return {b, h:ueEdge(b, x, y) || "body", sub:again ? chain[i+1] : null};
+  }
+  for(const b of all.filter(b=>b.d.t!=="page" && !b.d.up && b!==lw)){ const h = ueEdge(b, x, y); if(h) return {b, h}; }
+  const pg = all.find(b=>b.d.t==="page"); if(pg){ const h = Math.abs(x-pg.r.l-pg.r.w-8)<9 ? "e" : Math.abs(x-pg.r.l+8)<9 ? "w" : null; if(h) return {b:pg, h}; }
+  return null;
+}
+const ueAs = b => ({k:b.d.k, id:b.id, i:b.i});
+const ueMovable = b => b.d.t==="sec" || b.d.k==="pick" || b.d.k==="scard" || b.d.t==="lw" && ueDocked();
+function ueDown(e){
+  UE.menu.hidden = true; document.activeElement?.blur?.();
+  const hit = ueHit(e.clientX, e.clientY), add = e.shiftKey || e.ctrlKey || e.metaKey;
+  if(e.button===2){ if(hit && !ueSel().some(s=>s.el===hit.b.el)) UE.sel = [ueAs(hit.b)]; ueDraw(); ueBar(); return; }
+  if(e.button!==0) return;
+  e.preventDefault(); UE.box.setPointerCapture(e.pointerId);
+  const p = {x:e.clientX, y:e.clientY, sy:scrollY, pid:e.pointerId, before:ueClone(UE.L)};
+  if(!hit){ UE.drag = {...p, h:"marquee", keep:add ? UE.sel : []}; return; }
+  const was = ueSel().some(s=>s.el===hit.b.el);
+  if(add && hit.h==="body"){ UE.sel = was ? UE.sel.filter(s=>ueFind(s)?.el!==hit.b.el) : [...UE.sel, ueAs(hit.b)]; ueDraw(); ueBar(); return; }
+  if(!was) UE.sel = [ueAs(hit.b)];
+  UE.sel = [ueAs(hit.b), ...UE.sel.filter(s=>ueFind(s)?.el!==hit.b.el)];
+  UE.drag = {...p, h:hit.h, was, sub:hit.sub, main:ueStart1(hit.b)};
+  if(hit.b.d.t==="lw"){ const m = document.querySelector("#app .board").getBoundingClientRect(); UE.drag.home = {l:(m.right-16+innerWidth)/2 - hit.b.r.w/2, t:(document.querySelector(".top")?.offsetHeight||68)+18}; }
+  UE.drag.rest = ueTargets().filter(b=>ueKey(b)!==ueKey(hit.b)).map(ueStart1);
+  // 맞춤선 후보: 처음 누른 순간의 다른 칸들
+  const mates = b => ueKey(b)===ueKey(hit.b);
+  UE.drag.others = ueBlocks().filter(b=>b.d.t!=="page" && b.d.t!=="scale" && b.d.t!=="lw" && !mates(b) && b.d.up!==hit.b.d.k && b.d.k!==hit.b.d.up).map(b=>b.r);
+  ueDraw(); ueBar();
+}
+const ueSnap = (v, list, off) => { if(off) return null; let best = null; for(const c of list){ const d = Math.abs(c.v - v)*(c.pri ? .5 : 1); if(d<=7 && (!best || d<best.d)) best = {...c, d}; } return best; };
+function ueMove(e){
+  const D = UE.drag; UE.pt = {x:e.clientX, y:e.clientY, e};
+  if(!D){ const hit = ueHit(e.clientX, e.clientY); UE.hover = hit && {s:ueAs(hit.sub||hit.b), h:hit.h}; UE.box.style.cursor = !hit ? "default" : hit.h==="body" ? (ueMovable(hit.b) ? "move" : "pointer") : UE_CUR[hit.h]; ueDraw(); return; }
+  if(!D.on && Math.hypot(e.clientX-D.x, e.clientY-D.y)<4) return;
+  if(!D.on){ D.on = true; document.body.classList.add("ue-busy"); ueScroll(); }
+  if(!D.raf) D.raf = requestAnimationFrame(()=>{ D.raf = 0; if(UE?.drag===D) ueDrag(); });
+}
+// 끌면서 화면 끝에 가면 저절로 스크롤
+function ueScroll(){
+  const D = UE?.drag; if(!D?.on) return;
+  if(D.main?.b.d.t!=="lw"){ const top = (document.querySelector(".top")?.getBoundingClientRect().bottom||0)+24, y = UE.pt.y, v = y>innerHeight-30 ? 12 : y<top && D.h!=="marquee" ? -12 : 0;
+    if(v && (D.h==="marquee" || /^(n|s|ne|nw|se|sw|body)$/.test(D.h))){ const s0 = scrollY; scrollBy(0, v); if(scrollY!==s0) ueDrag(); } }
+  requestAnimationFrame(ueScroll);
+}
+function ueDrag(){
+  const D = UE.drag, e = UE.pt.e, fixed = D.main?.b.d.t==="lw", ds = fixed ? 0 : scrollY - D.sy, x = UE.pt.x, y = UE.pt.y;
+  const dx = x - D.x, dy = y - D.y + ds, alt = e.altKey, G = UE.guides = []; UE.tip = null;
+  if(D.h==="marquee"){ const r = {l:Math.min(x, D.x), t:Math.min(y, D.y-ds), w:Math.abs(dx), h:Math.abs(dy)}; UE.marq = r;
+    UE.sel = [...D.keep, ...ueBlocks().filter(b=>!b.d.up && b.d.t!=="page" && b.r.l<r.l+r.w && b.r.l+b.r.w>r.l && b.r.t<r.t+r.h && b.r.t+b.r.h>r.t && !D.keep.some(s=>ueFind(s)?.el===b.el)).map(ueAs)];
+    ueDraw(); return; }
+  const m = D.main, b = m.b, d = b.d, r = m.r, L = UE.L = ueClone(D.before);
+  let W = null, H = null, note = "";
+  const vline = X => G.push({v:1, at:X}), hline = Y => G.push({v:0, at:Y - ds});
+  if(D.h==="body"){
+    D.drop = null; UE.ghost = null; UE.line = null;
+    if(!ueMovable(b)){ if(!D.told){ D.told = 1; ueSay(UE_FIXED[d.k] || "이 칸은 크기만 바꿀 수 있어요"); } return; }
+    const at = {l:r.l+dx, t:r.t+dy-ds, w:r.w, h:r.h};
+    if(d.t==="lw"){   // 떠 있는 상자라 아무 데나
+      let l = Math.max(0, Math.min(innerWidth-r.w-4, at.l)), t = Math.max(0, Math.min(innerHeight-60, at.t)); const near = ueSnap(l, [{v:D.home.l, n:"원래 자리"}], alt || Math.abs(t-D.home.t)>10), o = L.lw ||= {};
+      if(near){ delete o.x; delete o.y; UE.tip = "<em>원래 자리</em>"; } else { o.x = l/innerWidth*100; o.y = t; UE.tip = "자유롭게 놓기"; }
+      ueApply(L); ueDraw(); return; }
+    UE.ghost = at;
+    if(d.t==="flow"){   // 캐릭터 버튼 순서
+      const list = ueMembers(d).map(el=>({id:el.getAttribute("data-id"), r:ueRect(d, el)})).sort((p, q)=>Math.hypot(p.r.l+p.r.w/2-x, p.r.t+p.r.h/2-y)-Math.hypot(q.r.l+q.r.w/2-x, q.r.t+q.r.h/2-y)), n = list[0], me = b.el.getAttribute("data-id"), after = x>n.r.l+n.r.w/2;
+      const o = ueOrder(D.before), was = o.join(); o.splice(o.indexOf(me), 1); if(n.id!==me) o.splice(o.indexOf(n.id)+(after?1:0), 0, me);
+      if(n.id!==me && o.join()!==was){ D.drop = {order:o}; UE.line = {l:(after ? n.r.l+n.r.w+d.gap/2 : n.r.l-d.gap/2)-2, t:n.r.t, w:4, h:n.r.h}; UE.tip = "순서 바꾸기"; }
+      ueDraw(); return; }
+    const page = d.page, rows = ueRows(D.before, page), t = ueTarget(d.k, x, y), g = UE_GAPS[page][1], next = ueInsert(rows, d.k, t, m.c.w, g);
+    if(!next){ UE.tip = "자리가 좁아요"; ueDraw(); return; }
+    if(uePlain(normRows(page, next) || UE_ROWS[page])!==uePlain(rows)){ D.drop = {k:d.k, t}; UE.line = t.line; UE.tip = t.n; ueApply(L); ueDraw(); return; }
+    // 제자리: 줄에 빈자리가 있으면 옆으로 밀기
+    const {r:row, ci} = ueAt(L, d.k), c = row.c[ci], nx = row.c[ci+1], room = 100 - row.c.reduce((q,o)=>q+o.w+(o.x||0), 0) + (nx?.x||0), x0 = c.x||0, max = x0 + room;
+    if(max<.3){ ueDraw(); return; }
+    const left = m.c.l + (r.l-m.c.l) - x0/100*(m.c.w+g), px = q => left + q/100*(m.c.w+g); let l = Math.max(left, Math.min(px(max), at.l)), note2 = "";
+    const s = ueSnap(l, [{v:left, line:left, n:"왼쪽 맞춤"}, {v:px(max/2), line:px(max/2)+r.w/2, n:"가운데 맞춤"}, {v:px(max), line:px(max)+r.w, n:"오른쪽 맞춤"}, ...D.others.flatMap(o=>[{v:o.l, line:o.l}, {v:o.l+o.w-r.w, line:o.l+o.w}])], alt);
+    if(s){ l = Math.max(left, Math.min(px(max), s.v)); vline(s.line); note2 = s.n||""; }
+    c.x = (l-left)/(m.c.w+g)*100; if(nx) nx.x = Math.max(0, max - c.x); UE.ghost = null; D.slid = true; UE.tip = note2 ? `<em>${note2}</em>` : "옆으로 옮기기"; ueApply(L); ueDraw(); return;
+  }
+  const hx = /e/.test(D.h) ? 1 : /w/.test(D.h) ? -1 : 0, hy = /s/.test(D.h) ? 1 : /n/.test(D.h) ? -1 : 0;
+  if(d.t==="scale"){ const k = Math.max(hx ? 1+dx*hx/r.w : 0, hy ? 1+dy*hy/r.h : 0); let z = Math.max(.5, Math.min(2.5, (m.o.z||1)*k)); if(!alt && Math.abs(z-1)<.04) z = 1;
+    uePut(L, b, "z", z); ueApply(L); UE.tip = `크기 ${Math.round(z*100)}%`; ueDraw(); return; }
+  const both = d.t==="page" || (d.t==="lw" && ueDocked() && L.lw?.x==null) || (e.ctrlKey && d.t==="sec" && ueColOf(L, d.k).r.c.length===1), ratio = e.shiftKey && hx && hy;
+  // 가로
+  if(hx){
+    const X0 = hx>0 ? r.l+r.w : r.l; let X = X0+dx;
+    const C = [], add = (v, n, line=true, pri=false) => C.push({v, n, line, pri});   // pri = 더 세게 붙음
+    if(d.t==="sec"||d.t==="flow") D.others.forEach(o=>{ add(o.l); add(o.l+o.w); });
+    if(d.t==="flow") for(let n=1;n<=8;n++) add(m.c.l + (UE.together||d.group ? m.col : (r.l-m.c.l)/((m.c.w-(n-1)*d.gap)/n + d.gap))*((m.c.w-(n-1)*d.gap)/n + d.gap) + (m.c.w-(n-1)*d.gap)/n, `한 줄에 ${n}개`, true, true);
+    if(d.t==="flow" && !UE.together) add(m.c.l+m.c.w, "줄 끝까지");
+    if(d.t==="sec"){ const g = UE_GAPS[d.page][1]; for(const f of [25,100/3,50,200/3,75,100]) add(hx>0 ? r.l+(m.c.w+g)*f/100-g : r.l+r.w-(m.c.w+g)*f/100+g, `너비 ${Math.round(f)}%`, f===100); add(m.c.l+m.c.w/2, "가운데"); if(!both) D.others.forEach(o=>add(hx>0 ? r.l+o.w : r.l+r.w-o.w, "같은 너비", false)); }
+    if(d.t==="page"){ const q = (d.def-32-r.w)/2; add(X0+q*hx, "원래 폭"); }
+    if(d.t==="lw") add(X0+hx*(ueMembers(d)[0] && ueDocked() ? (Math.max(232, Math.min(300, m.gut))-r.w)/2 : 264-r.w), "원래 너비");
+    const s = ueSnap(X, C, alt || ratio); if(s){ X = s.v; if(s.line) vline(X); note = s.n||""; }
+    if(both) W = r.w + 2*hx*(X-X0);
+    else if(d.t==="flow" && m.col>0) W = (X - m.c.l - m.col*d.gap)/(m.col+1);   // 함께 조절: 앞 칸들도 같이 넓어지므로 끌고 있는 테두리가 마우스를 따라오게
+    else W = r.w + hx*(X-X0);
+    if(d.t==="sec") W = Math.min(m.c.w, W);
+  }
+  // 세로
+  if(hy && !(hx && !hy) && !(hx && Math.abs(dy)<5 && !m.o.h)){
+    H = r.h + hy*dy;
+    const s = ueSnap(H, D.others.flatMap(o=>[{v:o.h, n:"같은 높이"}, ...(hy>0 && (o.l>=r.l+r.w || o.l+o.w<=r.l) && o.t<r.t+r.h+200 && o.t+o.h>r.t ? [{v:o.t+o.h-r.t, n:"아래 맞춤", line:1}] : [])]), alt || ratio);
+    if(s){ H = s.v; note = note ? `${note} · ${s.n}` : s.n; if(s.line) hline(r.t+H); }
+    H = Math.max(24, H);
+  }
+  if(ratio){   // Shift+모서리: 글자까지 통째로
+    let k = Math.max(.4, Math.abs(dx)/r.w > Math.abs(dy)/r.h ? W/r.w : (r.h+hy*dy)/r.h); k = Math.min(k, 2.5/(m.o.z||1), d.t==="sec" ? (hx>0 ? m.c.l+m.c.w-r.l : r.l+r.w-m.c.l)/r.w : 9);
+    W = r.w*k; H = m.o.h ? m.o.h*k : null; uePut(L, b, "z", Math.max(.5, (m.o.z||1)*k)); note = "비율 유지 · 글자도 함께";
+  }
+  m.auto = m.floor = false; ueSize(L, b, W, H, m, hx, both ? "both" : e.ctrlKey ? "solo" : "");
+  if(hy<0 && H!=null && d.t==="sec"){ const now = b.el.getBoundingClientRect().height; uePut(L, b, "y", Math.max(0, (m.o.y||0) + r.h - now)); ueApply(L); }
+  // 여러 칸을 골랐으면 같은 비율로
+  for(const t of D.rest){ const hh = ueHandles(t.b), w = W!=null && t.b.d.up!==d.k && (hh.includes("e")||hh.includes("w")) && t.b.d.t!=="scale" ? t.r.w*W/r.w : null, h = H!=null && hh.includes("s") && t.b.d.t!=="scale" ? t.r.h*H/r.h : null;
+    if(ratio && !["page","px"].includes(t.b.d.t)) uePut(L, t.b, "z", Math.max(.5, (t.o.z||1)*W/r.w)); if(t.b.d.t==="sec" && d.t==="sec" && ueColOf(D.before, d.k).r===ueColOf(D.before, t.b.d.k).r) ueSize(L, t.b, null, h, t); else ueSize(L, t.b, w, h, t, hx); }
+  ueApply(L);
+  const nb = ueFind(ueAs(b)), o = ueGet(L, b), nr = nb?.r || r;
+  if(m.auto && H!=null) note = note ? `${note} · 내용에 딱 맞음` : "내용에 딱 맞음"; if(m.floor) note = "더 줄이면 글자를 읽기 어려워요";
+  UE.tip = `너비 ${Math.round(nr.w)}px · 높이 ${o.h && !m.auto ? `${Math.round(nr.h)}px` : `자동`}${(o.f||1)<.995 ? ` · 내용 ${Math.round((o.z||1)*o.f*100)}%` : ""}${note ? `<em>${note}</em>` : ""}`;
+  ueDraw();
+}
+function ueUp(e, cancel){
+  const D = UE.drag; if(!D) return; UE.drag = null; UE.guides = []; UE.tip = UE.marq = UE.ghost = UE.line = null; document.body.classList.remove("ue-busy"); if(D.raf) cancelAnimationFrame(D.raf);
+  if(cancel){ UE.L = D.before; ueApply(UE.L); ueDraw(); ueBar(); return; }
+  if(D.h==="marquee"){ if(!D.on) UE.sel = D.keep; ueDraw(); ueBar(); return; }
+  if(!D.on){ if(D.was && D.sub){ UE.sel = [ueAs(D.sub)]; } ueDraw(); ueBar(); return; }
+  if(D.raf){ UE.drag = D; ueDrag(); UE.drag = null; UE.guides = []; UE.tip = UE.ghost = UE.line = null; }   // 마지막 움직임까지 반영
+  if(D.drop?.t){ UE.L = D.before; return ueDrop(D.drop.k, D.drop.t); }
+  if(D.drop?.order) UE.L = {...ueClone(D.before), order:D.drop.order};
+  ueCommit(D.before);
+}
+// 두 번 누르기: 테두리 = 그 방향만 원래대로(엑셀 칸 너비 자동 맞춤처럼), 접힌 칸 = 펼치기
+function ueDbl(e){
+  const hit = ueHit(e.clientX, e.clientY); if(!hit) return; const b = hit.b;
+  if(hit.h==="body"){ const h = b.d.fold && b.el.querySelector(".s2x-head"); if(h) h.click(); return; }
+  if(b.d.t==="scale") return ueReset();
+  ueDo(L=>{ if(/[ew]/.test(hit.h)){ uePut(L, b, "w", null); if(b.d.t==="sec") ueEven(L, b); }
+    if(/[ns]/.test(hit.h)){ uePut(L, b, "h", null); if(b.d.t==="sec") uePut(L, b, "y", null); }
+    if(b.d.t==="sec") ueRefit(L); else if(UE_FIT(b.d)) ueFit(L, b, {}); });
+  ueSay("원래 크기로 맞췄어요");
+}
+
+/* ── 그리기 ── */
+function ueDraw(){
+  if(!UE) return;
+  const box = UE.box, sel = ueSel(), f = (r, cls, name="", hs=[]) => `<div class="ue-f ${cls} ${r.t<90?"uf-in":""}" style="left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px">${name?`<b>${name}</b>`:""}${hs.map(h=>`<i style="left:${/e/.test(h)?100:/w/.test(h)?0:50}%;top:${/s/.test(h)?100:/n/.test(h)?0:50}%"></i>`).join("")}</div>`;
+  let h = "";
+  const pg = !sel.length || sel[0].d.t==="page" ? ueBlocks().find(b=>b.d.t==="page") : null;
+  if(pg){ const y = Math.max(90, pg.r.t), H = innerHeight - y; h += `<div class="ue-f uf-page" style="left:${pg.r.l-9}px;top:${y}px;width:${pg.r.w+18}px;height:${H}px"><i style="left:-1px;top:45%"></i><i style="left:calc(100% + 1px);top:45%"></i></div>`; }
+  if(sel.length && (UE.together || sel[0].d.group)) sel.filter((b,i)=>(b.id||b.d.group||b.d.t==="scale"||b.d.t==="px") && sel.findIndex(x=>x.d===b.d)===i).forEach(b=>ueMembers(b.d).filter(e=>!sel.some(s=>s.el===e)).forEach(e=>h += f(ueRect(b.d, e), "uf-mate")));
+  if(UE.hover && !UE.drag){ const b = ueFind(UE.hover.s); if(b && b.d.t!=="page" && !sel.some(s=>s.el===b.el)) h += f(b.r, `uf-hover ${b.d.up?"uf-sub":""}`, ueName(b)); }
+  sel.filter(b=>b.d.t!=="page").forEach((b,i)=>h += f(b.r, b.d.up?"uf-sub":"", i||UE.drag?.on ? "" : ueName(b), ueHandles(b)));
+  (UE.guides||[]).forEach(g=>h += g.v ? `<div class="ue-g" style="left:${g.at-.5}px;top:0;width:1.5px;height:100%"></div>` : `<div class="ue-g" style="--d:90deg;top:${g.at-.5}px;left:0;height:1.5px;width:100%"></div>`);
+  if(UE.marq){ const m = UE.marq; h += `<div class="ue-m" style="left:${m.l}px;top:${m.t}px;width:${m.w}px;height:${m.h}px"></div>`; }
+  if(UE.ghost){ const g = UE.ghost; h += `<div class="ue-m gh" style="left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px"></div>`; }
+  if(UE.line){ const g = UE.line; h += `<div class="ue-l" style="left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px"></div>`; }
+  if(UE.tip) h += `<div class="ue-t" style="left:${Math.min(UE.pt.x+18, innerWidth-270)}px;top:${Math.min(UE.pt.y+20, innerHeight-60)}px">${UE.tip}</div>`;
+  box.innerHTML = h;
+}
+const ueName = b => { const c = b.id && byIdS(b.id); return b.d.name + (c && !UE.together ? ` · ${esc(c.name)}` : ""); };
+const ueArrow = s => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(${s})" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>`;
+function ueBar(){
+  if(!UE) return;
+  UE.bar.hidden = !!ui.settings; if(ui.settings){ UE.help.hidden = UE.menu.hidden = true; }
+  const sel = ueSel(), b = sel[0], o = b ? ueGet(UE.L, b) : {}, t = b?.d.t, pct = t==="sec"||t==="flow", c = pct ? ueCont(b) : null, gp = t==="sec" ? UE_GAPS[b.d.page][1] : b?.d.gap;
+  const wv = !b || t==="scale" ? "" : pct ? Math.round(((b.r.w+gp)/(c.w+gp))*1000)/10 : Math.round(b.r.w), canH = b && ueHandles(b).includes("s") && t!=="scale", canZ = b && !["page","px"].includes(t) && !b.d.noH;
+  const btn = (a, txt, tip, off, cls="") => `<button class="tool ${cls}" data-ue="${a}" title="${tip}" aria-label="${tip}" ${off?"disabled":""}>${txt}</button>`;
+  UE.bar.innerHTML = `${btn("undo",ueArrow(1),"되돌리기 (Ctrl+Z)",!UE.undo.length)}${btn("redo",ueArrow(-1),"다시 실행 (Ctrl+Y)",!UE.redo.length)}<span class="sep"></span>
+    <span class="nm">${!b ? "칸을 눌러 고르세요" : sel.length>1 ? `${sel.length}개 선택` : ueName(b)}</span>
+    <label>너비<input id="ue-w" inputmode="decimal" autocomplete="off" value="${wv}" ${wv===""?"disabled":""}>${pct?"%":"px"}</label>
+    <label>높이<input id="ue-h" inputmode="numeric" autocomplete="off" value="${canH && o.h ? Math.round(b.r.h) : ""}" placeholder="자동" ${canH?"":"disabled"}>px</label>
+    <label>내용 크기${btn("z-","가−","내용 작게 (Ctrl+[)",!canZ)}<input id="ue-z" inputmode="numeric" autocomplete="off" style="width:48px" value="${canZ ? Math.round((o.z||1)*(o.f||1)*100) : ""}" ${canZ?"":"disabled"}>%${btn("z+","가+","내용 크게 (Ctrl+])",!canZ)}</label>
+    ${sel.length>1 ? `<span class="sep"></span>${btn("mw","너비 같게","먼저 고른 칸의 너비에 맞춤")}${btn("mh","높이 같게","먼저 고른 칸의 높이에 맞춤")}` : t==="sec" && ueColOf(UE.L, b.d.k).r.c.length===1 && ueColOf(UE.L, b.d.k).c.w<99.9 ? `<span class="sep"></span>${btn("al","왼쪽","왼쪽 맞춤")}${btn("ac","가운데","가운데 맞춤")}${btn("ar","오른쪽","오른쪽 맞춤")}` : ""}
+    <span class="sep"></span>${btn("tog","같은 칸 함께","켜면 같은 종류의 칸(캐릭터 카드 등)이 모두 같은 크기로 바뀌고, 끄면 고른 칸만 바뀌어요",false,UE.together?"on":"")}
+    ${btn("reset","원래 크기","고른 칸만 원래대로 (Delete)",!b)}${btn("all","이 화면 초기화","지금 화면의 크기와 자리를 처음 상태로 (Ctrl+Z로 되돌릴 수 있어요)",!uePage(S.layout).length)}
+    <span class="sep"></span>${btn("help","?","도움말",false,UE.help.hidden?"":"on")}${btn("cancel","취소","편집하기 전 상태로 되돌리고 나가기")}${btn("done","완료","편집 끝내기",false,"go")}`;
+}
+const UE_HELP = `<h3>UI 편집 도움말</h3><dl>
+  <dt>칸 안쪽 끌기</dt><dd>옮기기. 파란 줄이 뜨는 곳(위·아래·옆)에 놓여요. 옆에 놓으면 나란히 줄어들어요</dd>
+  <dt>테두리·동그라미 끌기</dt><dd>크기 조절. 내용보다 작아지면 글자가 함께 줄어요. 옆 칸과 붙어 있으면 경계가 같이 움직여요</dd>
+  <dt>고른 칸 한 번 더 누르기</dt><dd>묶음 안쪽 고르기 (묶음 → 버튼·카드 → 원형 게이지·레이드 그림)</dd>
+  <dt>Shift + 모서리 끌기</dt><dd>비율 유지. 글자까지 통째로 커지고 작아져요</dd>
+  <dt>Ctrl + 옆 테두리 끌기</dt><dd>혼자 있는 칸은 가운데 기준으로 양쪽 함께, 나란한 칸은 옆 칸을 그대로 두고 조절</dd>
+  <dt>Alt 누르고 끌기</dt><dd>자석처럼 붙는 맞춤선 잠깐 끄기</dd>
+  <dt>테두리 두 번 누르기</dt><dd>그 방향만 원래 크기로</dd>
+  <dt>빈 곳에서 끌기 · Shift+누르기</dt><dd>여러 칸을 골라 크기를 함께 조절</dd>
+  <dt>방향키 · Shift+방향키</dt><dd>자리 옮기기 · 크기를 조금씩 조절 (Ctrl까지 누르면 더 조금씩)</dd>
+  <dt>Ctrl+[ · Ctrl+]</dt><dd>내용(글자) 작게 · 크게</dd>
+  <dt>Ctrl+Shift+C · V</dt><dd>크기 복사 · 붙여넣기</dd>
+  <dt>Ctrl+Z · Ctrl+Y</dt><dd>되돌리기 · 다시 실행</dd>
+  <dt>Tab · Esc · Delete</dt><dd>다음 칸 · 선택 풀기(끄는 중이면 취소) · 원래 크기로</dd>
+  <dt>양옆 점선 끌기</dt><dd>화면 전체 폭 조절 (아무것도 고르지 않았을 때)</dd></dl>`;
+
+/* ── 시작 / 끝 ── */
+function ueOpen(){
+  if(UE || !ui.user) return; if(innerWidth<UE_MIN) return;
+  if(ui.dhEdit) ui.dhEdit = false;
+  const mk = (cls, html="") => { const el = document.createElement("div"); el.className = cls; el.innerHTML = html; document.body.append(el); return el; };
+  UE = {L:ueClone(S.layout), entry:ueClone(S.layout), sel:[], undo:[], redo:[], together:true, box:mk("ue"), bar:mk("ue-bar"), help:mk("ue-help", UE_HELP), menu:mk("ue-menu"), say:mk("ue-say")};
+  UE.help.hidden = UE.menu.hidden = true; UE.bar.setAttribute("role","toolbar"); UE.bar.setAttribute("aria-label","UI 편집 도구"); UE.say.setAttribute("role","status");
+  document.body.classList.add("ue-on");
+  const x = UE.box; x.addEventListener("pointerdown", ueDown); x.addEventListener("pointermove", ueMove); x.addEventListener("pointerup", e=>ueUp(e)); x.addEventListener("pointercancel", e=>ueUp(e, true)); x.addEventListener("dblclick", ueDbl);
+  x.addEventListener("pointerleave", ()=>{ if(!UE?.drag && UE?.hover){ UE.hover = null; ueDraw(); } });
+  x.addEventListener("contextmenu", e=>{ e.preventDefault(); ueMenu(e); });
+  UE.bar.addEventListener("change", e=>{ const v = parseFloat(e.target.value), T = ueTargets(), b = T[0]; if(!b) return; const id = e.target.id;
+    if(id==="ue-h" && !e.target.value.trim()) return ueDo(L=>T.forEach(t=>{ uePut(L, t, "h", null); ueFit(L, t, {}); }));
+    if(!Number.isFinite(v) || v<=0) return ueBar();
+    if(id==="ue-z") return ueZoom(0, v/100);
+    ueDo(L=>T.forEach(t=>{ const s = ueStart1(t), d = t.d; if(d.t==="scale") return; if(id==="ue-h"){ if(ueHandles(t).includes("s")) ueSize(L, t, null, v, s); return; }
+      ueSize(L, t, d.t==="flow" || d.t==="sec" ? v/100*(s.c.w+(d.gap||UE_GAPS[d.page][1]))-(d.gap||UE_GAPS[d.page][1]) : v, null, s); })); });
+  UE.bar.addEventListener("keydown", e=>{ if(e.key==="Enter") e.target.blur(); });
+  render(); ueSay("칸을 끌면 옮겨지고, 테두리를 끌면 크기가 바뀌어요. 자동으로 저장돼요");
+}
+function ueClose(cancel){
+  if(!UE) return; const u = UE;
+  if(u.drag) ueUp(null, true);
+  if(cancel && !ueSame(u.entry, S.layout)){ S.layout = normLayout(u.entry); }
+  UE = null; [u.box, u.bar, u.help, u.menu, u.say].forEach(el=>el.remove()); document.body.classList.remove("ue-on","ue-busy");
+  if(cancel) commit(); else render();
+  clearTimeout(saveTimer); if(dirty) flush();   // 바로 새로고침해도 남게
+}
+function ueMenu(e){
+  const b = ueSel()[0], it = (a, t, k="", off) => `<button data-ue="${a}" ${off?"disabled":""}><span>${t}</span><small>${k}</small></button>`; if(!b){ UE.menu.hidden = true; return; }
+  UE.menu.innerHTML = it("copy","크기 복사","Ctrl+Shift+C") + it("paste","크기 붙여넣기","Ctrl+Shift+V",!UE.clip) + it("z+","내용 크게","Ctrl+]") + it("z-","내용 작게","Ctrl+[") + it("reset","원래 크기로","Delete") + it("tog",UE.together?"이 칸만 따로 조절":"같은 칸 함께 조절");
+  UE.menu.hidden = false; UE.menu.style.left = Math.min(e.clientX, innerWidth-UE.menu.offsetWidth-8)+"px"; UE.menu.style.top = Math.min(e.clientY, innerHeight-UE.menu.offsetHeight-8)+"px";
+}
+// 지금 화면에 속한 저장 항목 (배치 포함)
+const uePage = L => Object.keys(L||{}).filter(k=>k==="arr" ? L.arr[ui.page] : k==="order" ? ui.page==="main" || ui.page==="spec2" : UE_BY[k.split(":")[0]]?.page===ui.page);
+function ueAct(a){
+  if(a!=="help") UE.menu.hidden = true;
+  switch(a){
+    case "undo": return ueStep("undo","redo","되돌릴 게"); case "redo": return ueStep("redo","undo","다시 실행할 게");
+    case "z-": return ueZoom(-.05); case "z+": return ueZoom(.05);
+    case "mw": return ueMatch(1, 0); case "mh": return ueMatch(0, 1);
+    case "al": return ueAlign("l"); case "ac": return ueAlign("c"); case "ar": return ueAlign("r");
+    case "tog": UE.together = !UE.together; ueDraw(); ueBar(); return ueSay(UE.together ? "같은 종류의 칸이 함께 바뀌어요" : "고른 칸만 따로 바뀌어요");
+    case "reset": return ueReset(); case "copy": return ueCopy(); case "paste": return uePaste();
+    case "all": ueDo(L=>{ uePage(L).forEach(k=>{ if(k==="arr") delete L.arr[ui.page]; else delete L[k]; }); }); return ueSay("이 화면을 처음 상태로 돌렸어요. Ctrl+Z로 되돌릴 수 있어요");
+    case "help": UE.help.hidden = !UE.help.hidden; UE.say.classList.remove("show"); return ueBar();
+    case "cancel": return ueClose(true); case "done": return ueClose(false);
+  }
+}
+// render() 끝에서 부름: 화면이 바뀌었으면 테두리도 다시
+function ueAfter(){ if(!UE) return; if(!UE.drag){ UE.L = ueClone(S.layout); UE.sel = UE.sel.filter(s=>UE_BY[s.k].page===ui.page && ueFind(s)); if(!UE.bar.contains(document.activeElement) || document.activeElement.tagName!=="INPUT") ueBar(); else UE.bar.hidden = !!ui.settings; } ueDraw(); }
+document.addEventListener("click", e=>{ const b = e.target.closest?.("[data-ue]"); if(b && UE) ueAct(b.dataset.ue); else if(UE && !e.target.closest?.(".ue-menu")) UE.menu.hidden = true; });
+addEventListener("scroll", ()=>{ if(UE && !UE.drag){ UE.menu.hidden = true; ueDraw(); } }, {passive:true, capture:true});
+addEventListener("resize", ()=>{ if(!UE) return; if(innerWidth<UE_MIN) ueClose(false); else { ueDraw(); ueBar(); } });
+document.addEventListener("keydown", e=>{
+  if(!UE || ui.settings || !ui.user) return;
+  const c = e.ctrlKey || e.metaKey, k = e.key, code = e.code, field = e.target.matches?.("input,select,textarea");
+  if(field && !(c && /^Key[ZYS]$/.test(code))){ if(k==="Escape"){ ueBar(); e.stopPropagation(); } return; }
+  const go = fn => { e.preventDefault(); e.stopPropagation(); if(!UE.drag) fn(); };
+  if(k==="Escape"){ e.preventDefault(); e.stopPropagation(); if(UE.drag) return ueUp(null, true); if(!UE.menu.hidden) UE.menu.hidden = true; else if(!UE.help.hidden){ UE.help.hidden = true; ueBar(); } else { UE.sel = []; ueDraw(); ueBar(); } return; }
+  if(c && code==="KeyZ") return go(()=>ueAct(e.shiftKey ? "redo" : "undo"));
+  if(c && code==="KeyY") return go(()=>ueAct("redo"));
+  if(c && code==="KeyS") return go(()=>ueSay("바꾼 내용은 자동으로 저장돼요"));
+  if(c && code==="KeyA") return go(()=>{ UE.sel = ueBlocks().filter(b=>!b.d.up && b.d.t!=="page").map(ueAs); ueDraw(); ueBar(); });
+  if(c && e.shiftKey && code==="KeyC") return go(ueCopy);
+  if(c && e.shiftKey && code==="KeyV") return go(uePaste);
+  if(c && (code==="BracketLeft" || code==="BracketRight")) return go(()=>ueZoom(code==="BracketLeft" ? -.05 : .05));
+  if(e.target.closest?.(".top,.ue-bar") && /^(Tab|Enter| )$/.test(k)) return;   // 도구 막대와 위쪽 메뉴는 키보드로도 누를 수 있게
+  if(k==="Tab") return go(()=>{ const all = ueBlocks().filter(b=>!b.d.up && b.d.t!=="page"); if(!all.length) return; const i = all.findIndex(b=>b.el===ueSel()[0]?.el), n = all[(i + (e.shiftKey ? -1 : 1) + all.length + (i<0 && e.shiftKey ? 1 : 0)) % all.length]; UE.sel = [ueAs(n)]; if(n.r.t<90 || n.r.t+Math.min(n.r.h, 200)>innerHeight-110) n.el.scrollIntoView({block:"center"}); ueDraw(); ueBar(); });
+  if(!UE.sel.length) return;
+  if(k==="Delete" || k==="Backspace") return go(ueReset);
+  if(/^Arrow/.test(k)) return go(()=>{ const n = c ? 1 : 10, x = k==="ArrowRight" ? n : k==="ArrowLeft" ? -n : 0, y = k==="ArrowUp" ? n : k==="ArrowDown" ? -n : 0; e.shiftKey ? ueNudge(x, y) : ueShift(x, -y); });
+}, true);
+
 function render(){
   const app = document.getElementById("app");
   if(!ui.authReady || !ui.user){
@@ -3688,7 +4381,9 @@ function render(){
     : `<main class="board" data-view="${ui.view}">${dailyPanel()}${pickerBar()}${weeklyPanel()}</main>`;
   savePage();   // 새로고침하면 이 화면으로 돌아오게
   rendering = true;
+  ueApply(UE?.drag ? UE.L : S.layout);
   app.innerHTML = header() + body + settingsSheet();
+  ueArrange(app);
   const top = app.querySelector(".top"); if(top) document.documentElement.style.setProperty("--top-h", top.offsetHeight + "px");
 
   if(sheetScroll) app.querySelector(".sheet").scrollTop = sheetScroll;
@@ -3741,7 +4436,7 @@ function render(){
       const dx = a[0]-b[0], dy = a[1]-b[1]; if(Math.abs(dx)<=1 && Math.abs(dy)<=1) return;
       el.animate([{transform:`translate(${dx}px,${dy}px)`, zIndex:2},{transform:"none", zIndex:2}], {duration:700, easing:"cubic-bezier(.2,.8,.2,1)"});
     });
-    app.querySelectorAll("[data-card]").forEach(el=>{
+    if(!UE) app.querySelectorAll("[data-card]").forEach(el=>{
       const f = first.get(el.dataset.card); if(f==null) return;
       const now = el.getBoundingClientRect(), dy = f.top - now.top, dx = f.left - now.left;
       if(Math.abs(dy) <= 1 && Math.abs(dx) <= 1) return;
@@ -3753,9 +4448,11 @@ function render(){
         const step = ref ? ref.offsetHeight + 10 : 200;
         dur = Math.max(400, Math.min(1200, Math.round(400 * Math.abs(dy) / step)));
       }
-      el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}], {duration:dur, easing:"cubic-bezier(.2,.8,.2,1)"});
+      const cz = cssZoom(el);
+      el.animate([{transform:`translate(${dx/cz}px,${dy/cz}px)`},{transform:"none"}], {duration:dur, easing:"cubic-bezier(.2,.8,.2,1)"});
     });
   }
+  ueAfter();
 }
 
 /* ───────────── 조작 ───────────── */
@@ -3823,6 +4520,8 @@ document.addEventListener("click", e=>{
     case "settings": { if(ui.settings) break; const fromMenu = ui.menu && history.state?.menu; ui.menu=false; ui.settings=true; ui.armDel=null; if(!ui.apiName) ui.apiName=[...S.roster].sort(bySlot)[0]?.name||""; if(fromMenu) replaceNav(); else pushNav(); render(); break; }
     case "close": case "close-bg": closeSettings(); break;
     case "dh-edit": ui.dhEdit = !ui.dhEdit; render(); break;
+    case "ue-open": ui.settings = false; ueOpen(); if(history.state?.settings) history.back(); break;
+    case "ue-reset": if(ui.armDel!=="ue"){ ui.armDel = "ue"; render(); } else { ui.armDel = null; S.layout = null; commit(); } break;
     case "look-bg": switchBg(b.dataset.v); applyLook(); render(); break;
     case "look-edge": LOOK.edge = Number(b.dataset.v); applyLook(); render(); break;
     case "look-pal": LOOK.pal = Number(b.dataset.v); PALPICK = null; applyLook(); render(); break;
@@ -3944,7 +4643,7 @@ function savePage(){
 // 체크해서 사라지는 줄은 높이를 줄이며 스르륵 접고 나서 저장 (앱 AnimatedVisibility shrinkVertically와 같은 느낌)
 function collapseRow(el){
   const gap = parseFloat(getComputedStyle(el.parentElement).rowGap) || 0;
-  const h = el.getBoundingClientRect().height;
+  const h = el.getBoundingClientRect().height / cssZoom(el);
   el.style.overflow = "hidden"; el.style.minHeight = "0"; el.style.pointerEvents = "none";
   const a = el.animate([{height:h+"px", opacity:1, marginTop:"0px"}, {height:"0px", opacity:0, marginTop:(-gap)+"px"}],
     {duration:280, easing:"cubic-bezier(.4,0,.2,1)", fill:"forwards"});
