@@ -236,8 +236,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pick[aria-pressed="true"]{border-color:var(--sec-spec);background:color-mix(in srgb,var(--sec-spec) 12%,var(--surface));box-shadow:0 0 0 1px var(--sec-spec),0 0 16px color-mix(in srgb,var(--sec-spec) 45%,transparent)}
 .picker:has(.pick[aria-pressed="true"]) .pick[aria-pressed="false"]{opacity:.5}
 .picker:has(.pick[aria-pressed="true"]) .pick[aria-pressed="false"]:is(:hover,:focus-visible){opacity:.85}
-@media (max-width:480px){.pick :is(.pj,.pj-sep){display:none}}
-.pick .pp{color:var(--sec-spec);font-weight:600}
+.pick .pp{color:var(--sec-spec)}
+.pick-txt small{font-variant-numeric:tabular-nums}
+/* 아이템 레벨(회색 투구)·전투력(빨간 검) 아이콘: 게임 안 표시와 같은 모양 */
+.st-ic{display:inline-block;width:1.25em;height:1.25em;margin-right:.25em;vertical-align:-.25em}
+.st-ic.lv{fill:light-dark(#7b8087,#aeb2b8)}
 @media (max-width:480px){.pick .pp{display:block}.pick .pp-sep{display:none}}
 @media (max-width:480px){.pick{flex-direction:column;align-items:stretch;gap:6px}.pick-spec{align-self:stretch;padding:4px 6px;font-size:11.5px}}
 @media (max-width:420px){.pick{padding:8px 9px}.pick-txt b{font-size:13px}}
@@ -501,7 +504,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rl-p{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:10px;padding:6px 12px;line-height:1.3;max-width:100%;text-align:left;color:var(--fg);transition:border-color .15s,background .15s}
 .rl-p b{font-size:13.5px}
 .rl-r{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:12px;color:var(--muted)}
-.rl-r span{white-space:nowrap}.rl-r em{font-style:normal;font-weight:700;color:var(--gold-fg);margin-left:4px}
+.rl-r span{white-space:nowrap}.rl-r em{font-style:normal;font-weight:700;color:var(--gold-fg)}
+.rl-h .st-ic{width:18px;height:18px;margin:0;vertical-align:middle}
 .rl-p{border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 6%,transparent);padding-left:15px;overflow:hidden}
 .rl-p::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sec-spec)}
 .rl-p:hover{background:color-mix(in srgb,var(--fg) 11%,transparent)}
@@ -653,7 +657,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* 한 줄 카드 숫자: 아이템 레벨/전투력 (글자 없이) */
 .spec-grid.one .spec-card .nums.lp{display:flex;flex-direction:row;align-items:baseline;gap:3px;font-size:14px}
 .spec-grid.one .spec-card .nums.lp b{display:inline;font-size:14px}
-.spec-grid.one .spec-card .nums.lp i{font-style:normal;color:var(--faint)}
+.spec-grid.one .spec-card{gap:6px}.spec-grid.one .spec-card .nums.lp{gap:2px}.spec-grid.one .spec-card .nums.lp .st-ic{width:15px;height:15px;margin:0;align-self:center}
+.spec-grid.one .spec-card .nums.lp img.st-ic{margin-left:5px}
 .spec-card.edit:hover{border-color:var(--accent)}
 .spec-card.edit input{width:7.2ch;border:0;border-bottom:1px dashed color-mix(in srgb,var(--accent-fg) 60%,transparent);background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:700;text-align:right;padding:0 1px;font-variant-numeric:tabular-nums}
 .spec-card.edit input:focus{outline:none;border-bottom-style:solid}
@@ -1331,6 +1336,44 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pw-del{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
 .pw-del:hover{background:#d33;transform:scale(1.08)}
 .pw-empty{text-align:center;color:var(--muted);padding:24px 0;margin:0}
+/* 캐릭터 상자의 장비 잎 (2026-12-31 사용자 선택 '잎-1'): 잎 한 장 = 한 부위, 색 = 등급, 잎맥으로 나뉜 넓이가 같은 5칸 = 연마 단계 */
+.rl-p{display:grid;grid-template-columns:auto auto;column-gap:14px;align-items:center}
+.rl-pk{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;line-height:1.3;min-width:0}
+.rl-pk::after{content:"";position:absolute;inset:0}
+.rl-lf{position:relative;z-index:1;border:0;background:none;padding:0;display:flex;gap:7px;border-radius:8px}
+.rl-lf svg{display:block;width:50px;height:50px;transition:transform .2s}.rl-lf:hover svg{transform:scale(1.07)}
+.rl-lf[aria-expanded="true"]{outline:2px solid var(--sec-spec);outline-offset:2px}
+.rl{--gk:84%}:root[data-theme="dark"] .rl{--gk:100%}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rl{--gk:100%}}
+.lfs use{fill:color-mix(in srgb,var(--g) var(--gk),#000);stroke:var(--lbg);stroke-width:.7;stroke-linejoin:round}
+/* 캐릭터 상자·상세 창은 화면 밝기와 상관없이 레이드 칸처럼 짙게(2027-01-01). 글씨·띠 색은 색상표에서: 평소 무채색 회색(--ac), 누른 상자만 강조색 */
+.rl-p,.rl-d{--fg:var(--p-text,#DCD7D1);--muted:var(--p-sub,#97A3B6);--gold-fg:var(--p-gold-fg,#FFAA2B);--line:rgba(255,255,255,.14);--line-strong:rgba(255,255,255,.24);--ac:#8C8C8C;--lbg:#1F2533;--gk:100%;color:var(--fg)}
+.rl-p{background:linear-gradient(to right,#1B202D,#252C3C)}.rl-p:hover{background:linear-gradient(to right,#222838,#2E3649)}
+.rl-p::before{background:var(--ac)}.rl-lf[aria-expanded="true"]{outline-color:var(--ac)}
+.rl-p.on{--ac:var(--p-accent,#5AD10F);border-color:var(--ac);background:linear-gradient(to right,#1B202D,color-mix(in srgb,var(--ac) 14%,#1F2533))}
+.rl .rl-d{--lbg:#1B202D;background:#1B202D}
+/* 잎: 연마한 칸은 채우고, 남은 칸은 윤곽선만 */
+.lfs .o{fill:color-mix(in srgb,var(--g) 7%,var(--lbg));fill-opacity:1;stroke:color-mix(in srgb,var(--g) 62%,var(--lbg));stroke-width:.55}
+/* 누른 캐릭터(ui.rlPick)에 반응: 필요 없는 보상은 흑백, 갈 수 있는 레이드 세 칸은 윤곽선 */
+.rl-g{position:relative}
+.rl-box{position:absolute;inset:-4px;border:2px solid var(--sec-spec);border-radius:13px;pointer-events:none;z-index:1}
+.rl-t .off{filter:grayscale(1);opacity:.42}
+.rl-no{font-size:11px;color:var(--muted)}
+.rl-c{position:relative}
+.rl:has(.rl-d):not([data-ue]){position:relative}.rl:has(.rl-d),[data-ue]:has(.rl-d){z-index:4!important}
+.rl-d{position:absolute;z-index:5;left:0;top:calc(100% + 6px);width:440px;max-width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:14px;padding:12px 16px 10px;box-shadow:0 14px 40px rgba(0,0,0,.4);line-height:1.3;animation:rl-d .18s ease-out;scroll-margin:calc(var(--top-h,60px) + 10px) 0 12px}
+.rl-d.up{top:auto;bottom:calc(100% + 6px)}
+@keyframes rl-d{from{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.rl-d{animation:none}.rl-lf svg{transition:none}}
+.rl-dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-size:15px}
+.rl-dh button{border:0;background:none;width:30px;height:30px;margin-right:-8px;border-radius:8px;font-size:18px;line-height:1;color:var(--muted)}.rl-dh button:hover{color:var(--fg)}
+.rl-d em{font-style:normal;font-size:12px;color:var(--muted)}
+.rl-dg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 2px;margin:3px 0 10px}
+.rl-dg>span{display:flex;flex-direction:column;align-items:center;font-size:11.5px;letter-spacing:-.04em;white-space:nowrap}
+.rl-dg svg{width:30px;height:38px}.rl-d .gt{color:color-mix(in srgb,var(--g) 68%,var(--fg));font-weight:700}
+.rl-dt{width:100%;border-top:1px solid var(--line);padding-top:6px;border-spacing:0 2px;font-size:13px;text-align:center}
+.rl-dt th{font-weight:400;font-size:11.5px;color:var(--muted)}.rl-dt td:first-child{text-align:left}
+@media (max-width:620px){.rl-p{grid-template-columns:minmax(0,1fr);row-gap:3px;width:100%}.rl-lf{width:100%}.rl-lf svg{flex:0 1 50px;min-width:0;height:auto;aspect-ratio:1}
+  .rl-d{left:-188px;right:0;width:auto;max-width:none;padding:10px 12px 8px}.rl-dg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* 주간 캐릭터 카드 위: 등급별로 5연마까지 더 필요한 장비 비율 (왼쪽 장비 · 오른쪽 장신구, 2026-12-28 시안 1안-②) */
 .gshare{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:2px 0 4px;line-height:1.2}
 .gshare>div{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -1386,6 +1429,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .ue-no{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#2563eb;color:#fff;font-size:14px;font-weight:800;line-height:26px;text-align:center;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.4);pointer-events:none}
 .ue-bar input.ue-tx{width:190px;text-align:left}
 .uea .pick-txt small{overflow:visible}
+/* 상자만 다른 크기로(ueSkin): 카드 자신의 배경은 끄고, 맨 뒤에 깐 판이 대신 그림 */
+#app .ue-fx.ue-fx{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;transition:none;isolation:isolate;pointer-events:none}
+#app .lw-box.ue-fx{position:relative;max-width:none}
+#app .ue-fx>*{pointer-events:auto}
+#app .ue-fx>ue-skin{display:block;position:absolute!important;z-index:-1;box-sizing:border-box;margin:0;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -2068,15 +2116,18 @@ function navBar(){
   </nav>`;
 }
 
+// 바로가기 버튼 아이콘. 검 = 공식 공지(13148)의 전투력 그림을 공식 서버에서 불러옴(못 불러오면 '전투력' 글자), 투구 = 낱개 그림이 없어 게임 모양대로 그린 것
+const LV_ICON = `<svg class="st-ic lv" viewBox="1 2.5 19.2 19.2" role="img" aria-label="아이템 레벨"><path d="M10.6 2.8 11.5 5 14.6 7.4 16.4 8.2 16.6 10 15.9 11.2 13.4 11.2 11.7 12.3 11.3 15 10.6 15.8 9.9 15 9.5 12.3 7.8 11.2 5.3 11.2 4.6 10 4.8 8.2 6.6 7.4 9.7 5Z"/><path d="M6 11.9 7.6 12 7.3 14 8.9 17.4 9 21.3 6.5 18.6 5.1 14.9Z"/><path d="M15.2 11.9 13.6 12 13.9 14 12.3 17.4 12.2 21.3 14.7 18.6 16.1 14.9Z"/></svg>`;
+const PW_ICON = `<img class="st-ic" src="https://cdn-lostark.game.onstove.com/uploadfiles/notice/c67551cf753746c9a088d2fc36598967.png" alt="전투력" onerror="this.replaceWith('전투력 ')">`;
 // 바로가기 버튼: 아이템 레벨 오른쪽에 전투력 (스펙 현황에 입력한 값, 없으면 안 보임)
-const pickPower = id => { const v = S.specs[id]?.power; return fin(v) ? `<span class="pp"><span class="pp-sep"> · </span>전투력 ${v.toLocaleString("ko-KR",{minimumFractionDigits:2, maximumFractionDigits:2})}</span>` : ""; };
+const pickPower = id => { const v = S.specs[id]?.power; return fin(v) ? `<span class="pp"><span class="pp-sep"> · </span>${PW_ICON}${f2(v)}</span>` : ""; };
 // 캐릭터 선택: 선택창 순서로 3칸씩. 누르면 그 캐릭터가 주간 맨 위, 고른 버튼을 또 누르면 의뢰 한 번 완료
 function pickerBar(){
   if(!S.roster.length) return "";
   if(ui.pin && !S.roster.some(c=>c.id===ui.pin)) ui.pin = null;
   const big = S.settings.request!==false;   // 설정에서 모험가 의뢰를 끄면 예전처럼 한 줄 버튼
   return `<nav class="picker" aria-label="캐릭터 선택과 일일 숙제">${[...S.roster].sort(bySlot).map(c=>{
-    const txt = `<span class="pick-txt"><b>${esc(c.name)}</b><small><span class="pj">${esc(c.job)}</span><span class="pj-sep"> · </span><span class="plv">${fmtLv(c.level)}</span>${pickPower(c.id)}</small></span>`;
+    const txt = `<span class="pick-txt"><b>${esc(c.name)}</b><small><span class="plv">${LV_ICON}${fmtLv(c.level)}</span>${pickPower(c.id)}</small></span>`;
     // 바로가기 버튼 안에 '스펙 현황' 버튼 (버튼 안의 버튼이라 바깥은 div + role=button)
     const spec = `<button class="pick-spec" data-act="open-spec" data-id="${c.id}" aria-label="${esc(c.name)} 스펙 현황">스펙 현황</button>`;
     return `<div class="pick ${big?"big":""}" role="button" tabindex="0" data-act="pin" data-id="${c.id}" aria-pressed="${ui.pin===c.id}">${big ? `<div class="pkl">${txt}${spec}</div>${pickDaily(c)}` : txt+spec}</div>`; }).join("")}</nav>`;
@@ -3195,27 +3246,65 @@ document.addEventListener("click", e=>{
   if(a && matchMedia("(hover:none)").matches){ e.stopPropagation(); e.preventDefault(); RO.at===a ? roHide() : roShow(a); } else roHide();
 }, true);
 addEventListener("scroll", roHide, {passive:true, capture:true});
+/* 장비 잎 (2026-12-31): 입장표 캐릭터 상자. 잎 8장 = 부위 8개(12시부터 시계 방향, S2_PARTS 순서), LEAF = 잎 한 장의 5칸(넓이 같음, 연마 순서).
+   누르면 부위별 등급·연마와 등급별로 5연마까지 더 필요한 수를 펼침 (ui.rlLeaf = 캐릭터 id, 저장 안 함) */
+const LEAF = ["M0.0 -4.0L1.6 -5.6L2.2 -7.1L2.9 -8.7L3.5 -10.3L4.2 -11.8L4.8 -13.4L5.5 -15.0L4.4 -14.4L3.4 -13.8L2.4 -13.2L1.6 -12.6L0.8 -12.0L0.1 -11.4L-0.6 -10.8L-0.6 -9.9L-0.6 -8.9L-0.6 -7.9L-0.6 -6.9L-0.6 -6.0L-0.4 -5.0L0.0 -4.0Z","M0.0 -4.0L-1.7 -5.9L-2.5 -7.8L-3.3 -9.7L-4.1 -11.6L-4.8 -13.5L-5.6 -15.4L-5.7 -17.3L-5.1 -16.7L-4.5 -16.1L-3.6 -15.5L-2.7 -15.0L-2.0 -14.4L-1.2 -13.8L-0.6 -13.2L-0.6 -11.9L-0.6 -10.6L-0.6 -9.2L-0.6 -7.9L-0.6 -6.6L-0.5 -5.3L0.0 -4.0Z","M-0.6 -10.8L0.1 -11.4L0.8 -12.0L1.6 -12.6L2.4 -13.2L3.4 -13.8L4.4 -14.4L5.5 -15.0L5.7 -15.7L5.9 -16.4L5.8 -17.1L5.6 -17.8L5.3 -18.5L5.1 -19.2L4.7 -19.9L4.1 -19.3L3.4 -18.7L2.7 -18.1L1.9 -17.5L1.0 -16.9L0.1 -16.3L-0.8 -15.7L-0.7 -15.0L-0.7 -14.3L-0.6 -13.6L-0.6 -12.9L-0.6 -12.2L-0.6 -11.5L-0.6 -10.8Z","M-0.6 -13.2L-1.2 -13.8L-2.0 -14.4L-2.7 -15.0L-3.6 -15.5L-4.5 -16.1L-5.1 -16.7L-5.7 -17.3L-5.4 -18.4L-4.9 -19.4L-4.3 -20.5L-3.6 -21.5L-2.7 -22.6L-1.6 -23.6L0.0 -24.7L-0.9 -23.1L-1.2 -21.4L-1.2 -19.8L-1.1 -18.1L-0.9 -16.5L-0.7 -14.8L-0.6 -13.2Z","M-0.8 -15.7L0.1 -16.3L1.0 -16.9L1.9 -17.5L2.7 -18.1L3.4 -18.7L4.1 -19.3L4.7 -19.9L4.3 -20.5L3.8 -21.2L3.3 -21.9L2.7 -22.6L2.0 -23.3L1.1 -24.0L0.0 -24.7L-0.8 -23.4L-1.1 -22.1L-1.2 -20.9L-1.2 -19.6L-1.1 -18.3L-0.9 -17.0L-0.8 -15.7Z"];
+const LEAF_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[0,1,2,3,4,5].map(n=>`<path id="lf-f${n}" d="${LEAF.slice(0,n).join("")}"/><path id="lf-o${n}" d="${LEAF.slice(n).join("")}"/>`).join("")}</defs></svg>`;
+const leafOne = (it, rot) => { const n = Math.max(0, Math.min(S2_POL_MAX, it.gems|0)), t = rot ? ` transform="rotate(${rot})"` : "";
+  return `<g style="--g:${S2_GRADE[it.grade].line}"${t}>${n<S2_POL_MAX ? `<use class="o" href="#lf-o${n}"/>` : ""}${n ? `<use href="#lf-f${n}"/>` : ""}</g>`; };
+// 부위 목록 [장비 8, 장신구 8]. 장비를 아직 안 넣은 캐릭터(예시 값 그대로)는 null
+function leafParts(c){
+  const d = S2ALL[c.id] || S2TPL; if(!d || keyOf(s2Parts(d))===S2_PARTS0) return null;
+  const l = S2_PARTS.map(([k,n])=>{ const it = d.eq[k] || d.ac[k]; return {name:jobPart(c.job, k, n), grade:it.grade, gems:it.gems|0}; });
+  return [l.slice(0, S2_EQ.length), l.slice(S2_EQ.length)];
+}
+function leafBtn(c){
+  const p = leafParts(c); if(!p) return `<span class="rl-no">장비 미입력</span>`;
+  const say = (t, l) => `${t}: ` + l.map(x=>`${x.name} ${S2_GRADE[x.grade].name} ${x.gems}`).join(", ");
+  return `<button class="rl-lf" data-act="rl-leaf" data-id="${c.id}" aria-expanded="${ui.rlLeaf===c.id}" aria-label="${esc(c.name)} 장비 자세히">${p.map((l,i)=>`<svg class="lfs" viewBox="-25 -25 50 50"><title>${say(i ? "장신구" : "장비", l)}</title>${l.map((x,k)=>leafOne(x, k*45)).join("")}</svg>`).join("")}</button>`;
+}
+function leafDetail(c, up){
+  const p = leafParts(c); if(!p) return "";
+  const grid = l => `<div class="rl-dg">${l.map(x=>`<span><svg class="lfs" viewBox="-8 -25.5 16 22" aria-hidden="true">${leafOne(x)}</svg>${x.name}<b class="gt num" style="--g:${S2_GRADE[x.grade].line}">${S2_GRADE[x.grade].name} ${x.gems}</b></span>`).join("")}</div>`;
+  const need = (l, g) => { const n = l.filter(x=>x.grade===g).reduce((a,x)=>a + S2_POL_MAX - x.gems, 0); return n ? `<b>${n}개</b>` : "-"; };
+  const all = p.flat(), rows = [...S2_GRADES].reverse().map(g=>{ const m = all.filter(x=>x.grade===g.k); if(!m.length) return "";
+    return `<tr><td class="gt" style="--g:${g.line}">${g.name}</td><td>${m.length}부위</td><td>${(m.reduce((a,x)=>a+x.gems, 0)/m.length).toFixed(1)}</td><td>${need(p[0], g.k)}</td><td>${need(p[1], g.k)}</td></tr>`; }).join("");
+  return `<div class="rl-d ${up?"up":""}" role="dialog" aria-label="${esc(c.name)} 장비"><div class="rl-dh"><b>${esc(c.name)}</b><button data-act="rl-leaf" data-id="${c.id}" aria-label="닫기">✕</button></div>
+    <em>장비</em>${grid(p[0])}<em>장신구</em>${grid(p[1])}
+    <table class="rl-dt num"><tr><th></th><th></th><th rowspan="2">평균 연마</th><th colspan="2">모두 ${S2_POL_MAX}연마까지 더 필요한 수</th></tr><tr><th></th><th></th><th>장비</th><th>장신구</th></tr>${rows}</table></div>`;
+}
+// 다시 그리지 않고 닫기 (다른 곳을 누르거나 Esc)
+function leafClose(){ if(!ui.rlLeaf) return false; ui.rlLeaf = null; document.querySelector(".rl-d")?.remove(); document.querySelector('.rl-lf[aria-expanded="true"]')?.setAttribute("aria-expanded","false"); return true; }
+// 이 보상이 캐릭터에게 쓸모 있는지: 해당 부위(장비/장신구) 중 등급이 더 낮거나, 같은 등급인데 연마가 덜 된 곳이 하나라도 있으면 필요함
+function rlUseful(parts, w, gk){
+  const r = k => S2_GRADES.findIndex(g=>g.k===k), l = w==="gear" ? parts[0] : w==="acc" ? parts[1] : parts.flat();
+  return l.some(x=>r(x.grade)<r(gk) || (x.grade===gk && x.gems<S2_POL_MAX));
+}
 function raidLadder(){
   const open = !!ui.rlOpen;   // 처음엔 닫힘 (원정대 스펙과 같음)
   const head = `<button class="s2x-head" data-act="rl-toggle" aria-expanded="${open}"><b>레이드 입장표</b><span class="s2x-sum"></span>${ICON.chev}</button>`;
   if(!open) return `<section class="s2x rl">${head}</section>`;
   const steps = Object.entries(RAIDS).flatMap(([t,ds])=>Object.entries(ds).map(([k,r])=>({t, k, pw:r.pw, gold:r.gold}))).sort((a,b)=>b.pw-a.pw);
   const at = steps.map(()=>[]), none = [];
+  // 누른 캐릭터: 갈 수 있는 가장 높은 레이드부터 아래로 세 칸(box), 장비를 넣은 캐릭터만 보상 흑백(off)
+  const pick = S.roster.find(c=>c.id===ui.rlPick), top = pick ? steps.findIndex(s=>(Number(S.specs[pick.id]?.power)||0)>=s.pw) : -1, parts = pick && leafParts(pick);
+  const box = top<0 ? "" : `<div class="rl-box" style="grid-column:2/3;grid-row:${top+2}/${Math.min(top+3, steps.length)+2}"></div>`;
+  const off = (t, gk) => parts && !rlUseful(parts, RL_REWARD[t].w, gk) ? "off" : "";
   for(const c of [...S.roster].sort(bySlot)){
     const raw = S.specs[c.id]?.power, pw = Number(raw)||0;
     const i = steps.findIndex(s=>pw>=s.pw), nx = i<0 ? steps[steps.length-1] : steps[i-1];
     // 다음 레이드(바로 위 칸)까지 더 필요한 전투력
     const need = !nx ? `<span>모든 레이드 가능</span>`
-      : `<span class="num">전투력<em>${fin(raw) ? `+${fmt(Math.ceil(nx.pw-pw))}` : `${fmt(nx.pw)} 필요`}</em></span>`;
-    (i<0 ? none : at[i]).push({c, pw, h:`<button class="rl-p" data-rlkey="${c.id}" data-act="pick-spec2" data-id="${c.id}"><b>${esc(c.name)}</b><span class="rl-r">${need}</span></button>`});
+      : `<span class="num">${PW_ICON}<em>${fin(raw) ? `+${fmt(Math.ceil(nx.pw-pw))}` : `${fmt(nx.pw)} 필요`}</em></span>`;
+    (i<0 ? none : at[i]).push({c, pw, h:`<div class="rl-p ${c.id===ui.rlPick?"on":""}" data-rlkey="${c.id}"><button class="rl-pk" data-act="rl-pick" data-id="${c.id}" aria-pressed="${c.id===ui.rlPick}"><b>${esc(c.name)}</b><span class="rl-r">${need}</span></button>${leafBtn(c)}</div>`});
   }
-  const chips = l => `<div class="rl-c">${l.sort((a,b)=>b.pw-a.pw).map(x=>x.h).join("")}</div>`;
+  const chips = (l, up) => { const o = l.find(x=>x.c.id===ui.rlLeaf); return `<div class="rl-c">${l.sort((a,b)=>b.pw-a.pw).map(x=>x.h).join("")}${o ? leafDetail(o.c, up) : ""}</div>`; };   // 아래쪽 줄은 위로 펼침
   const rows = steps.map((s,i)=>{
     return `<div class="rl-pw num">${s.pw}</div>
-      <div class="rl-t" data-diff="${s.k}"><img src="raid/${RAID_ART[s.t]}_1.webp" alt="" style="--py:${RL_POS[s.t]}" draggable="false"><span class="rl-n"><b>${s.t}</b><small>${DIFF_NAME[s.k]}<span class="rl-gi num"><i class="rl-coin"></i>${fmt(sumGold(s.gold))}</span></small></span>${rlReward(s.t,s.k)}<span class="rl-od num" title="공식 '더보기' 보상 기준 확률">${rlOdds(s.t,s.k,(g,p)=>`<span>${rlReward(s.t,s.k,g.k)}${p}%</span>`)}</span><span class="rl-ob num">${rlOdds(s.t,s.k,(g,p)=>`<span style="color:${g.ink}">${g.name} <b>${p}%</b></span>`)}</span></div>${chips(at[i])}`; }).join("");
+      <div class="rl-t" data-diff="${s.k}"><img src="raid/${RAID_ART[s.t]}_1.webp" alt="" style="--py:${RL_POS[s.t]}" draggable="false"><span class="rl-n"><b>${s.t}</b><small>${DIFF_NAME[s.k]}<span class="rl-gi num"><i class="rl-coin"></i>${fmt(sumGold(s.gold))}</span></small></span>${rlReward(s.t,s.k).replace('class="rl-w"', `class="rl-w ${off(s.t, RL_REWARD[s.t][s.k])}"`)}<span class="rl-od num" title="공식 '더보기' 보상 기준 확률">${rlOdds(s.t,s.k,(g,p)=>`<span class="${off(s.t,g.k)}">${rlReward(s.t,s.k,g.k)}${p}%</span>`)}</span><span class="rl-ob num">${rlOdds(s.t,s.k,(g,p)=>`<span class="${off(s.t,g.k)}" style="color:${g.ink}">${g.name} <b>${p}%</b></span>`)}</span></div>${chips(at[i], i>5)}`; }).join("");
   return `<section class="s2x rl">${head}
-    <div class="rl-b"><div class="rl-g"><div class="rl-h">전투력</div><div class="rl-h">레이드</div><div class="rl-h me">내 캐릭터</div>${rows}
-    <div class="rl-0">아직 입장 전</div>${chips(none)}</div></div></section>`;
+    <div class="rl-b"><div class="rl-g"><div class="rl-h">${PW_ICON}</div><div class="rl-h">레이드</div><div class="rl-h me">내 캐릭터</div>${rows}
+    <div class="rl-0">아직 입장 전</div>${chips(none, true)}${box}</div></div>${LEAF_DEFS}</section>`;
 }
 function spec2Page(){
   // 위: 캐릭터 3열 격자, 아래: 고른 캐릭터의 스펙
@@ -3227,10 +3316,10 @@ function spec2Page(){
     /* 고른 캐릭터 칸은 레벨·전투력을 바로 고치는 입력칸 (아래 중복 줄 대신, 2026-12-07) */
     if(on) return `<div class="spec-card on edit" role="group" aria-label="${esc(c.name)} 레벨·전투력">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums lp"><b class="num s2-ilv-auto" id="s2-ilv" title="${s2LvTip(c,d)}">${f2(s2Lv(c,d))}</b><i>/</i><input class="num s2-pw" id="${pid}" data-spec="power" data-id="${c.id}" inputmode="numeric" value="${esc(draftVal(pid, pw==null?"":f2(pw)))}" placeholder="-" aria-label="전투력"></span></div>`;
+      <span class="nums lp">${LV_ICON}<b class="num s2-ilv-auto" id="s2-ilv" title="${s2LvTip(c,d)}">${f2(s2Lv(c,d))}</b>${PW_ICON}<input class="num s2-pw" id="${pid}" data-spec="power" data-id="${c.id}" inputmode="numeric" value="${esc(draftVal(pid, pw==null?"":f2(pw)))}" placeholder="-" aria-label="전투력"></span></div>`;
     return `<button class="spec-card ${on?"on":""}" data-act="pick-spec2" data-id="${c.id}" aria-pressed="${on}">
       <span class="info"><b>${esc(c.name)}</b><small>${esc(c.job)}</small></span>
-      <span class="nums lp" title="${s2LvTip(c,d)} / 전투력"><b class="num">${f2(s2Lv(c,d))}</b><i>/</i><b class="num">${pw==null?"-":f2(pw)}</b></span></button>`; }).join("");
+      <span class="nums lp" title="${s2LvTip(c,d)} / 전투력">${LV_ICON}<b class="num">${f2(s2Lv(c,d))}</b>${PW_ICON}<b class="num">${pw==null?"-":f2(pw)}</b></span></button>`; }).join("");
   const sel = byIdS(ui.spec2Id);
   return `<main class="page s2">
     <div class="page-head"><button class="tool" data-act="back" aria-label="뒤로">${ICON.back}</button><h2>스펙 현황 <small>바꾼 스펙은 히스토리에 기록 · 모든 기기에서 같은 값</small></h2><button class="tool" data-act="go-history">${ICON.hist}<span class="t">히스토리</span></button></div>
@@ -3723,6 +3812,8 @@ applyLook();
      part  {"<칸>_<요소>": {x,y,s,t,h}} = 카드 안 요소(UE_PART). 같은 종류의 카드에 똑같이 적용. x,y 원래 자리에서 옮긴 px · s 크기 배율 · t 바꾼 글자 · h 숨김
      h 최소 높이(px) · x,y(lw) 떠 있는 자리(화면 %, px) · w(week, lw) 너비
      z 사용자가 고른 내용 크기(배율) · f 칸에 내용이 들어가도록 자동으로 줄인 배율(1 이하). 실제 배율 = z×f
+     cw,ch,cm,cx,cy = 내용 고정 (2026-12-31 사용자 결정: 상자 크기를 바꿔도 안쪽 요소는 움직이거나 줄거나 사라지지 않음). 크기를 처음 바꾸는 순간(ueFreeze)의 내용 너비 cw·높이 ch·최소 높이 cm(카드 안 px, 배율 곱하기 전)과
+       상자 왼쪽 위에서 내용까지의 거리 cx,cy. 카드는 계속 cw 너비로 그려지고, 배경·테두리만 상자 크기의 <ue-skin>이 대신 그림(ueSkin). 상자가 더 작으면 내용이 상자 밖으로 보임
    화면을 다시 그려도(render) 유지됨: ueArrange가 그린 직후 묶음 상자를 없는 셈 치고(display:contents) 각 칸을 절대 위치로 놓음. 크기·배율은 <style id="ue-css"> 한 장.
    새 칸을 편집할 수 있게 하려면 UE_DEF에 한 줄 추가 (t:"sec"이면 UE_ROWS에도. UE_ROWS는 예전 형식을 읽을 때만 씀).
      t: sec 카드 하나 / flow 같은 종류가 여러 개(각각 따로 놓임) / px 너비만 / lw 생활의 기운 / page·scale·noH인 sec는 예전 형식용. fw = 이 너비(px)보다 좁아지면 글자끼리 겹치므로 내용을 줄임 */
@@ -3768,7 +3859,7 @@ const UE_NEAR = {"seq>sengr":14, "sac>sark":14, "expd>pickbox":8, "pickbox>wexpd
    글자: 1 = 요소의 글자를 바꿀 수 있음, ".선택자" = 그 안의 글자, {lab:"낱말"} = 값 앞의 낱말만. 없으면 자동으로 바뀌는 값이라 위치·크기만 */
 const UE_ROW = (k, name) => [k, name, {row:name}, {row:name}];
 const UE_PART = {
-  pick: [["name","이름",".pick-txt>b"], ["job","직업",".pj"], ["lv","아이템 레벨",".plv"], ["pw","전투력",".pp",{lab:"전투력"}], ["spec","스펙 현황 버튼",".pick-spec",1], ["l1","모험가 의뢰 표시",".rlegend>span:nth-child(1)",1], ["l2","휴식 게이지 표시",".rlegend>span:nth-child(2)",1], ["rings","원형 게이지",".rings"]],
+  pick: [["name","이름",".pick-txt>b"], ["lv","아이템 레벨",".plv"], ["pw","전투력",".pp"], ["spec","스펙 현황 버튼",".pick-spec",1], ["l1","모험가 의뢰 표시",".rlegend>span:nth-child(1)",1], ["l2","휴식 게이지 표시",".rlegend>span:nth-child(2)",1], ["rings","원형 게이지",".rings"]],
   wcard: [["name","이름",".cname"], ["meta","직업·레벨",".cmeta"], ["share","장비 비율",".gshare,.raid-none"], ["raids","레이드 그림",".raids"], ["bar","골드 막대",".goldrow .bar"], ["gold","남은 골드",".goldrow .g"], ["fr","가디언 프론티어",".fr"], UE_ROW("para","낙원:천상"), UE_ROW("medal","클리어 메달"), UE_ROW("honor","명예 부여"), UE_ROW("compass","황금 나침반"), ["more","완료한 숙제 보기",".cleared-toggle"]],
   expd: [["title","제목","h2",1], ["gear","톱니바퀴",".gear-btn"], ["date","날짜",".panel-head>.num"], ["isl","모험 섬",".row:has(.isl-txt)"], ["voy","항해 협동",".row.voyage"], UE_ROW("rep","동료 평판 포인트 획득"), UE_ROW("guild","길드 출석"), UE_ROW("winter","겨울 이벤트 참여"), ["more","완료한 숙제 보기",".cleared-toggle"]],
   wexpd: [["title","제목","h2",1], ["date","날짜",".panel-head>.num"], UE_ROW("world","월드 보스"), UE_ROW("box","영지 활동 지원 상자 구입"), UE_ROW("fish","미끼 제작"), ["more","완료한 숙제 보기",".cleared-toggle"]],
@@ -3781,7 +3872,7 @@ const UE_PART = {
 const UE_PBY = Object.fromEntries(Object.entries(UE_PART).flatMap(([k, l])=>l.map(([p, name, find, txt])=>[`${k}_${p}`, {k:"@"+k+"_"+p, t:"part", own:k, name, find, txt}])));
 const UE_BY = Object.fromEntries(UE_DEF.map(d=>[d.k, d]));
 const cssZoom = el => el?.currentCSSZoom || 1;   // 크기를 줄인 칸 안에서는 화면에서 잰 px를 이 값으로 나눠야 맞음
-const UE_LIM = {w:[3,3000], h:[20,4000], x:[0,97], y:[0,2000], z:[.4,3], f:[.4,1], g:[0,200]}, UE_DFL = {x:0, y:0, z:1, f:1};
+const UE_LIM = {w:[3,3000], h:[20,4000], x:[0,97], y:[0,2000], z:[.3,4], f:[.4,1], g:[0,200], cx:[-4000,4000], cy:[-4000,4000], cw:[10,4000], ch:[0,9000], cm:[0,9000]}, UE_DFL = {x:0, y:0, z:1, f:1, cx:0, cy:0, cm:0};
 // 카드 안 요소 설정 검사
 function normPart(o){
   const out = {}, n = (v, lo, hi, d) => Number.isFinite(+v) && v!=null ? Math.max(lo, Math.min(hi, +v)) : d; if(!o || typeof o!=="object") return null;
@@ -3857,10 +3948,27 @@ const ueIsFree = (L, page) => !!L?.pos?.[page] && !Array.isArray(L.pos[page]);
 let ueNat = {};                                                          // 화면별 처음 배치(방금 그린 화면에서 잰 값)
 const uePos = (L, page) => ueIsFree(L, page) ? L.pos[page] : UE ? ueNat[page] : null;   // 편집 중인데 아직 바꾼 게 없으면 처음 배치
 const ueEls = () => Object.fromEntries([...document.querySelectorAll("#app .uea [data-ue]")].map(e=>[e.dataset.ue, e]));
+/* 내용은 그대로 두고 상자(배경·테두리)만 다른 크기로: 카드의 배경을 복사한 판을 카드 맨 뒤에 깔고, 카드 자신의 배경은 끔. bw 상자 너비(화면 배율 빼고 px) */
+const UE_PAINT = ["background-color","background-image","background-size","background-position","background-repeat","background-origin","background-clip",...["top","right","bottom","left"].flatMap(q=>["width","style","color"].map(p=>`border-${q}-${p}`)),...["top-left","top-right","bottom-left","bottom-right"].map(q=>`border-${q}-radius`),"box-shadow","backdrop-filter","-webkit-backdrop-filter"];
+const ueShort = e => e.classList.contains("done") || !!e.querySelector(':scope>.s2x-head[aria-expanded="false"]');   // 완료했거나 접은 카드는 높이를 안 따름
+function ueSkin(e, o, bw){
+  if(!o?.cw || bw==null){ if(e._skin){ e._skin.remove(); e._skin = null; e.classList.remove("ue-fx"); } return; }
+  const z = o.z||1; let k = e._skin;
+  if(!k){ e.style.transition = "none"; const cs = getComputedStyle(e), v = UE_PAINT.map(p=>[p, cs.getPropertyValue(p)]); k = e._skin = document.createElement("ue-skin"); v.forEach(([p, x])=>{ if(x) k.style.setProperty(p, x); }); k._b = ["top","left","bottom"].map(q=>parseFloat(cs.getPropertyValue(`border-${q}-width`))||0); k.setAttribute("aria-hidden","true"); e.append(k); e.classList.add("ue-fx"); }
+  const [bt, bl, bb] = k._b, off = ueShort(e), d = off || o.h==null ? 0 : o.h/z - (o.ch||0), px = n => `${+n.toFixed(2)}px`;
+  k.style.left = px(-(o.cx||0)/z - bl); k.style.top = px((off ? 0 : -(o.cy||0)/z) - bt); k.style.width = px(bw/z); k.style.height = `max(${px(24/z)},calc(100% + ${px(bt+bb+d)}))`;
+}
+// 생활의 기운 상자의 내용 고정
+function ueLwSkin(L){
+  const box = document.querySelector("#app .lw .lw-box"); if(!box) return; const o = L?.lw, on = o?.cw && ueDocked() && innerWidth>=UE_MIN, z = o?.z||1; box.style.width = on ? `${o.cw}px` : ""; box.style.marginLeft = on && o.cx ? `${o.cx/z}px` : "";
+  ueSkin(box, on ? o : null, on ? box.parentElement.getBoundingClientRect().width : null);
+}
+// 배경·색 테마가 바뀌면 판을 다시 만듦
+new MutationObserver(()=>{ const all = document.querySelectorAll("#app .ue-fx"); if(!all.length || UE?.drag) return; all.forEach(e=>ueSkin(e)); uePack(UE ? UE.L : S.layout); }).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme","data-bg","data-scene","data-pal","style"]});
 // 생활의 기운 상자의 화면 자리
 function ueLife(){
   const el = ui.page==="main" && matchMedia(UE_DOCK).matches && document.querySelector("#app .lw"), bx = el && el.querySelector(".lw-box"); if(!bx || !bx.offsetWidth) return null;
-  const on = el.classList.contains("lw-abs"); if(on) el.classList.remove("lw-abs"); const r = bx.getBoundingClientRect(); if(on) el.classList.add("lw-abs");
+  const on = el.classList.contains("lw-abs"); if(on) el.classList.remove("lw-abs"); const r = (bx._skin||bx).getBoundingClientRect(); if(on) el.classList.add("lw-abs");
   return {el, l:r.left, w:r.width, h:r.height, top:r.top};
 }
 /* 저장된 자리 → 화면 px: l = o + x*s. 창이 넉넉하면 그대로(한가운데 기준), 모자라면 옆으로 밀고, 그래도 모자라면 배치 전체를 s배로. fold = 너무 좁아서 처음 배치로 보임 */
@@ -3883,7 +3991,7 @@ function ueFollow(cells, H, T={}){
 // 화면에 있는 칸들의 지금 자리 (화면 px. t는 배치 공간 맨 위에서)
 function ueCells(L, page){
   const P = uePos(L, page), m = ueMap(L, page), E = ueEls(), s = m.s, H = {}, cells = Object.entries(P||{}).filter(([k])=>E[k]).map(([k, c])=>({k, l:m.o+c.x*s, t:c.y*s, w:c.w*s, h:c.b*s, i:c.i||0}));
-  cells.forEach(c=>{ H[c.k] = E[c.k].getBoundingClientRect().height; }); const top = ueFollow(cells, H);
+  cells.forEach(c=>{ H[c.k] = ueRect(E[c.k]).h; }); const top = ueFollow(cells, H);
   return cells.map(c=>({...c, t:top[c.k], h:H[c.k]}));
 }
 function uePutCells(L, page, cells){ const m = ueMap(L, page), P = L.pos[page]; cells.forEach(c=>{ const o = P[c.k] = {x:ueR1((c.l-m.o)/m.s), y:ueR1(Math.max(0, c.t/m.s)), w:ueR1(c.w/m.s), b:ueR1(c.h/m.s)}; if(c.i) o.i = c.i; }); }
@@ -3902,13 +4010,14 @@ function ueAdopt(L, page, P){
 }
 // 칸들을 제자리에 놓음. 내용이 늘거나 줄면(ResizeObserver) 높이만 다시. 칸 자신의 zoom이 left·width에도 먹으므로 --uz로 나눔
 function uePack(L, only){
+  if(ui.page==="main") ueLwSkin(L);
   const box = document.querySelector("#app .uea"); if(!box) return; const page = box.dataset.pg, P = uePos(L, page), E = ueEls(); if(!P) return;
   const m = ueMap(L, page), z = m.s<.9995 ? String(+m.s.toFixed(4)) : "", st = (e, p, v) => { if(e.style[p]!==v) e.style[p] = v; }, len = v => `calc(${+v.toFixed(2)}px / var(--uz, 1))`;
   if(!only) st(box, "zoom", z); const ox = box.getBoundingClientRect().left, keys = Object.keys(P).filter(k=>E[k]), H = {};
-  if(!only) keys.forEach(k=>{ const c = P[k], e = E[k]; st(e, "left", len((m.o + c.x*m.s - ox)/m.s)); st(e, "width", len(c.w)); st(e, "zIndex", c.i ? String(c.i) : ""); });
-  keys.forEach(k=>{ H[k] = E[k].getBoundingClientRect().height/m.s; });
+  if(!only) keys.forEach(k=>{ const c = P[k], e = E[k]; const q = L?.[k]; st(e, "left", len((m.o + c.x*m.s - ox)/m.s + (q?.cw && q.cx || 0))); st(e, "width", q?.cw ? `${q.cw}px` : len(c.w)); st(e, "zIndex", c.i ? String(c.i) : ""); });
+  keys.forEach(k=>{ ueSkin(E[k], L?.[k], P[k].w); H[k] = ueRect(E[k]).h/m.s; });
   const cells = keys.map(k=>({k, l:P[k].x, t:P[k].y, w:P[k].w, h:P[k].b})), top = ueFollow(cells, H); let end = 0;
-  keys.forEach(k=>{ st(E[k], "top", len(top[k])); end = Math.max(end, top[k]+H[k]); }); st(box, "height", `${Math.ceil(end)}px`);
+  keys.forEach(k=>{ st(E[k], "top", len(top[k] + (L?.[k]?.cw && !ueShort(E[k]) && L[k].cy || 0))); end = Math.max(end, top[k]+H[k]); }); st(box, "height", `${Math.ceil(end)}px`);
   // 생활의 기운과 위아래로 겹치는 자리에 칸이 있으면 그 상자도 화면과 함께 스크롤되게 (안 그러면 따라 내려오며 칸을 가림)
   const lw = document.querySelector("#app .lw"); if(!lw) return; const life = ueLife(), under = life && cells.some(c=>ueOver({l:m.o+c.l*m.s, w:c.w*m.s}, life));
   if(under){ lw.classList.add("lw-abs"); const p = lw.offsetParent, q = p && p!==document.body ? p.getBoundingClientRect() : {left:-scrollX, top:-scrollY}; lw.style.setProperty("--lx", `${life.l-q.left}px`); lw.style.setProperty("--ly", `${life.top-q.top-scrollY}px`); lw.style.setProperty("--lk", `${life.w}px`); if(p && p!==document.body) lw.style.setProperty("--ly", `${life.top-q.top-scrollY}px`); }
@@ -3944,13 +4053,13 @@ function ueTag(app){
 // 그린 직후: 칸마다 이름표(data-ue)를 붙이고, 바꾼 배치가 있거나 편집 중이면 자유롭게 놓음
 function ueArrange(app){
   ueSeen.disconnect();
-  ueTag(app); const page = ui.page; if(!UE_ROWS[page]) return; let L = UE?.drag ? UE.L : S.layout;
+  ueTag(app); const page = ui.page; if(page==="main") ueLwSkin(UE?.drag ? UE.L : S.layout); if(!UE_ROWS[page]) return; let L = UE?.drag ? UE.L : S.layout;
   for(const d of UE_DEF) if(d.t==="sec" && d.page===page){ const el = app.querySelector(d.src); if(el) el.dataset.sec = d.k; }
   if(innerWidth<UE_MIN || !(L?.pos?.[page] || Object.keys(L?.gap||{}).some(p=>p===page || UE_BY[p.split("-")[0]]?.page===page) || UE) || page==="main" && !S.roster.length) return;
   const items = UE_DEF.filter(d=>d.fr && d.page===page).flatMap(d=>d.t==="sec" ? [[d.k, app.querySelector(d.sel)]] : [...app.querySelectorAll(d.sel)].map((e, i)=>[`${d.k}:${d.slot ? "n"+(i+1) : ueId(d, e)}`, e])).filter(([k, e])=>e && !k.endsWith(":"));
   const root = app.querySelector(page==="main" ? ".board" : ".page"); if(!root || !items.length) return;
   // 처음 배치를 재 둠
-  const vw = ueVW(), R = items.map(([k, e])=>[k, e.getBoundingClientRect()]), T0 = Math.min(...R.map(([, q])=>q.top)), nat = Object.fromEntries(R.map(([k, q])=>[k, {x:ueR1(q.left-vw/2), y:ueR1(q.top-T0), w:ueR1(q.width), b:ueR1(q.height)}]));
+  const vw = ueVW(), R = items.map(([k, e])=>[k, e.getBoundingClientRect()]), sy = scrollY, T0 = Math.min(...R.map(([, q])=>q.top)), nat = Object.fromEntries(R.map(([k, q])=>[k, {x:ueR1(q.left-vw/2), y:ueR1(q.top-T0), w:ueR1(q.width), b:ueR1(q.height)}]));
   ueNat[page] = nat;
   if(L && !ueIsFree(L, page) && (L.pos?.[page] || L.gap)){ const P = ueLegacy(L, page, items, T0); ueAdopt(L, page, P); if(UE && !UE.drag) UE.L = ueClone(L); ueSheet(L); }
   if(ueIsFree(L, page)){ ueSlots(L, page); const P = L.pos[page], fresh = Object.keys(nat).filter(k=>!P[k]);   // 새로 생긴 카드(캐릭터 추가 등)는 맨 아래에
@@ -3960,7 +4069,9 @@ function ueArrange(app){
   const lw = box.querySelector(".lw"); if(lw) root.append(lw);   // 생활의 기운은 배치 공간 밖에 (떠 있는 상자)
   const walk = p => [...p.children].forEach(c=>{ if(set.has(c)) return; if(items.some(([, e])=>c.contains(e))){ c.classList.add("uea-rest"); walk(c); } else c.classList.add("uea-off"); }); walk(box);
   items.forEach(([k, e])=>{ e.dataset.ue = k; }); ueSheet(L);
-  const dy = T0 - box.getBoundingClientRect().top, s = ueMap(L, page).s; box.style.marginTop = `${+(dy/s).toFixed(2)}px`; uePack(L); const off = T0 - box.getBoundingClientRect().top; if(Math.abs(off)>.5) box.style.marginTop = `${+(dy/s + off/s).toFixed(2)}px`;
+  const at = () => box.getBoundingClientRect().top + scrollY - sy;   // 놓는 동안 문서가 잠깐 짧아져 스크롤이 줄 수 있으므로 문서 기준으로
+  const dy = T0 - at(), s = ueMap(L, page).s; box.style.marginTop = `${+(dy/s).toFixed(2)}px`; uePack(L); const off = T0 - at(); if(Math.abs(off)>.5) box.style.marginTop = `${+(dy/s + off/s).toFixed(2)}px`;
+  if(scrollY!==sy){ scrollTo(0, sy); uePack(L); }
   items.forEach(([, e])=>ueSeen.observe(e));
 }
 function ueCss(L){
@@ -3969,10 +4080,10 @@ function ueCss(L){
   const lw = L.lw?.w;
   for(const [k, o] of Object.entries(L.part||{})){ const d = UE_PBY[k]; if(!d) continue; const q = `:root ${d.own==="wcard" ? ".card:not(.done) " : ""}[data-up="${k}"]`, m = [];
     if(o.x || o.y) m.push(`translate:${px(o.x||0)} ${px(o.y||0)}`); if(o.s) m.push(`scale:${o.s}`); if(m.length) css.push(`${q}{${m.join(";")};transform-origin:0 0}`); if(o.h) css.push(`:root body:not(.ue-on) ${q.slice(6)}{visibility:hidden${I}}:root .ue-on ${q.slice(6)}{opacity:.25${I}}`); }
-  if(L.part?.pick_job || L.part?.pick_lv) css.push(`:root .pick :is(.pj,.plv){display:inline-block}:root .pick .pj-sep{visibility:hidden}`);
+  if(L.part?.pick_lv) css.push(`:root .pick .plv{display:inline-block}`);
   L.order?.forEach((id, i)=>css.push(`:root :is(.picker>.pick,.spec-grid.one>.spec-card)[data-id="${id}"]{order:${i-99}}`));
   for(const d of UE_DEF) if(d.fr && ueIsFree(L, d.page)) for(const [key, o] of Object.entries(L)){ if(key!==d.k && !key.startsWith(d.k+":")) continue; const z = +((o.z||1)*(o.f||1)).toFixed(4), q = `:root .uea [data-ue="${key}"]`;
-    if(z!==1) css.push(`${q}{zoom:${z}${I};--uz:${z}}`); if(o.h) css.push(`${q}${d.tall||""}${d.fold ? `:has(>.s2x-head[aria-expanded="true"])` : ""}{min-height:${px(o.h/z)}${I}}`); }
+    if(z!==1) css.push(`${q}{zoom:${z}${I};--uz:${z}}`); const mh = o.cw ? o.cm : o.h && o.h/z; if(mh) css.push(`${q}${d.tall||""}${d.fold ? `:has(>.s2x-head[aria-expanded="true"])` : ""}{min-height:${px(mh)}${I}}`); }
   for(const d of UE_DEF){ if(d.fr && ueIsFree(L, d.page)) continue;
     const g = L[d.k], ids = d.attr && !d.group ? Object.keys(L).filter(x=>x.startsWith(d.k+":")).map(x=>x.slice(d.k.length+1)) : [];
     if(!g && !ids.length && !(d.cell && L.pos?.[d.page])) continue;
@@ -3983,7 +4094,7 @@ function ueCss(L){
     if(d.t==="lw"){ const z = g.z||1; if(z!==1) css.push(`${base}{zoom:${z}}`);
       if(g.f) css.push(`:root .lw-box .lw-art{width:${+(g.f*100).toFixed(2)}%;align-self:center}`);   // 나무가 늘 상자 폭을 채우므로, 높이를 줄이면 글자 대신 나무를 줄임
       if(g.w){ css.push(`:root .lw:not(.x) .lw-box{width:${px(g.w/z)}}`); dock.push(`:root .lw{--w:min(${px(g.w)},calc((100vw - var(--ue-pw,1240px) + 32px)/2 - 28px))}:root .lw:not(.x) .lw-box{width:auto}`); }
-      if(g.h) dock.push(`${base}{min-height:${px(g.h/z)}}`);
+      { const mh = g.cw ? g.cm : g.h && g.h/z; if(mh) dock.push(`${base}{min-height:${px(mh)}}`); }
       if(g.x!=null) dock.push(`:root .lw{right:auto;left:min(${g.x}vw,calc(100vw - var(--w)));top:max(calc(var(--top-h,68px) + 4px),${px(g.y||0)})}`);
       continue; }
     const w = (o, z=1) => d.t==="flow" ? `calc(${o.w}% - ${+((g?.g ?? d.gap)*(1-o.w/100)/z).toFixed(3)}px)` : `${o.w}%`;   // 줄인 칸 안의 px도 줄어들므로 배율로 나눔
@@ -4000,7 +4111,7 @@ function ueCss(L){
     if(g) rule(base, g); else if(!ids.length) continue;
     ids.forEach(i=>rule(one(d, i), {...g, ...L[d.k+":"+i]}));
   }
-  if(arr("main")) css.push(`:root .uea .pick{container-type:inline-size}@container (max-width:330px){.rlegend{display:none}.rings{width:88px}.rings .rnum{font-size:20px}}@container (max-width:215px){.rings{width:70px}.rings .rnum{font-size:16px}}`);
+  if(arr("main")) css.push(`:root .uea .pick{container-type:inline-size}@container (max-width:330px){.rings{width:88px}.rings .rnum{font-size:20px}}@container (max-width:215px){.rings{width:70px}.rings .rnum{font-size:16px}}`);
   for(const p of ["main"]) if(arr(p)) css.push(`:root .card.expd{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(270px,calc(50% - 18px))),1fr))}`);
   return css.length || dock.length ? `${UE_ON}{${css.join("\n")}}${dock.length ? `@media ${UE_DOCK}{${dock.join("\n")}}` : ""}` : "";
 }
@@ -4021,7 +4132,7 @@ function ueBlocks(){
   UE_DEF.filter(d=>d.page===ui.page && (d.t==="px" || d.t==="lw")).forEach(d=>document.querySelectorAll("#app "+d.sel).forEach((el, i)=>{ if(el.offsetWidth) add(d, "", i, el); }));
   return out;
 }
-const ueRect = el => { const r = el.getBoundingClientRect(); return {l:r.left, t:r.top, w:r.width, h:r.height}; };
+const ueRect = el => { const r = (el._skin||el).getBoundingClientRect(); return {l:r.left, t:r.top, w:r.width, h:r.height}; };
 const ueAs = b => b.d.t==="part" ? {key:b.key, own:b.own, i:0} : ({key:b.key, i:b.d.t==="px" ? b.i : 0});
 // 고른 카드 안 요소. own = 품은 카드의 이름표
 function uePart(s){ const card = s.own==="lw" ? document.querySelector("#app .lw-box") : document.querySelector(`#app .uea [data-ue="${s.own}"]`), el = card?.offsetWidth ? card.querySelector(`[data-up="${s.key.slice(1)}"]`) : null, d = UE_PBY[s.key.slice(1)]; return el && el.offsetWidth ? {d, id:"", i:0, key:s.key, own:s.own, card, el, r:ueRect(el)} : null; }
@@ -4037,7 +4148,7 @@ const ueScale = () => ueMap(UE.L, ui.page).s;
 function uePut(L, b, prop, v){ if(b.d.t==="part"){ const P = L.part ||= {}, k = b.key.slice(1), o = P[k] ||= {}; if(v==null) delete o[prop]; else o[prop] = v; if(!Object.keys(o).length) delete P[k]; if(!Object.keys(P).length) delete L.part; return; } const o = L[b.key] ||= {}; if(v==null) delete o[prop]; else o[prop] = v; if(!Object.keys(o).length) delete L[b.key]; }
 const ueFolded = b => b.d.fold && b.el.querySelector(".s2x-head")?.getAttribute("aria-expanded")!=="true";
 // 어느 쪽 테두리를 끌 수 있는지
-function ueHandles(b){ const t = b.d.t; return t==="part" ? ["nw","ne","se","sw"] : t==="lw" ? (ueDocked() ? ["e","w","se","sw","s"] : ["w"]) : t==="px" ? ["e"] : ueFolded(b) || b.d.noAuto ? ["e","w"] : ["nw","n","ne","e","se","s","sw","w"]; }
+function ueHandles(b){ const t = b.d.t; return t==="part" ? ["nw","ne","se","sw"] : t==="lw" ? (ueDocked() ? ["e","w","se","sw","s"] : ["w"]) : t==="px" ? ["e"] : ueFolded(b) || b.d.noAuto || b.d.tall && ueShort(b.el) ? ["e","w"] : ["nw","n","ne","e","se","s","sw","w"]; }
 const ueFoldSay = () => ueSay("창이 좁아서 처음 배치로 보여 주는 중이에요. 창을 넓히면 바꿀 수 있어요");
 const ueTight = () => UE_ROWS[ui.page] && ueMap(UE.L, ui.page).fold;
 /* 칸 b의 크기를 W×H(화면 px)로. 안 바꿀 쪽은 null. hx·hy = 끄는 쪽(반대쪽은 제자리), both = 가운데 기준 */
@@ -4045,37 +4156,27 @@ function ueSize(L, b, W, H, s, hx=1, both){
   const d = b.d;
   if(d.t==="part"){ const k = W!=null ? W/s.r.w : H!=null ? H/s.r.h : 1, z = Math.max(.3, Math.min(4, (s.o.s||1)*k)), f = z/(s.o.s||1), q = ueZm(b.el); uePut(L, b, "s", z===1 ? null : z); if(hx<0) uePut(L, b, "x", (s.o.x||0) + s.r.w*(1-f)/q); if(s.hy<0) uePut(L, b, "y", (s.o.y||0) + s.r.h*(1-f)/q); return; }
   if(d.t==="px"){ if(W!=null){ W = Math.max(d.min, Math.min(d.max, W)); uePut(L, b, "w", Math.abs(W-d.def)<4 ? null : W); } return; }
-  if(d.t==="lw"){ if(W!=null) uePut(L, b, "w", Math.min(d.max, ueDocked() && L.lw?.x==null ? Math.max(d.min, s.gut) : d.max, Math.max(d.min, W))); if(H!=null) uePut(L, b, "h", Math.max(24, H)); s.keep = W==null; ueFit(L, b, s); return; }
+  ueFreeze(L, b); const g = L[b.key] || {}, num = v => Math.abs(v)<.3 ? null : v;
+  if(d.t==="lw"){ const bx = b.el.parentElement, l0 = bx.getBoundingClientRect(), c0 = g.cx||0;
+    if(W!=null){ W = Math.min(d.max, ueDocked() && g.x==null ? Math.max(d.min, s.gut) : d.max, Math.max(d.min, W)); if(g.x!=null && hx<0) g.x = Math.max(0, g.x - (W-l0.width)/innerWidth*100); uePut(L, b, "w", W); }
+    if(H!=null) uePut(L, b, "h", Math.max(24, H)); ueSheet(L); if(g.cw && !s.ratio) uePut(L, b, "cx", num(c0 + l0.left - bx.getBoundingClientRect().left)); ueTidy(L, b, 1); return; }
   const page = ui.page, m = ueMap(L, page), o = L.pos[page][b.key]; if(!o) return;
-  if(W!=null){ W = Math.max(d.min*.5*m.s, Math.min(m.vw-2*UE_EDGE, W)); const w = W/m.s, dw = w-o.w; if(both) o.x -= dw/2; else if(hx<0) o.x -= dw; o.w = ueR1(w); o.x = ueR1(Math.max((UE_EDGE-m.o)/m.s, Math.min((m.vw-UE_EDGE-m.o)/m.s-w, o.x))); }
+  if(W!=null){ const x0 = o.x; W = Math.max(60*m.s, Math.min(m.vw-2*UE_EDGE, W)); const w = W/m.s, dw = w-o.w; if(both) o.x -= dw/2; else if(hx<0) o.x -= dw; o.w = ueR1(w); o.x = ueR1(Math.max((UE_EDGE-m.o)/m.s, Math.min((m.vw-UE_EDGE-m.o)/m.s-w, o.x))); if(g.cw && !s.ratio) uePut(L, b, "cx", num((g.cx||0) + x0-o.x)); }   // 내용은 화면의 그 자리에 그대로
   if(H!=null && !d.noAuto) uePut(L, b, "h", Math.max(24, H/m.s));
-  s.keep = W==null; uePack(L); if(!d.noAuto) ueFit(L, b, s);
+  uePack(L); if(!s.top) ueTidy(L, b, m.s);
 }
-/* 내용이 칸을 넘치면 넘치지 않을 만큼 내용을 줄임 (파워포인트의 '넘치면 텍스트 크기 조정'). 자연스러운 높이와 거의 같으면 높이는 자동으로 */
-function ueFit(L, b, s){
-  const els = [b.el], sc = b.d.t==="lw" ? 1 : ueScale();
-  const h = ueFolded(b) ? null : ueGet(L, b).h ?? null;
-  const natural = f => { uePut(L, b, "f", f); ueSheet(L);
-    els.forEach(e=>{ e.style.setProperty("min-height", "0", "important"); if(b.d.fr) e.style.setProperty("align-self", "flex-start", "important"); });
-    let H = 0, over = 0;
-    els.forEach(e=>{ H = Math.max(H, e.getBoundingClientRect().height/sc); over = Math.max(over, e.scrollWidth - e.clientWidth); });
-    els.forEach(e=>{ e.style.removeProperty("min-height"); e.style.removeProperty("align-self"); });
-    return {H, over}; };
-  const ok = r => (h==null || r.H<=h+1) && r.over<=1;
-  const top = b.d.fw ? Math.max(.5, Math.min(1, els[0].getBoundingClientRect().width/sc/b.d.fw/(ueGet(L, b).z||1))) : 1;
-  const n1 = s.keep && s.n1 ? s.n1 : (s.n1 = natural(top));   // 높이만 끄는 동안에는 100%일 때의 높이가 그대로이므로 한 번만 잼
-  if(ok(n1)){ if(h!=null && h - n1.H < 9){ uePut(L, b, "h", null); s.auto = true; } uePut(L, b, "f", top<1 ? top : null); ueSheet(L); return; }
-  // 넘친 비율로 어림잡아 두세 번 만에 맞춤 (잴 때마다 화면이 다시 배치되므로 횟수를 줄임)
-  const lo = b.d.t==="lw" ? .4 : .5; let f = top, m = n1, best = 0, pf = 0, pH = 0;
-  for(let i=0;i<5 && !best;i++){
-    const cut = pf && h!=null && m.over<=1 && pH-m.H>1 ? f - (m.H-h)*(pf-f)/(pH-m.H) - .004 : 1;   // 두 번째부터는 앞의 두 결과로 짐작
-    pf = f; pH = m.H;
-    f = Math.max(lo, Math.min(f - .008, cut<1 ? cut : f*Math.min(h!=null ? h/m.H : 1, m.over>1 ? Math.max(.8, b.el.clientWidth/(b.el.clientWidth + m.over)) : 1)));
-    m = natural(f); if(ok(m)) best = f; else if(f<=lo) break;
-  }
-  if(best && h!=null && h - m.H > 8){ const up = Math.min(top, best*(1 + (h/m.H - 1)*.7)); if(up>best+.01 && ok(natural(up))) best = up; }
-  if(!best){ m = natural(lo); best = lo; if(!ok(m)){ if(h!=null) uePut(L, b, "h", m.H); s.floor = true; } }
-  uePut(L, b, "f", best); ueSheet(L);
+/* 크기를 처음 바꾸기 직전의 내용 모습을 고정 (cw·ch·cm). 이후 상자 크기는 내용에 영향을 주지 않음. 사진은 상자가 곧 사진이라 제외 */
+function ueFreeze(L, b){
+  const d = b.d, lw = d.t==="lw"; if(!(lw ? ueDocked() : d.fr) || d.noAuto) return; const o = L[b.key] ||= {}; if(o.cw) return;
+  const z = (o.z||1)*(lw ? 1 : o.f||1), sc = lw ? 1 : ueScale(), h = b.el.getBoundingClientRect().height/sc;
+  if(!lw){ delete o.f; if(z!==1) o.z = z; else delete o.z; }
+  o.cw = (lw ? b.el.getBoundingClientRect().width : L.pos[ui.page][b.key].w)/z; o.ch = h/z; if(o.h && !ueShort(b.el)) o.cm = o.h/z;
+}
+// 상자가 내용과 딱 맞으면 높이는 자동으로, 너비까지 같으면 고정을 풂
+function ueTidy(L, b, sc){
+  const o = L[b.key]; if(!o?.cw) return; const z = o.z||1, n = b.el.getBoundingClientRect().height/sc, w = b.d.t==="lw" ? o.w : L.pos[ui.page][b.key].w;
+  if(o.h!=null && !o.cy && !o.cm && !ueShort(b.el) && Math.abs(o.h - n)<1.6) delete o.h;
+  if(o.h==null && !o.cy && !o.cm && !o.cx && z===1 && (w==null || Math.abs(w - o.cw*z)<.4)){ delete o.cw; delete o.ch; if(!Object.keys(o).length) delete L[b.key]; } ueSheet(L);
 }
 const ueStart1 = b => { const s = {b, r:{...b.r}, o:ueClone(ueGet(UE.L, b))}; if(b.d.t==="part") return s;
   if(b.d.t==="lw"){ const m = document.querySelector("#app .board").getBoundingClientRect(); s.gut = document.documentElement.clientWidth - m.right + 16 - 28; }
@@ -4089,7 +4190,9 @@ function ueCommit(before, base){   // base = ueBegin까지 한 상태 (그대로
 }
 function ueSave(){ S.layout = normLayout(UE.L); UE.L = ueClone(S.layout); commit(); }
 function ueStep(from, to, word){ if(!UE[from].length) return ueSay(`${word} 없어요`); UE[to].push(ueClone(UE.L)); UE.L = UE[from].pop(); ueSave(); }
-function ueDo(fn){ const inner = ueInner(); if(!inner && ueTight()) return ueFoldSay(); const before = ueClone(UE.L); if(!inner) ueBegin(UE.L); const base = ueClone(UE.L); fn(UE.L); ueApply(UE.L); ueCommit(before, base); }
+function ueDo(fn){ const inner = ueInner(); if(!inner && ueTight()) return ueFoldSay(); const before = ueClone(UE.L); if(!inner) ueBegin(UE.L); const base = ueClone(UE.L), mine = inner ? [] : UE.sel.map(s=>s.key); fn(UE.L); ueApply(UE.L);
+  const P = UE.L.pos?.[ui.page], E = ueEls(); mine.forEach(k=>{ if(P?.[k] && E[k]) P[k].b = ueR1(ueRect(E[k]).h/ueScale()); }); if(mine.length) ueApply(UE.L);   // 직접 바꾼 칸 때문에 다른 칸이 밀리지 않게
+  ueCommit(before, base); }
 let ueSayT = 0;
 function ueSay(t){ if(!UE) return; UE.say.textContent = t; UE.say.classList.add("show"); clearTimeout(ueSayT); ueSayT = setTimeout(()=>UE?.say.classList.remove("show"), 2600); }
 
@@ -4097,13 +4200,15 @@ function ueSay(t){ if(!UE) return; UE.say.textContent = t; UE.say.classList.add(
 const ueFrees = () => ueSel().filter(b=>b.d.fr);
 function ueZoom(step, abs){ if(ueInner()) return ueDo(L=>ueSel().forEach(b=>{ const z = Math.max(.3, Math.min(4, abs ?? Math.round(((ueGet(L, b).s||1) + step)*100)/100)); uePut(L, b, "s", z===1 ? null : z); }));
   const T = ueSel().filter(b=>b.d.fr && !b.d.noAuto || b.d.t==="lw"); if(!T.length) return;
-  ueDo(L=>T.forEach(b=>{ uePut(L, b, "z", Math.max(.5, Math.min(2.5, abs ?? Math.round(((ueGet(L, b).z||1) + step)*100)/100))); ueFit(L, b, {}); })); }
+  ueDo(L=>T.forEach(b=>{ ueFreeze(L, b); uePut(L, b, "z", Math.max(.5, Math.min(2.5, abs ?? Math.round(((ueGet(L, b).z||1) + step)*100)/100))); })); }
 function ueReset(place){ const T = ueSel(); if(!T.length) return; if(ueInner()){ ueDo(L=>T.forEach(b=>{ if(L.part) delete L.part[b.key.slice(1)]; })); return ueSay("처음 모습으로 돌렸어요"); }
   ueDo(L=>{ T.forEach(b=>{ delete L[b.key]; const n = ueNat[ui.page]?.[b.key], o = L.pos?.[ui.page]?.[b.key]; if(b.d.fr && n && o){ if(place===true){ o.x = n.x; o.y = n.y; } o.w = n.w; } }); }); ueSay(place===true ? "처음 자리와 크기로 돌렸어요" : "원래 크기로 돌렸어요"); }
 function ueMatch(w, h){ if(ueInner()) return; const [a, ...rest] = ueSel(); if(!rest.length) return; ueDo(L=>rest.forEach(b=>ueSize(L, b, w ? a.r.w : null, h ? a.r.h : null, ueStart1(b)))); }
-function ueCopy(){ if(ueInner()) return; const b = ueSel()[0]; if(!b) return; UE.clip = {w:b.r.w, h:b.r.h, z:ueGet(UE.L, b).z||1}; ueSay("크기를 복사했어요. 다른 칸을 고르고 Ctrl+Shift+V"); }
-function uePaste(){ if(ueInner()) return; const c = UE.clip, T = ueSel(); if(!c || !T.length) return; ueDo(L=>T.forEach(b=>{ if(b.d.t!=="px" && !b.d.noAuto) uePut(L, b, "z", c.z); ueSize(L, b, c.w, b.d.t==="px" ? null : c.h, ueStart1(b)); })); }
+function ueCopy(){ if(ueInner()) return; const b = ueSel()[0]; if(!b) return; UE.clip = {w:b.r.w, h:b.r.h}; ueSay("크기를 복사했어요. 다른 칸을 고르고 Ctrl+Shift+V"); }
+function uePaste(){ if(ueInner()) return; const c = UE.clip, T = ueSel(); if(!c || !T.length) return; ueDo(L=>T.forEach(b=>{ ueSize(L, b, c.w, b.d.t==="px" ? null : c.h, ueStart1(b)); })); }
 function ueNudge(dw, dh){ const T = ueSel(); ueDo(L=>T.forEach(b=>ueSize(L, b, dw ? b.r.w+dw : null, dh && ueHandles(b).includes("s") ? b.r.h+dh : null, ueStart1(b)))); }
+// 비율 유지: 내용과 내용 자리까지 k배
+function ueGrow(L, b, k){ ueFreeze(L, b); const g = L[b.key]; if(!g) return; g.z = Math.max(.3, Math.min(4, (g.z||1)*k)); if(g.cx) g.cx *= k; if(g.cy) g.cy *= k; ueApply(L); }
 // 칸들의 자리를 한 번에 고침. fn(고른 칸들의 자리, 전체)
 function ueArr(fn){ const keys = ueFrees().map(b=>b.key); if(!keys.length) return ueSay("자리를 옮길 수 없는 칸이에요. 크기만 바꿀 수 있어요");
   ueDo(L=>{ const cells = ueCells(L, ui.page), S1 = cells.filter(c=>keys.includes(c.k)), was = Object.fromEntries(S1.map(c=>[c.k, c.w])); fn(S1, cells); const vw = ueVW(); S1.forEach(c=>{ c.l = Math.max(UE_EDGE, Math.min(vw-UE_EDGE-c.w, c.l)); c.t = Math.max(0, c.t); }); uePutCells(L, ui.page, cells); }); }
@@ -4138,15 +4243,13 @@ function ueSetGap(L, b, it, n){
   if(it.side==="n") me.t += d; if(it.side==="s") me.t = Math.max(0, me.t-d); if(it.side==="w") me.l += d; if(it.side==="e") me.l -= d;
   me.l = Math.max(UE_EDGE, Math.min(ueVW()-UE_EDGE-me.w, me.l)); uePutCells(L, page, cells);
 }
-// 너비가 바뀐 칸들의 내용을 다시 맞춤
-function ueRefit(L, keys){ ueApply(L); ueBlocks().filter(b=>b.d.fr && !b.d.noAuto && keys.includes(b.key) && (L[b.key] || b.d.fw)).forEach(b=>ueFit(L, b, {})); }
 /* 여러 칸 사이의 간격을 모두 n px로 (keys가 없으면 이 화면 전체). 옆으로 나란한 줄은 줄의 양 끝을 그대로 두고 칸 너비로 맞춤 */
 function ueGapMany(L, keys, n){
-  const page = ui.page, s = ueScale(), g = n*s, far = keys ? 400 : 60; let cells = ueCells(L, page), mine = cells.filter(c=>!keys || keys.includes(c.k)); const rows = [], wide = [];
+  const page = ui.page, s = ueScale(), g = n*s, far = keys ? 400 : 60; let cells = ueCells(L, page), mine = cells.filter(c=>!keys || keys.includes(c.k)); const rows = [];
   [...mine].sort((a, b)=>a.t-b.t||a.l-b.l).forEach(c=>{ const row = rows.find(q=>Math.abs(q[0].t-c.t)<6 && q.every(o=>!ueOver(o, c))); if(row) row.push(c); else rows.push([c]); });
-  rows.forEach(q=>{ q.sort((a, b)=>a.l-b.l); let run = [q[0]]; const end = () => { if(run.length>1){ const a = run[0], z = run[run.length-1], span = z.l+z.w-a.l, k = (span-g*(run.length-1))/run.reduce((t, c)=>t+c.w, 0); if(run.every(c=>c.w*k>=UE_BY[c.k.split(":")[0]].min*.5*s)){ let at = a.l; run.forEach(c=>{ c.l = at; c.w *= k; at += c.w+g; wide.push(c.k); }); } } };
+  rows.forEach(q=>{ q.sort((a, b)=>a.l-b.l); let run = [q[0]]; const end = () => { if(run.length>1){ const a = run[0], z = run[run.length-1], span = z.l+z.w-a.l, k = (span-g*(run.length-1))/run.reduce((t, c)=>t+c.w, 0); if(run.every(c=>c.w*k>=UE_BY[c.k.split(":")[0]].min*.5*s)){ let at = a.l; run.forEach(c=>{ const e = Math.abs(k-1)>.0005 && ueEls()[c.k]; if(e) ueFreeze(L, {key:c.k, el:e, d:UE_BY[c.k.split(":")[0]]}); c.l = at; c.w *= k; at += c.w+g; }); } } };
     q.slice(1).forEach(c=>{ const p = run[run.length-1]; if(c.l-p.l-p.w<=far*s) run.push(c); else { end(); run = [c]; } }); end(); });
-  uePutCells(L, page, cells); ueRefit(L, wide); cells = ueCells(L, page); mine = cells.filter(c=>!keys || keys.includes(c.k)).sort((a, b)=>a.t-b.t);
+  uePutCells(L, page, cells); ueApply(L); cells = ueCells(L, page); mine = cells.filter(c=>!keys || keys.includes(c.k)).sort((a, b)=>a.t-b.t);
   const T = {}; mine.forEach(c=>{ const up = mine.filter(p=>p!==c && ueOver(p, c) && p.t+p.h<=c.t+2 && c.t-p.t-p.h<=far*s); T[c.k] = up.length ? Math.max(...up.map(p=>T[p.k]+p.h))+g : keys ? c.t : null; });
   const top = ueFollow(cells, Object.fromEntries(cells.map(c=>[c.k, c.h])), Object.fromEntries(Object.entries(T).filter(([, v])=>v!=null))); cells.forEach(c=>{ c.t = top[c.k]; }); uePutCells(L, page, cells);
 }
@@ -4156,7 +4259,7 @@ function ueGapSet(v){
   const G = ueGaps(T[0]).map(it=>it.side), n = UE.gapSide ? G.filter(q=>q===UE.gapSide) : [["n","s"],["w","e"]].map(p=>p.find(q=>G.includes(q))).filter(Boolean); if(!n.length) return ueSay("가까이에 있는 칸이 없어요");
   ueDo(L=>n.forEach(side=>{ const b = ueFind(ueAs(T[0])), it = ueGaps(b).find(q=>q.side===side); if(it){ ueSetGap(L, b, it, v); ueApply(L); } }));
 }
-const uePill = it => { const v = it.side==="n"||it.side==="s"; return {v, l:it.r.l + it.r.w*(v ? .3 : .5), t:v ? it.r.t + it.r.h/2 : it.r.t + Math.min(it.r.h*.3, 90)}; };
+const uePill = it => { const v = it.side==="n"||it.side==="s"; return {v, l:it.r.l + it.r.w*(v ? .3 : .5), t:v ? it.r.t + it.r.h/2 : it.r.t + (it.r.h<70 ? -4 : Math.min(it.r.h*.3, 90))}; };
 const ueGapAt = (x, y) => { const b = ueSel(); if(b.length!==1) return null; const it = ueGaps(b[0]).find(it=>{ const p = uePill(it); return Math.abs(x-p.l)<19 && Math.abs(y-p.t)<11; }); return it ? {b:b[0], it} : null; };
 
 /* ── 마우스 ── */
@@ -4172,13 +4275,14 @@ function ueHit(x, y){
   const top = document.querySelector(".top")?.getBoundingClientRect().bottom || 0; if(y<top) return null;
   if(ueInner()){   // 요소를 고른 동안: 조절점 → 같은 카드 안의 다른 요소
     const T = ueSel(); for(const b of T){ const h = ueEdge(b, x, y); if(h) return {b, h}; } const c = T[0] && ueRect(T[0].card);
-    if(c && x>=c.l && x<=c.l+c.w && y>=c.t && y<=c.t+c.h){ const on = T.find(b=>x>=b.r.l && x<=b.r.l+b.r.w && y>=b.r.t && y<=b.r.t+b.r.h), b = uePartAt(T[0].card, T[0].own, x, y) || on; if(b) return {b, h:"body"}; } }
+    if(c){ const on = T.find(b=>x>=b.r.l && x<=b.r.l+b.r.w && y>=b.r.t && y<=b.r.t+b.r.h), b = uePartAt(T[0].card, T[0].own, x, y) || on; if(b) return {b, h:"body"}; } }
   const all = ueBlocks(), has = b => UE.sel.some(s=>s.key===b.key && (b.d.t!=="px" || s.i===b.i)), inside = (b, o=0) => x>=b.r.l-o && x<=b.r.l+b.r.w+o && y>=b.r.t-o && y<=b.r.t+b.r.h+o, lw = all.find(b=>b.d.t==="lw"), overLw = lw && inside(lw, 5);
   for(const b of all.filter(has)){ const h = (!overLw || b===lw) && ueEdge(b, x, y); if(h) return {b, h}; }
   if(overLw) return {b:lw, h:ueEdge(lw, x, y) || "body"};
   const P = uePos(UE.L, ui.page)||{}, up = b => P[b.key]?.i||0, order = all.filter(b=>b!==lw).sort((a, b)=>up(b)-up(a) || b.i-a.i);   // 앞에 있는 칸부터
   const b = order.find(b=>inside(b)); if(b) return {b, h:ueEdge(b, x, y) || "body"};
   for(const b of order){ const h = ueEdge(b, x, y); if(h) return {b, h}; }
+  const out = all.find(b=>has(b) && b.el._skin && uePartAt(b.el, b.d.t==="lw" ? "lw" : b.key, x, y)); if(out) return {b:out, h:"body"};   // 상자 밖으로 나온 내용
   return null;
 }
 const ueMovable = b => b.d.fr || b.d.t==="part" || b.d.t==="lw" && ueDocked();
@@ -4264,27 +4368,26 @@ function ueDrag(){
   const both = d.t==="lw" ? ueDocked() && L.lw?.x==null : e.ctrlKey && d.fr, ratio = e.shiftKey && hx && hy;
   if(hx){   // 가로
     const X0 = hx>0 ? r.l+r.w : r.l; let X = X0+dx; const C = [], add = (v, n, line=true, pri=false) => C.push({v, n, line, pri});
-    if(d.fr){ const nw = ueNat[ui.page]?.[b.key]?.w*D.map.s; add(hx>0 ? vw-UE_EDGE : UE_EDGE, "화면 끝", true, true); if(nw) add(hx>0 ? r.l+nw : r.l+r.w-nw, "원래 너비", true, true); add(vw/2, "화면 가운데");
+    if(d.fr){ const g0 = D.base[b.key], nw = g0?.cw ? 0 : ueNat[ui.page]?.[b.key]?.w*D.map.s; if(g0?.cw){ const cl = r.l+(g0.cx||0)*D.map.s; add(hx>0 ? cl+g0.cw*(g0.z||1)*D.map.s : cl, "내용에 딱 맞음", true, true); } add(hx>0 ? vw-UE_EDGE : UE_EDGE, "화면 끝", true, true); if(nw) add(hx>0 ? r.l+nw : r.l+r.w-nw, "원래 너비", true, true); add(vw/2, "화면 가운데");
       D.others.forEach(o=>{ add(o.l); add(o.l+o.w); if(o.t<r.t+r.h && r.t<o.t+o.h) for(const g of [8, 14]) add(hx>0 ? o.l-g*D.map.s : o.l+o.w+g*D.map.s, `간격 ${g}`, false); add(hx>0 ? r.l+o.w : r.l+r.w-o.w, "같은 너비", false); }); }
     if(d.t==="lw") add(X0+hx*(ueDocked() ? (Math.max(232, Math.min(300, m.gut))-r.w)/2 : 264-r.w), "원래 너비");
     const q = ueSnap(X, C, alt || ratio); if(q){ X = q.v; if(q.line) vline(X); note = q.n||""; }
     W = r.w + (both ? 2 : 1)*hx*(X-X0); if(d.fr && !both) W = Math.min(W, hx>0 ? vw-UE_EDGE-r.l : r.l+r.w-UE_EDGE);
   }
   if(hy && !(hx && Math.abs(dy)<5 && !m.o.h)){   // 세로
-    H = r.h + hy*dy; const E0 = hy>0 ? r.t+r.h : r.t, C = D.others.flatMap(o=>[{v:o.h, n:"같은 높이"}, ...[o.t, o.t+o.h].map(v=>({v:r.h + hy*(v-E0), at:v}))]), q = ueSnap(H, C, alt || ratio); if(q){ H = q.v; if(q.n) note = note ? `${note} · ${q.n}` : q.n; if(q.at!=null) hline(q.at); }
+    H = r.h + hy*dy; const E0 = hy>0 ? r.t+r.h : r.t, eb = b.el.isConnected ? b.el.getBoundingClientRect() : null, C = D.others.flatMap(o=>[{v:o.h, n:"같은 높이"}, ...[o.t, o.t+o.h].map(v=>({v:r.h + hy*(v-E0), at:v}))]); if(eb) C.push({v:hy>0 ? eb.bottom+ds-r.t : r.t+r.h-eb.top-ds, n:"내용에 딱 맞음", pri:true}); const q = ueSnap(H, C, alt || ratio); if(q){ H = q.v; if(q.n) note = note ? `${note} · ${q.n}` : q.n; if(q.at!=null) hline(q.at); }
     H = Math.max(24, H);
   }
   if(ratio){   // Shift+모서리: 글자까지 통째로
     let k = Math.max(.4, Math.abs(dx)/r.w > Math.abs(dy)/r.h ? W/r.w : (r.h+hy*dy)/r.h); k = Math.min(k, 2.5/(m.o.z||1), (hx>0 ? vw-UE_EDGE-r.l : r.l+r.w-UE_EDGE)/r.w);
-    W = r.w*k; H = m.o.h ? m.o.h*(d.fr ? D.map.s : 1)*k : null; uePut(L, b, "z", Math.max(.5, (m.o.z||1)*k)); note = "비율 유지 · 글자도 함께";
+    W = r.w*k; H = m.o.h ? m.o.h*(d.fr ? D.map.s : 1)*k : null; if(!m.o.h) note = ""; for(const t of [m, ...D.rest]) t.ratio = true; ueGrow(L, b, k); note = "비율 유지 · 글자도 함께";
   }
-  m.auto = m.floor = false; ueSize(L, b, W, H, m, hx||1, both);
-  for(const t of D.rest){ if(d.t==="px" || t.b.d.t==="px") continue; const hh = ueHandles(t.b), w = W!=null ? t.r.w*W/r.w : null, h = H!=null && hh.includes("s") ? t.r.h*H/r.h : null; if(ratio && !t.b.d.noAuto) uePut(L, t.b, "z", Math.max(.5, (t.o.z||1)*W/r.w)); ueSize(L, t.b, w, h, t, hx||1, both); }   // 여러 칸을 골랐으면 같은 비율로
-  if(d.fr && (hy || ratio)){ const E = ueEls(), P = L.pos[ui.page]; for(const t of [m, ...D.rest]){ const o = P[t.b.key], c0 = D.base.pos[ui.page][t.b.key], el = E[t.b.key]; if(!o || !el) continue; const h = el.getBoundingClientRect().height/D.map.s; if(hy<0) o.y = ueR1(Math.max(0, c0.y+c0.b-h)); o.b = ueR1(h); } }   // 높이를 직접 바꿀 때는 아래 칸을 밀지 않음
+  for(const t of [m, ...D.rest]){ t.ratio = !!ratio; t.top = hy<0; } ueSize(L, b, W, H, m, hx||1, both);
+  for(const t of D.rest){ if(d.t==="px" || t.b.d.t==="px") continue; const hh = ueHandles(t.b), w = W!=null ? t.r.w*W/r.w : null, h = H!=null && hh.includes("s") ? t.r.h*H/r.h : null; if(ratio && !t.b.d.noAuto) ueGrow(L, t.b, W/r.w); ueSize(L, t.b, w, h, t, hx||1, both); }   // 여러 칸을 골랐으면 같은 비율로
+  if(d.fr){ const E = ueEls(), P = L.pos[ui.page]; for(const t of [m, ...D.rest]){ const o = P[t.b.key], c0 = D.base.pos[ui.page][t.b.key], el = E[t.b.key]; if(!o || !el) continue; const h = ueRect(el).h/D.map.s; if(hy<0){ o.y = ueR1(Math.max(0, c0.y+c0.b-h)); const g = L[t.b.key]; if(g?.cw && !ratio){ const cy = (D.base[t.b.key]?.cy||0) + c0.y-o.y; if(Math.abs(cy)<.6) delete g.cy; else g.cy = ueR1(cy); } } o.b = ueR1(h); if(hy<0) ueTidy(L, t.b, D.map.s); } }   // 높이를 직접 바꿀 때는 아래 칸을 밀지 않음
   ueApply(L);
   const nr = ueFind(ueAs(b))?.r || r, o = ueGet(L, b), s1 = d.fr ? D.map.s : 1;
-  if(m.auto && H!=null) note = note ? `${note} · 내용에 딱 맞음` : "내용에 딱 맞음"; if(m.floor) note = "더 줄이면 글자를 읽기 어려워요";
-  UE.tip = `너비 ${Math.round(nr.w/s1)}px · 높이 ${o.h && !m.auto ? `${Math.round(nr.h/s1)}px` : `자동`}${(o.f||1)<.995 ? ` · 내용 ${Math.round((o.z||1)*o.f*100)}%` : ""}${note ? `<em>${note}</em>` : ""}`;
+  UE.tip = `너비 ${Math.round(nr.w/s1)}px · 높이 ${o.h ? `${Math.round(nr.h/s1)}px` : `자동`}${note ? `<em>${note}</em>` : ""}`;
   ueDraw();
 }
 function ueUp(e, cancel){
@@ -4299,15 +4402,16 @@ function ueUp(e, cancel){
   if(D.moved){ const cells = ueCells(UE.L, ui.page), mv = cells.filter(c=>D.moved.includes(c.k)), un = cells.filter(c=>!D.moved.includes(c.k)); if(mv.some(c=>un.some(o=>ueOver(c, o) && ueSideBy(c, o) && o.i>=c.i))){ const i = Math.max(0, ...un.map(c=>c.i))+1; mv.forEach(c=>{ UE.L.pos[ui.page][c.k].i = i; }); } }   // 겹치게 놓으면 방금 옮긴 칸이 앞으로
   ueCommit(D.before, D.base);
 }
+const ueNoH = (L, b) => { const g = L[b.key], o = L.pos?.[ui.page]?.[b.key]; if(!g) return; if(o && g.cy) o.y = ueR1(Math.max(0, o.y+g.cy)); delete g.h; delete g.cy; delete g.cm; if(!Object.keys(g).length) delete L[b.key]; };
 // 두 번 누르기: 테두리 = 그 방향만 원래대로(엑셀 칸 너비 자동 맞춤처럼), 접힌 칸 = 펼치기
 function ueDbl(e){
   const hit = ueHit(e.clientX, e.clientY); if(!hit) return; const b = hit.b;
   if(b.d.t==="part"){ if(hit.h!=="body") return ueReset(); if(b.d.txt && performance.now()-(UE.enter||0)>600){ const i = document.getElementById("ue-t"); i?.focus(); i?.select(); } return; }   // 요소를 두 번 누르면 글자 고치기
   if(hit.h==="body"){ const h = b.d.fold && b.el.querySelector(".s2x-head"); if(h) h.click(); return; }
-  ueDo(L=>{ const n = ueNat[ui.page]?.[b.key], o = L.pos?.[ui.page]?.[b.key];
-    if(/[ew]/.test(hit.h)){ if(b.d.fr){ if(n && o){ if(/w/.test(hit.h)) o.x = ueR1(o.x+o.w-n.w); o.w = n.w; } } else uePut(L, b, "w", null); }
-    if(/[ns]/.test(hit.h)) uePut(L, b, "h", null);
-    ueApply(L); if(b.d.t!=="px" && !b.d.noAuto) ueFit(L, b, {}); });
+  ueDo(L=>{ const n = ueNat[ui.page]?.[b.key], o = L.pos?.[ui.page]?.[b.key], g = L[b.key];
+    if(b.d.t==="lw"){ if(g) for(const p of ["w","h","cw","ch","cm","cx","cy"]) delete g[p]; return; }
+    if(/[ew]/.test(hit.h)){ if(g?.cw){ o.x = ueR1(o.x+(g.cx||0)); o.w = ueR1(g.cw*(g.z||1)); delete g.cx; } else if(b.d.fr){ if(n && o){ if(/w/.test(hit.h)) o.x = ueR1(o.x+o.w-n.w); o.w = n.w; } } else uePut(L, b, "w", null); }
+    if(/[ns]/.test(hit.h)) ueNoH(L, b); });
   ueSay("원래 크기로 맞췄어요");
 }
 
@@ -4358,7 +4462,7 @@ const UE_HELP = `<h3>UI 편집 도움말</h3><dl>
   <dt>고른 카드 한 번 더 누르기</dt><dd>카드 안의 이름·전투력·버튼·게이지를 따로 골라요. 끌어서 옮기고, 모서리로 크기를 바꿔요. 같은 종류의 카드에 똑같이 적용돼요</dd>
   <dt>고른 글자 두 번 누르기</dt><dd>제목이나 이름표 글자 바꾸기. 캐릭터 이름처럼 자동으로 바뀌는 값은 위치와 크기만</dd>
   <dt>캐릭터 카드의 숫자</dt><dd>자리 번호. 1번 자리부터 차례로 카드가 들어가요. 아래 막대에서 번호를 바꿀 수 있어요</dd>
-  <dt>테두리·동그라미 끌기</dt><dd>크기 조절. 내용보다 작아지면 글자가 함께 줄어요</dd>
+  <dt>테두리·동그라미 끌기</dt><dd>상자 크기만 바뀌어요. 안쪽 글자·버튼은 그 자리에 그대로 있고, 상자가 더 작으면 밖으로 보여요</dd>
   <dt>빈 곳에서 끌기 · Shift+누르기</dt><dd>여러 칸을 골라 함께 옮기거나 크기를 바꿔요</dd>
   <dt>오른쪽 클릭 · 맞춤 ▾</dt><dd>줄 맞추기, 간격 똑같이, 크기 같게, 맨 앞·맨 뒤로, 처음 자리로</dd>
   <dt>분홍 숫자 끌기·누르기</dt><dd>가까운 칸과의 간격(px). 고른 카드가 움직여요. 끌거나, 눌러서 아래 막대에 숫자를 넣어요. 여러 칸을 고르면 그 칸들 사이, 아무것도 고르지 않으면 화면 전체</dd>
@@ -4386,7 +4490,7 @@ function ueOpen(){
   UE.bar.addEventListener("change", e=>{ const v = parseFloat(e.target.value), T = ueSel(), b = T[0], id = e.target.id; if(id==="ue-g") return ueGapSet(v); if(!b) return;
     if(id==="ue-t"){ const t = e.target.value.trim(); return ueDo(L=>uePut(L, b, "t", !t || t===b.el._ue ? null : t.slice(0, 40))); }
     if(id==="ue-n"){ const n = Math.round(v), max = ueBlocks().filter(q=>q.d===b.d).length; if(!(n>=1 && n<=max)){ ueBar(); return ueSay(`1부터 ${max}까지 넣을 수 있어요`); } const a = +b.id.slice(1); UE.sel = [{key:`${b.d.k}:n${n}`, i:0}]; return ueDo(L=>ueSwap(L, b.d, a, n)); }
-    if(id==="ue-h" && !e.target.value.trim()) return ueDo(L=>T.forEach(t=>{ uePut(L, t, "h", null); ueFit(L, t, {}); }));
+    if(id==="ue-h" && !e.target.value.trim()) return ueDo(L=>T.forEach(t=>ueNoH(L, t)));
     if(!Number.isFinite(v) || v<=0) return ueBar();
     if(id==="ue-z") return ueZoom(0, v/100);
     ueDo(L=>T.forEach(t=>{ const k = t.d.fr ? ueScale() : 1; if(id==="ue-w") ueSize(L, t, v*k, null, ueStart1(t)); else if(ueHandles(t).includes("s")) ueSize(L, t, null, v*k, ueStart1(t)); })); });
@@ -4565,6 +4669,7 @@ function render(){
 /* ───────────── 조작 ───────────── */
 const byIdS = id => S.roster.find(c=>c.id===id);
 document.addEventListener("click", e=>{
+  if(ui.rlLeaf && !e.target.closest(".rl-d,.rl-lf")) leafClose();
   const b = e.target.closest("[data-act]"); if(!b) return;
   const a = b.dataset.act, id = b.dataset.id;
   if(a==="close-bg" && e.target!==b) return;   // 시트 안쪽 클릭은 무시
@@ -4580,9 +4685,12 @@ document.addEventListener("click", e=>{
     case "pw-del": pwDel(b.dataset.pid); break;
     case "s2-grade": ui.s2Grade = {side:b.dataset.side, k:b.dataset.k}; render(); break;
     case "s2x-toggle": ui.s2ExpOpen = !ui.s2ExpOpen; render(); break;
-    case "rl-toggle": ui.rlOpen = !ui.rlOpen; render(); break;
+    case "rl-toggle": ui.rlOpen = !ui.rlOpen; ui.rlLeaf = ui.rlPick = null; render(); break;
+    // 입장표에서 이름을 누르면 스펙 현황 캐릭터도 바뀌고 레이드 칸이 반응. 이미 고른 캐릭터를 다시 누르면 반응만 풀림
+    case "rl-pick": ui.rlPick = ui.rlPick===id && ui.spec2Id===id ? null : id; if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; pinTo(id); } render(); break;
+    case "rl-leaf": ui.rlLeaf = ui.rlLeaf===id ? null : id; if(ui.rlLeaf) ui.rlPick = id; render(); document.querySelector(".rl-d")?.scrollIntoView({block:"nearest", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); break;
     // 스펙 현황에서 고르면 숙제 바로가기도 같은 캐릭터로 (2026-12-24)
-    case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; ui.drafts={}; pinTo(id); render(); } break;
+    case "pick-spec2": if(ui.spec2Id!==id){ ui.spec2Id=id; if(ui.rlPick) ui.rlPick=id; ui.drafts={}; pinTo(id); render(); } break;
     case "s2-grade-pick": { const g = ui.s2Grade; if(g){ s2SetGrade(g.side, g.k, b.dataset.g); s2Save(); } ui.s2Grade = null; render(); break; }
     case "s2-grade-close": if(e.target===b){ ui.s2Grade = null; render(); } break;
     case "s2-gem": { const it = S2[b.dataset.side][b.dataset.k], i = Number(b.dataset.i); /* 누른 보석까지 파랑. 첫 번째만 파란 상태에서 첫 번째를 다시 누르면 전부 검정 */ it.gems = (i===1 && it.gems===1) ? 0 : i; s2Save(); render(); break; }
@@ -5113,6 +5221,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter" && e.target.id==="api-name" && S.apiKey && !ui.apiBusy){ apiSearch(); return; }
   if(e.target.id==="life-cur"){ if(e.key==="Enter"){ e.preventDefault(); lifeSave(); } else if(e.key==="Escape"){ e.target.blur(); } }
   if(e.key==="Enter" && e.target.dataset?.field){ e.target.blur(); }
+  if(e.key==="Escape" && !ui.settings && leafClose()) return;
   if(e.key==="Escape" && ui.s2Grade){ ui.s2Grade = null; render(); return; }
   if(e.key==="Escape"){ if(ui.settings){ closeSettings(); } else if(ui.edit){ ui.edit=false; render(); } else if(ui.dhEdit){ ui.dhEdit=false; render(); } }
 });
